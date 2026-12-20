@@ -1,0 +1,4616 @@
+<!DOCTYPE html>
+<!-- 即時位置共享地圖 v1.11（純單檔 HTML／全介面常駐版本號、iPhone 14 與全手機型適應優化、開放街圖命名、管理員軌跡中心） -->
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>即時位置共享地圖 v1.11</title>
+  <meta name="description" content="開啟網頁即可共享目前位置，即時查看 5 分鐘內在線夥伴並一鍵 Google Maps 導航。">
+  <meta property="og:title" content="即時位置共享地圖 v1.11">
+  <meta property="og:description" content="開啟網頁即可共享目前位置，即時查看 5 分鐘內在線夥伴並一鍵導航。">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <style>
+    :root {
+      --bg-glass: rgba(255, 255, 255, 0.94);
+      --bg-glass-strong: rgba(255, 255, 255, 0.98);
+      --bg-soft: #f1f5f9;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --admin: #6d28d9;
+      --admin-hover: #5b21b6;
+      --admin-soft: #f5f3ff;
+      --admin-border: rgba(109, 40, 217, 0.25);
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --bad: #dc2626;
+      --bad-soft: #fee2e2;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.10);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.14);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.22);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --afb-offset: 0px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+      background: #e2e8f0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button, a, select, input[type="checkbox"], input[type="range"] {
+      touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 全螢幕地圖容器 */
+    #map {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #e2e8f0;
+    }
+
+    .leaflet-top.leaflet-left {
+      top: calc(var(--safe-top) + 68px + var(--afb-offset));
+      left: calc(10px + var(--safe-left));
+    }
+
+    .leaflet-control-zoom a {
+      width: 36px !important;
+      height: 36px !important;
+      line-height: 36px !important;
+      font-size: 18px !important;
+      color: var(--ink) !important;
+      background: var(--bg-glass) !important;
+      backdrop-filter: blur(8px);
+    }
+
+    .leaflet-control-attribution {
+      font-size: 10px !important;
+      background: rgba(255, 255, 255, 0.78) !important;
+      padding: 1px 6px !important;
+    }
+
+    /* 頂部懸浮狀態列 */
+    .top-bar {
+      position: fixed;
+      top: calc(var(--safe-top) + 10px);
+      left: calc(10px + var(--safe-left));
+      right: calc(10px + var(--safe-right));
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 2px;
+    }
+
+    .brand-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .ver-badge {
+      flex-shrink: 0;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+
+    .admin-badge {
+      flex-shrink: 0;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--admin);
+      color: #ffffff;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 8px 1px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      background: var(--bg-soft);
+      color: var(--ink-muted);
+      border: 1px solid transparent;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #94a3b8;
+    }
+
+    .status-pill.is-live {
+      background: var(--ok-soft);
+      color: #166534;
+      border-color: rgba(22, 163, 74, 0.25);
+    }
+    .status-pill.is-live .status-dot {
+      background: var(--ok);
+      animation: livePulse 1.8s ease-in-out infinite;
+    }
+
+    .status-pill.is-sync {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border-color: rgba(37, 99, 235, 0.25);
+    }
+    .status-pill.is-sync .status-dot { background: var(--accent); }
+
+    .status-pill.is-warn {
+      background: var(--warn-soft);
+      color: #92400e;
+      border-color: rgba(217, 119, 6, 0.28);
+    }
+    .status-pill.is-warn .status-dot { background: var(--warn); }
+
+    .status-pill.is-err {
+      background: var(--bad-soft);
+      color: #991b1b;
+      border-color: rgba(220, 38, 38, 0.25);
+    }
+    .status-pill.is-err .status-dot { background: var(--bad); }
+
+    @keyframes livePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover { background: var(--bg-soft); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.is-active {
+      background: var(--accent-soft);
+      border-color: #60a5fa;
+      color: var(--accent-hover);
+    }
+    .icon-btn.is-admin-btn {
+      width: auto;
+      padding: 0 10px;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--admin);
+      border-color: var(--admin);
+      color: #ffffff;
+    }
+    .icon-btn.is-admin-btn:hover { background: var(--admin-hover); }
+    .icon-btn.is-paused {
+      background: var(--warn-soft);
+      border-color: #fbbf24;
+      color: #92400e;
+    }
+    .icon-btn.is-spin { animation: spin360 0.8s linear infinite; }
+
+    @keyframes spin360 { to { transform: rotate(360deg); } }
+
+    /* 浮動提示橫幅 */
+    .floating-banner-stack {
+      position: fixed;
+      top: calc(var(--safe-top) + 72px);
+      left: calc(10px + var(--safe-left));
+      right: calc(10px + var(--safe-right));
+      z-index: 480;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 560px;
+      margin: 0 auto;
+      pointer-events: none;
+    }
+
+    .floating-banner {
+      pointer-events: auto;
+      background: var(--bg-glass-strong);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .floating-banner.is-warn { background: #fffbeb; border-color: #fcd34d; }
+    .floating-banner.is-info { background: #eff6ff; border-color: #93c5fd; }
+
+    .banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .banner-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--border);
+      padding: 4px 7px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+
+    /* 管理員專用：地圖上緊湊的軌跡／回放控制列 */
+    .admin-float-bar {
+      position: fixed;
+      left: 56px;
+      right: 60px;
+      top: calc(var(--safe-top) + 70px);
+      z-index: 475;
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--admin-border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.76rem;
+    }
+
+    .afb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .afb-text {
+      font-weight: 700;
+      color: var(--admin);
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .afb-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .playback-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .playback-row input[type="range"] {
+      flex: 1 1 auto;
+      accent-color: var(--admin);
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .playback-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* 右側地圖浮動工具鈕 */
+    .map-fab-col {
+      position: fixed;
+      right: calc(10px + var(--safe-right));
+      top: calc(var(--safe-top) + 76px + var(--afb-offset));
+      z-index: 450;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .layer-select {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-sm);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fab-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.08rem;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .fab-btn:hover { background: #ffffff; }
+    .fab-btn:active { transform: scale(0.94); }
+    .fab-btn.is-live-trail {
+      background: var(--admin-soft);
+      border-color: var(--admin);
+      color: var(--admin);
+      box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.2);
+    }
+
+    /* 底部成員清單 Dock */
+    .member-dock {
+      position: fixed;
+      left: calc(10px + var(--safe-left));
+      right: calc(10px + var(--safe-right));
+      bottom: calc(var(--safe-bottom) + 10px);
+      z-index: 490;
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(248, 250, 252, 0.85);
+      min-height: 44px;
+    }
+
+    .dock-hint-bar {
+      padding: 5px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #1e40af;
+      background: #eff6ff;
+      border-bottom: 1px solid rgba(37, 99, 235, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dock-hint-bar.is-admin {
+      color: var(--admin);
+      background: var(--admin-soft);
+      border-bottom-color: rgba(109, 40, 217, 0.18);
+    }
+
+    .member-dock.is-collapsed .dock-hint-bar { border-bottom: none; }
+
+    .dock-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .dock-meta {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dock-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .mini-btn:hover { background: var(--bg-soft); }
+
+    .member-list {
+      padding: 8px 10px 10px;
+      overflow: auto;
+      display: flex;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .member-dock.is-strip .member-list {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .member-dock.is-strip .member-card { flex: 0 0 256px; }
+
+    .member-dock.is-expanded .member-list {
+      flex-direction: column;
+      max-height: min(48vh, 380px);
+    }
+
+    .member-dock.is-collapsed .member-list { display: none; }
+
+    .member-card {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .member-card:hover { border-color: var(--border-strong); background: #f8fafc; }
+    .member-card.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+    .member-card.is-offline { opacity: 0.72; }
+
+    .member-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .member-avatar {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 1.05rem;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    .member-online-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: #94a3b8;
+    }
+    .member-online-dot.online { background: var(--ok); }
+    .member-online-dot.recent { background: var(--warn); }
+    .member-online-dot.offline { background: #94a3b8; }
+
+    .member-info { min-width: 0; flex: 1 1 auto; }
+    .member-name-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .member-name { font-size: 0.88rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tag-self {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .tag-admin-note {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--admin-soft);
+      color: var(--admin);
+      border: 1px solid rgba(109, 40, 217, 0.22);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 110px;
+    }
+
+    .member-sub { font-size: 0.72rem; color: var(--ink-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .member-dist { font-size: 0.78rem; font-weight: 800; color: var(--ink); white-space: nowrap; flex-shrink: 0; }
+    .member-btns { display: flex; align-items: center; gap: 6px; }
+
+    .card-btn {
+      flex: 1 1 auto;
+      height: 31px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .card-btn:hover { background: var(--bg-soft); }
+    .card-btn.is-nav { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .card-btn.is-nav:hover { background: var(--accent-hover); }
+
+    .member-empty {
+      width: 100%;
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    /* 地圖標記 */
+    .live-pin-wrap { background: transparent !important; border: none !important; }
+    .live-pin { position: relative; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; pointer-events: auto; cursor: pointer; }
+    .live-pin-bubble { position: relative; width: 38px; height: 38px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 3px solid #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28); }
+    .live-pin-bubble > span { transform: rotate(45deg); font-size: 1.05rem; line-height: 1; }
+    .live-pin.is-offline .live-pin-bubble { opacity: 0.62; filter: grayscale(0.35); }
+    .live-pin-ring { position: absolute; top: -4px; left: 50%; width: 46px; height: 46px; border-radius: 50%; transform: translateX(-50%); border: 2px solid currentColor; opacity: 0; pointer-events: none; animation: pinRing 2.2s ease-out infinite; }
+    @keyframes pinRing { 0% { transform: translateX(-50%) scale(0.75); opacity: 0.7; } 100% { transform: translateX(-50%) scale(1.45); opacity: 0; } }
+    .live-pin-label { margin-top: 5px; padding: 2px 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.88); color: #ffffff; font-size: 0.7rem; font-weight: 700; white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25); }
+    .live-pin.is-self .live-pin-label { background: var(--accent); }
+
+    .trail-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35); transform: translate(-50%, -50%); }
+    .trail-dot-sm { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #ffffff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35); transform: translate(-50%, -50%); }
+    .playback-pin { width: 20px; height: 20px; border-radius: 50%; background: var(--admin); border: 3px solid #ffffff; box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.28), 0 4px 10px rgba(15, 23, 42, 0.35); transform: translate(-50%, -50%); }
+
+    /* Popup */
+    .leaflet-popup-content-wrapper { border-radius: 14px !important; box-shadow: var(--shadow-lg) !important; }
+    .leaflet-popup-content { margin: 12px 13px !important; min-width: 215px; font-family: inherit; }
+    .pop-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .pop-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 0.92rem; flex-shrink: 0; }
+    .pop-name { font-size: 0.96rem; font-weight: 800; line-height: 1.2; word-break: break-word; }
+    .pop-status { font-size: 0.74rem; font-weight: 700; color: var(--ink-subtle); }
+    .pop-meta { font-size: 0.78rem; color: var(--ink-muted); line-height: 1.5; margin-bottom: 9px; }
+    .pop-coords { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; color: var(--ink-subtle); }
+    .pop-actions { display: flex; gap: 6px; }
+
+    /* Modal 基礎 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(15, 23, 42, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+      overscroll-behavior: contain;
+    }
+
+    body.modal-open .status-dot,
+    body.modal-open .live-pin-ring,
+    body.modal-open .icon-btn.is-spin { animation: none !important; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: min(90vh, 800px);
+      max-height: min(90dvh, 800px);
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-card.is-wide {
+      max-width: 740px;
+      height: min(90vh, 820px);
+      height: min(90dvh, 820px);
+    }
+
+    .modal-card.is-small { max-width: 390px; }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    .modal-head.is-admin {
+      background: #f5f3ff;
+      border-bottom-color: rgba(109, 40, 217, 0.18);
+    }
+
+    .modal-title { font-size: 0.98rem; font-weight: 800; margin: 0; }
+    .modal-head.is-admin .modal-title { color: var(--admin); }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    /* 管理中心分頁 */
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #f1f5f9;
+      padding: 4px;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .admin-tab-btn {
+      height: 36px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .admin-tab-btn:hover { background: rgba(255, 255, 255, 0.6); }
+    .admin-tab-btn.is-active {
+      background: #ffffff;
+      color: var(--admin);
+      border-color: var(--admin-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .admin-tab-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .admin-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .kpi-num { font-size: 1rem; font-weight: 800; color: var(--ink); line-height: 1.2; }
+    .kpi-lbl { font-size: 0.68rem; font-weight: 700; color: var(--ink-subtle); }
+
+    .chip-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      height: 29px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .chip-btn:hover { background: var(--bg-soft); }
+    .chip-btn.is-active {
+      background: var(--admin);
+      border-color: var(--admin);
+      color: #ffffff;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .compact-input, .compact-select {
+      width: 100%;
+      max-width: 100%;
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.82rem;
+      min-width: 0;
+    }
+
+    input[type="date"], input[type="time"] {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      -webkit-appearance: none;
+    }
+
+    .compact-input:focus, .compact-select:focus {
+      outline: 2px solid rgba(109, 40, 217, 0.22);
+      border-color: var(--admin);
+    }
+
+    /* 批次操作列 */
+    .batch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: #f5f3ff;
+      border: 1px solid var(--admin-border);
+      font-size: 0.78rem;
+    }
+
+    .batch-bar-left, .batch-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    /* 管理員成員列 */
+    .admin-member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .admin-member-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .admin-member-row.is-checked {
+      border-color: var(--admin);
+      background: #faf5ff;
+    }
+
+    .admin-member-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .admin-chk {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      accent-color: var(--admin);
+      cursor: pointer;
+    }
+
+    .admin-m-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: #ffffff;
+    }
+
+    .admin-m-meta {
+      min-width: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .admin-m-name {
+      font-size: 0.84rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .admin-m-sub {
+      font-size: 0.71rem;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .admin-member-controls {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .admin-label-input {
+      flex: 1 1 120px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      font-size: 0.78rem;
+      min-width: 0;
+    }
+
+    .qbtn {
+      height: 30px;
+      min-width: 30px;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .qbtn:hover { background: var(--bg-soft); }
+    .qbtn.is-active { background: var(--admin); border-color: var(--admin); color: #ffffff; }
+    .qbtn.is-danger { background: var(--bad-soft); border-color: #fca5a5; color: #991b1b; }
+    .qbtn.is-admin { background: var(--admin-soft); border-color: var(--admin-border); color: var(--admin); }
+    .qbtn.is-range { background: var(--warn-soft); border-color: #fbbf24; color: #92400e; }
+
+    /* 軌跡查詢與編輯清單 */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+
+    .filter-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .filter-cell.is-full { grid-column: 1 / -1; }
+    .filter-cell label { font-size: 0.71rem; font-weight: 700; color: var(--ink-subtle); }
+
+    .time-pair {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hist-summary-box {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+
+    .range-banner {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 5px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .pt-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #ffffff;
+      font-size: 0.77rem;
+    }
+
+    .pt-row.is-selected {
+      background: #f5f3ff;
+      border-color: var(--admin);
+    }
+
+    .pt-row.is-range-anchor {
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+
+    .pt-row.is-low-acc {
+      border-left: 3px solid var(--warn);
+    }
+
+    .pt-info {
+      min-width: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .pt-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pt-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 0.73rem;
+    }
+
+    .pt-name {
+      font-weight: 800;
+      color: var(--admin);
+      max-width: 110px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pt-acc-warn {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 5px;
+      background: var(--warn-soft);
+      color: #92400e;
+    }
+
+    .pt-coords {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.69rem;
+      color: var(--ink-subtle);
+    }
+
+    .pt-btns {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .pager-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--ink-subtle);
+    }
+
+    /* 一般表單控制項 */
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 0.82rem; font-weight: 800; color: var(--ink); }
+    .field-hint { font-size: 0.75rem; color: var(--ink-subtle); line-height: 1.45; }
+
+    .policy-note {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    .text-input:focus, .select-input:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--accent);
+    }
+
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .color-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.16); cursor: pointer; padding: 0; }
+    .color-swatch.is-selected { box-shadow: 0 0 0 2.5px #0f172a; transform: scale(1.08); }
+
+    .emoji-btn { width: 38px; height: 36px; border-radius: 9px; border: 1px solid var(--border); background: #f8fafc; font-size: 1.15rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .emoji-btn.is-selected { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 1.5px rgba(37, 99, 235, 0.28); }
+
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .check-row input { width: 17px; height: 17px; accent-color: var(--admin); }
+
+    .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--bg-soft); }
+    .btn.is-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn.is-primary:hover { background: var(--accent-hover); }
+    .btn.is-admin { background: var(--admin); border-color: var(--admin); color: #ffffff; }
+    .btn.is-admin:hover { background: var(--admin-hover); }
+    .btn.is-danger { background: var(--bad-soft); border-color: #fca5a5; color: #991b1b; }
+    .btn.is-danger:hover { background: #fecaca; }
+    .btn.is-sm { height: 32px; padding: 0 11px; font-size: 0.78rem; border-radius: 8px; }
+
+    .divider { height: 1px; background: var(--border); margin: 2px 0; }
+    .inline-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    details.fold-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      background: #f8fafc;
+    }
+    details.fold-box > summary { cursor: pointer; font-size: 0.84rem; font-weight: 800; color: var(--ink); }
+
+    .gas-code-box {
+      width: 100%;
+      height: 200px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.71rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .device-id-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      color: var(--ink-subtle);
+    }
+
+    .section-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .section-card-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: calc(var(--safe-top) + 68px);
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 1200;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+    .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* 觸控手機通用：防止 iOS Safari 點擊輸入框自動放大畫面（需 ≥ 16px） */
+    @media (max-width: 768px) {
+      .text-input,
+      .select-input,
+      .compact-input,
+      .compact-select,
+      .admin-label-input,
+      .layer-select {
+        font-size: 16px;
+      }
+      #playbackSpeedSelect {
+        font-size: 16px;
+        height: 30px !important;
+        padding: 0 6px !important;
+      }
+      .compact-input,
+      .compact-select {
+        height: 40px;
+      }
+      .admin-label-input {
+        height: 36px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .top-bar { padding: 7px 8px; gap: 6px; }
+      .brand-title { font-size: 0.84rem; }
+      .top-actions { gap: 3px; }
+      .icon-btn { width: 33px; height: 33px; font-size: 0.95rem; }
+      body.is-admin-mode .admin-badge { display: none; }
+      body.is-admin-mode .ver-badge { font-size: 0.62rem; padding: 1px 4px; }
+      body.is-admin-mode .icon-btn { width: 32px; height: 32px; font-size: 0.92rem; }
+      .icon-btn.is-admin-btn { height: 32px; padding: 0 7px; font-size: 0.72rem; }
+
+      .row-2col, .filter-grid { grid-template-columns: 1fr; }
+      .admin-kpi-row { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+      .kpi-box { padding: 6px 4px; }
+      .kpi-num { font-size: 0.92rem; }
+
+      .member-dock.is-strip .member-card { flex: 0 0 232px; }
+      .layer-select { max-width: 146px; height: 36px; padding: 0 8px; }
+
+      /* 管理員浮動軌跡／回放列：固定在頂部列正下方，並動態推移地圖左右按鈕避免重疊 */
+      .admin-float-bar {
+        left: calc(10px + var(--safe-left));
+        right: calc(10px + var(--safe-right));
+        top: calc(var(--safe-top) + 68px);
+        max-width: none;
+      }
+
+      /* 彈窗適應 iPhone 動態網址列、鍵盤與底部橫條 */
+      .modal-backdrop {
+        padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
+      }
+      .modal-card {
+        max-height: calc(100vh - var(--safe-top) - var(--safe-bottom) - 16px);
+        max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 16px);
+      }
+      .modal-card.is-wide {
+        height: calc(100vh - var(--safe-top) - var(--safe-bottom) - 16px);
+        height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 16px);
+      }
+      .modal-body { padding: 12px 12px; }
+      .modal-foot { padding: 10px 12px; }
+
+      /* 單一順暢捲動＋雙列好按的軌跡編輯列（避免 iOS 雙層捲動與誤觸） */
+      .pt-list {
+        max-height: none;
+        overflow-y: visible;
+        padding-right: 0;
+      }
+      .pt-row {
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 9px;
+      }
+      .pt-info {
+        flex: 1 1 calc(100% - 28px);
+      }
+      .pt-btns {
+        width: 100%;
+        justify-content: flex-end;
+        gap: 5px;
+        padding-top: 4px;
+        border-top: 1px dashed var(--border);
+      }
+      .pt-row .pt-btns .qbtn {
+        flex: 1 1 0;
+        height: 36px;
+        min-width: 44px;
+      }
+      .admin-member-row .pt-btns .qbtn {
+        height: 34px;
+        min-width: 34px;
+      }
+      .admin-member-head {
+        flex-wrap: wrap;
+      }
+      .admin-member-head .pt-btns {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 3px;
+        border-top: none;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .member-dock.is-strip .member-card { flex: 0 0 218px; }
+      .layer-select { max-width: 138px; padding: 0 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="map" aria-label="即時位置共享地圖"></div>
+
+  <!-- 頂部懸浮狀態列 -->
+  <header class="top-bar">
+    <div class="brand-group">
+      <div class="brand-title-wrap">
+        <div class="brand-line">
+          <span class="brand-title">即時位置共享地圖</span>
+          <span class="ver-badge" id="appVersionBadge">v1.11</span>
+          <span class="admin-badge hidden" id="adminModeBadge">管理</span>
+        </div>
+        <div class="status-row">
+          <span class="status-pill" id="liveStatusPill">
+            <span class="status-dot"></span>
+            <span id="liveStatusText">初始化中…</span>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn is-admin-btn hidden" id="openAdminConsoleBtn" aria-label="開啟管理中心">🛡️ 管理</button>
+      <button type="button" class="icon-btn" id="togglePauseBtn" title="暫停／恢復共享" aria-label="暫停或恢復共享">⏸️</button>
+      <button type="button" class="icon-btn" id="wakeLockBtn" title="螢幕保持喚醒" aria-label="螢幕保持喚醒">🔆</button>
+      <button type="button" class="icon-btn" id="manualRefreshBtn" title="立即更新位置" aria-label="立即更新位置">🔄</button>
+      <button type="button" class="icon-btn" id="openSettingsBtn" title="個人設定" aria-label="個人設定">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 浮動提示橫幅 -->
+  <div class="floating-banner-stack">
+    <div id="queryApiConfirmBanner" class="floating-banner is-info hidden" role="region" aria-label="確認群組連結">
+      <div><strong>偵測到另一個群組連結</strong>，是否要切換過去並開始共享？</div>
+      <div class="banner-url" id="queryApiUrlPreview"></div>
+      <div class="banner-actions">
+        <button type="button" class="btn is-sm" id="queryApiRejectBtn">略過</button>
+        <button type="button" class="btn is-sm is-primary" id="queryApiAcceptBtn">套用並開始共享</button>
+      </div>
+    </div>
+
+    <div id="setupPromptBanner" class="floating-banner is-warn hidden" role="region" aria-label="尚未設定連線網址">
+      <div><strong>尚未設定連線網址</strong>：目前僅在本機地圖顯示自己的位置。設定完成後即可開始共享。</div>
+      <div class="banner-actions">
+        <button type="button" class="btn is-sm is-primary" id="setupBannerOpenBtn">開啟設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理員專用：地圖浮動軌跡／回放控制列（一般使用者完全隱藏） -->
+  <div id="adminFloatBar" class="admin-float-bar hidden" role="region" aria-label="軌跡與回放控制">
+    <div class="afb-row">
+      <div class="afb-text" id="adminFloatText">尚未載入軌跡</div>
+      <div class="afb-actions">
+        <button type="button" class="qbtn is-admin" id="afbOpenTrailTabBtn">管理軌跡</button>
+        <button type="button" class="qbtn" id="afbClearAllTrailsBtn">清除圖層</button>
+      </div>
+    </div>
+    <div class="playback-row hidden" id="playbackRow">
+      <button type="button" class="qbtn is-admin" id="playbackToggleBtn" aria-label="播放或暫停回放">▶️</button>
+      <input type="range" id="playbackSlider" min="0" max="0" value="0" aria-label="軌跡回放進度">
+      <span class="playback-time" id="playbackTimeLabel">-</span>
+      <select id="playbackSpeedSelect" class="compact-select" style="height:26px;padding:0 4px;font-size:0.7rem;" aria-label="回放速度">
+        <option value="1">1x</option>
+        <option value="2">2x</option>
+        <option value="4">4x</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 右側地圖操作鈕 -->
+  <div class="map-fab-col">
+    <select id="baseLayerSelect" class="layer-select" aria-label="切換地圖底圖">
+      <option value="osm">🗺️ 開放街圖</option>
+      <option value="nlsc_emap">🇹🇼 國土圖</option>
+      <option value="nlsc_photo">🛰️ 航照圖</option>
+    </select>
+    <button type="button" class="fab-btn hidden" id="liveTrailFabBtn" title="切換線上即時軌跡" aria-label="切換線上即時軌跡">📡</button>
+    <button type="button" class="fab-btn" id="fitAllBtn" title="縮放顯示所有成員" aria-label="顯示所有成員">👥</button>
+    <button type="button" class="fab-btn" id="centerMeBtn" title="移到我的位置" aria-label="定位到我的位置">🎯</button>
+  </div>
+
+  <!-- 底部成員 Dock -->
+  <aside id="memberDock" class="member-dock is-strip" aria-label="線上成員清單">
+    <div class="dock-header">
+      <div class="dock-summary">
+        <span id="memberCountLabel">成員 0 人</span>
+        <span class="dock-meta" id="lastSyncLabel">尚未同步</span>
+      </div>
+      <div class="dock-actions">
+        <button type="button" class="mini-btn" id="copyInviteQuickBtn" title="複製共用邀請連結">🔗 邀請</button>
+        <button type="button" class="mini-btn" id="toggleDockBtn" aria-expanded="true">清單 ▴</button>
+      </div>
+    </div>
+    <div id="dockHintBar" class="dock-hint-bar" role="note">⏱️ 僅顯示 5 分鐘內有更新的在線夥伴・超過 5 分鐘自動隱藏</div>
+    <div id="memberList" class="member-list"></div>
+  </aside>
+
+  <!-- 一般使用者：精簡個人設定視窗（不含任何管理功能） -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="settingsTitle">⚙️ 個人設定</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="關閉設定">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="settingName">我的顯示暱稱</label>
+          <input type="text" id="settingName" class="text-input" maxlength="20" placeholder="例如：小明、車隊 A">
+          <div class="device-id-line">裝置識別碼：<span id="settingDeviceId">-</span> ・ 版本：<span id="settingsVersionText">v1.11</span></div>
+        </div>
+
+        <div class="row-2col">
+          <div class="field-group">
+            <span class="field-label">標記顏色</span>
+            <div id="colorPalette" class="swatch-row"></div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">標記圖示</span>
+            <div id="emojiPalette" class="swatch-row"></div>
+          </div>
+        </div>
+
+        <div id="connectionFieldsBox" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="divider"></div>
+          <div class="field-group">
+            <label class="field-label" for="settingApiUrl">Google Apps Script 網址（/exec）</label>
+            <input type="url" id="settingApiUrl" class="text-input" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <div class="row-2col">
+            <div class="field-group">
+              <label class="field-label" for="settingToken">群組通行碼（選填）</label>
+              <input type="password" id="settingToken" class="text-input" placeholder="選填，無則留空">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="settingInterval">上傳／更新頻率</label>
+              <select id="settingInterval" class="select-input">
+                <option value="10">每 10 秒</option>
+                <option value="15">每 15 秒</option>
+                <option value="20">每 20 秒</option>
+                <option value="30">每 30 秒</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="policy-note" id="settingsPolicyNote">
+          目前僅顯示 <strong>5 分鐘內</strong>有更新的在線夥伴；超過 5 分鐘未更新會自動隱藏。暫停共享會立即停止位置上傳。
+        </div>
+
+        <div class="inline-actions">
+          <button type="button" class="btn is-sm" id="copyInviteBtn">🔗 複製共用邀請連結</button>
+          <button type="button" class="btn is-sm is-admin hidden" id="settingsOpenAdminBtn">🛡️ 開啟管理中心</button>
+        </div>
+
+        <div id="advancedEntryRow" style="display:flex;justify-content:flex-end;">
+          <button type="button" id="toggleAdvancedBtn" style="background:none;border:none;padding:2px 4px;font-size:0.75rem;color:#94a3b8;cursor:pointer;text-decoration:underline;">進階</button>
+        </div>
+
+        <div class="hidden" id="adminAuthBox" style="border:1px solid rgba(109,40,217,0.22);border-radius:12px;padding:9px 11px;background:var(--admin-soft);">
+          <div class="inline-actions">
+            <input type="password" id="settingAdminToken" class="text-input" style="flex:1 1 160px;height:34px;font-size:0.84rem;" placeholder="驗證碼">
+            <button type="button" class="btn is-sm is-admin" id="verifyAdminBtn">驗證</button>
+          </div>
+        </div>
+
+        <details class="fold-box hidden" id="setupGasBox">
+          <summary>📄 初次部署範本（v1.11 Google Apps Script）</summary>
+          <div class="field-hint" style="margin-top:6px;">
+            貼上到 Google 試算表 → 擴充功能 → Apps Script，並在指令碼屬性新增 <code>ADMIN_TOKEN</code> 後部署為網頁應用程式。
+          </div>
+          <textarea id="setupGasTemplateArea" class="gas-code-box" readonly></textarea>
+          <div class="inline-actions" style="margin-top:8px;">
+            <button type="button" class="btn is-sm is-primary" id="copySetupGasBtn">📋 一鍵複製程式碼</button>
+          </div>
+        </details>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="cancelSettingsBtn">取消</button>
+        <button type="button" class="btn is-primary" id="saveSettingsBtn">儲存並套用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理員專用：獨立簡潔管理中心（一般使用者無法開啟、也看不到內容） -->
+  <div id="adminConsoleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adminConsoleTitle">
+    <div class="modal-card is-wide">
+      <div class="modal-head is-admin">
+        <h2 class="modal-title" id="adminConsoleTitle" style="display:flex;align-items:center;gap:6px;">🛡️ 管理中心 <span class="ver-badge" id="adminVersionBadge">v1.11</span></h2>
+        <div class="inline-actions">
+          <button type="button" class="btn is-sm" id="adminRefreshDataBtn">🔄 同步</button>
+          <button type="button" class="icon-btn" id="closeAdminConsoleBtn" aria-label="關閉管理中心">✕</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab-btn is-active" data-admin-tab="members" role="tab" aria-selected="true">👥 成員</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="trails" role="tab" aria-selected="false">📈 軌跡</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="system" role="tab" aria-selected="false">⚙️ 系統</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 分頁 1：成員管理 -->
+        <div id="adminPaneMembers" class="admin-tab-pane">
+          <div class="admin-kpi-row" id="adminKpiRow">
+            <div class="kpi-box"><div class="kpi-num" id="kpiTotal">0</div><div class="kpi-lbl">全部</div></div>
+            <div class="kpi-box"><div class="kpi-num" style="color:var(--ok);" id="kpiOnline">0</div><div class="kpi-lbl">線上</div></div>
+            <div class="kpi-box"><div class="kpi-num" style="color:var(--warn);" id="kpiRecent">0</div><div class="kpi-lbl">剛離開</div></div>
+            <div class="kpi-box"><div class="kpi-num" style="color:var(--ink-subtle);" id="kpiOffline">0</div><div class="kpi-lbl">離線</div></div>
+          </div>
+
+          <div class="search-row">
+            <input type="text" id="adminMemberSearch" class="compact-input" style="flex:1 1 160px;" placeholder="搜尋暱稱／備註／裝置碼…">
+            <div class="chip-bar">
+              <button type="button" class="chip-btn is-active" data-member-filter="all">全部</button>
+              <button type="button" class="chip-btn" data-member-filter="online">線上</button>
+              <button type="button" class="chip-btn" data-member-filter="offline">離線</button>
+            </div>
+          </div>
+
+          <div class="batch-bar">
+            <div class="batch-bar-left">
+              <button type="button" class="qbtn" id="memberSelectAllBtn">全選</button>
+              <button type="button" class="qbtn" id="memberClearSelBtn">取消</button>
+              <span id="memberSelCountLabel" style="font-weight:800;color:var(--admin);">已選 0 人</span>
+            </div>
+            <div class="batch-bar-right">
+              <button type="button" class="qbtn is-admin" id="memberLiveTrailSelBtn">📡 追蹤已選</button>
+              <button type="button" class="qbtn is-danger" id="memberBatchRemoveBtn">🗑 批次移除</button>
+            </div>
+          </div>
+
+          <div class="inline-actions" style="justify-content:space-between;">
+            <label class="check-row" style="font-size:0.78rem;">
+              <input type="checkbox" id="adminHideOfflineChk">
+              <span>地圖隱藏離線超過 10 分鐘</span>
+            </label>
+            <div class="inline-actions">
+              <button type="button" class="qbtn" id="copyStatusReportBtn">📋 複製報表</button>
+              <button type="button" class="qbtn is-danger" id="cleanStale24hBtn">🧹 清 24h 離線</button>
+            </div>
+          </div>
+
+          <div id="adminMemberManager" class="admin-member-list"></div>
+        </div>
+
+        <!-- 分頁 2：軌跡編輯、刪除、多選、部分選擇與線上軌跡 -->
+        <div id="adminPaneTrails" class="admin-tab-pane hidden">
+          <div class="filter-grid">
+            <div class="filter-cell">
+              <label for="historyMonthSelect">月份分頁</label>
+              <select id="historyMonthSelect" class="compact-select"></select>
+            </div>
+            <div class="filter-cell">
+              <label for="historyDateInput">日期（選填）</label>
+              <input type="date" id="historyDateInput" class="compact-input">
+            </div>
+            <div class="filter-cell">
+              <label for="historyDeviceSelect">成員</label>
+              <select id="historyDeviceSelect" class="compact-select">
+                <option value="">全部成員</option>
+              </select>
+            </div>
+            <div class="filter-cell">
+              <label>時間區間（部分載入）</label>
+              <div class="time-pair">
+                <input type="time" id="historyStartTime" class="compact-input" aria-label="開始時間">
+                <span style="font-size:0.75rem;color:var(--ink-subtle);">~</span>
+                <input type="time" id="historyEndTime" class="compact-input" aria-label="結束時間">
+              </div>
+            </div>
+          </div>
+
+          <div class="inline-actions" style="justify-content:space-between;">
+            <div class="inline-actions">
+              <button type="button" class="btn is-sm is-admin" id="loadHistoryBtn">🔍 載入軌跡</button>
+              <button type="button" class="btn is-sm" id="toggleGlobalLiveTrailBtn">📡 線上軌跡：關</button>
+              <button type="button" class="btn is-sm" id="startPlaybackBtn">▶️ 回放</button>
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="qbtn" id="exportCsvBtn">📥 CSV</button>
+              <button type="button" class="qbtn" id="exportGpxBtn">📥 GPX</button>
+              <button type="button" class="qbtn" id="clearTrailBtn">清除圖層</button>
+            </div>
+          </div>
+
+          <div id="historySummary" class="hist-summary-box">選擇條件後點「載入軌跡」，或開啟「線上軌跡」即時繪製移動路徑。</div>
+
+          <div id="rangeAnchorBanner" class="range-banner hidden">
+            <span id="rangeAnchorText">已標記區間起點，請再點另一筆「◎」完成部分選取</span>
+            <button type="button" class="qbtn" id="cancelRangeAnchorBtn" style="height:24px;font-size:0.7rem;">取消</button>
+          </div>
+
+          <div class="batch-bar" id="trailBatchBar">
+            <div class="batch-bar-left">
+              <button type="button" class="qbtn" id="ptSelectAllBtn">全選</button>
+              <button type="button" class="qbtn" id="ptClearSelBtn">取消</button>
+              <button type="button" class="qbtn" id="ptInvertSelBtn">反選</button>
+              <button type="button" class="qbtn" id="ptSelectLowAccBtn">低精度</button>
+              <span id="ptSelCountLabel" style="font-weight:800;color:var(--admin);">0 / 0</span>
+            </div>
+            <div class="batch-bar-right">
+              <button type="button" class="qbtn is-admin" id="ptPreviewSelBtn">🗺️ 預覽已選</button>
+              <button type="button" class="qbtn" id="ptBatchRenameBtn">✏️ 改名</button>
+              <button type="button" class="qbtn is-danger" id="ptBatchDeleteBtn">🗑 刪除已選</button>
+            </div>
+          </div>
+
+          <div class="field-hint" style="margin-top:-4px;">
+            提示：電腦可用 <strong>Shift＋勾選</strong>快速選取區間；手機請點兩筆紀錄的 <strong>◎</strong> 即可完成部分選取。
+          </div>
+
+          <div id="historyPointList" class="pt-list"></div>
+
+          <div class="pager-row hidden" id="historyPagerRow">
+            <button type="button" class="qbtn" id="histPrevPageBtn">‹ 上頁</button>
+            <span id="histPageLabel">第 1 / 1 頁</span>
+            <button type="button" class="qbtn" id="histNextPageBtn">下頁 ›</button>
+          </div>
+        </div>
+
+        <!-- 分頁 3：系統連線與後端範本（完全僅管理員可見） -->
+        <div id="adminPaneSystem" class="admin-tab-pane hidden">
+          <div class="section-card">
+            <div class="section-card-title">連線與同步參數</div>
+            <div class="field-group">
+              <label class="field-label" for="sysApiUrl">Google Apps Script 網址（/exec）</label>
+              <input type="url" id="sysApiUrl" class="text-input" placeholder="https://script.google.com/macros/s/.../exec">
+            </div>
+            <div class="row-2col">
+              <div class="field-group">
+                <label class="field-label" for="sysToken">群組通行碼（選填）</label>
+                <input type="password" id="sysToken" class="text-input" placeholder="選填，無則留空">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="sysInterval">上傳／更新頻率</label>
+                <select id="sysInterval" class="select-input">
+                  <option value="10">每 10 秒（短時間最即時）</option>
+                  <option value="15">每 15 秒（一般活動）</option>
+                  <option value="20">每 20 秒（全天省配額）</option>
+                  <option value="30">每 30 秒（極省配額）</option>
+                </select>
+              </div>
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="btn is-sm is-admin" id="sysSaveConnBtn">儲存連線設定</button>
+              <button type="button" class="btn is-sm" id="sysCopyInviteBtn">🔗 複製共用邀請連結</button>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-title">📄 v1.11 Google Apps Script 後端範本</div>
+            <div class="field-hint">
+              升級步驟：① 開啟原 Apps Script 貼上覆蓋並儲存；② <strong>管理部署作業 → 編輯 → 版本選「新版本」→ 部署</strong>（網址、<code>ADMIN_TOKEN</code> 與試算表皆會完整保留）。
+            </div>
+            <textarea id="gasTemplateArea" class="gas-code-box" readonly></textarea>
+            <div class="inline-actions">
+              <button type="button" class="btn is-sm is-primary" id="copyGasTemplateBtn">📋 一鍵複製 GAS 程式碼</button>
+            </div>
+          </div>
+
+          <div class="section-card" style="border-color:rgba(220,38,38,0.22);background:#fef2f2;">
+            <div class="inline-actions" style="justify-content:space-between;">
+              <div class="field-hint" style="color:#991b1b;">退出後會立即還原成一般使用者精簡介面（目前版本：<strong id="systemVersionText">v1.11</strong>）。</div>
+              <button type="button" class="btn is-sm is-danger" id="logoutAdminBtn">退出管理模式</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn" id="closeAdminFooterBtn">回到地圖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 編輯單筆軌跡點視窗 -->
+  <div id="editPointModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editPointTitle">
+    <div class="modal-card is-small">
+      <div class="modal-head is-admin">
+        <h2 class="modal-title" id="editPointTitle">✏️ 編輯軌跡點</h2>
+        <button type="button" class="icon-btn" id="editPointCloseBtn" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="epName">成員名稱</label>
+          <input type="text" id="epName" class="text-input" maxlength="20">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="epRecordedAt">記錄時間（ISO／本地）</label>
+          <input type="text" id="epRecordedAt" class="text-input" placeholder="2026-12-20T08:00:00.000Z">
+        </div>
+        <div class="row-2col">
+          <div class="field-group">
+            <label class="field-label" for="epLat">緯度（Lat）</label>
+            <input type="number" step="0.000001" id="epLat" class="text-input">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="epLng">經度（Lng）</label>
+            <input type="number" step="0.000001" id="epLng" class="text-input">
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="epAcc">定位精度（公尺）</label>
+          <input type="number" min="0" step="1" id="epAcc" class="text-input">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="editPointCancelBtn">取消</button>
+        <button type="button" class="btn is-admin" id="editPointSaveBtn">儲存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批次改名視窗 -->
+  <div id="batchRenameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="batchRenameTitle">
+    <div class="modal-card is-small">
+      <div class="modal-head is-admin">
+        <h2 class="modal-title" id="batchRenameTitle">✏️ 批次修改軌跡名稱</h2>
+        <button type="button" class="icon-btn" id="batchRenameCloseBtn" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-hint" id="batchRenameHint">將更新已選取的軌跡紀錄名稱。</div>
+        <div class="field-group">
+          <label class="field-label" for="batchRenameInput">新名稱</label>
+          <input type="text" id="batchRenameInput" class="text-input" maxlength="20" placeholder="輸入統一的新名稱">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="batchRenameCancelBtn">取消</button>
+        <button type="button" class="btn is-admin" id="batchRenameOkBtn">套用修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂確認視窗 -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card is-small">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirmTitle">確認操作</h2>
+        <button type="button" class="icon-btn" id="confirmCloseBtn" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="confirmMessage" style="font-size:0.9rem;line-height:1.5;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="confirmCancelBtn">取消</button>
+        <button type="button" class="btn is-danger" id="confirmOkBtn">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const APP_VERSION = "v1.11";
+      const DEFAULT_API_URL = "";
+      const STORAGE_KEY = "ntice_live_config_v1";
+      const ADMIN_TOKEN_STORAGE_KEY = "ntice_live_admin_token_v1";
+      const LAYER_STORAGE_KEY = "ntice_live_layer_v1";
+
+      const COLOR_CHOICES = [
+        "#2563eb", "#16a34a", "#ea580c", "#dc2626",
+        "#7c3aed", "#0891b2", "#ca8a04", "#0f172a"
+      ];
+      const EMOJI_CHOICES = ["📍", "🧭", "🚗", "🏍️", "🥾", "🏠"];
+      const INTERVAL_CHOICES = [10, 15, 20, 30];
+
+      const TILE_LAYERS = {
+        osm: {
+          url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          options: { maxZoom: 19, attribution: "&copy; OpenStreetMap" }
+        },
+        nlsc_emap: {
+          url: "https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}",
+          options: { maxZoom: 20, attribution: "&copy; 內政部國土測繪中心" }
+        },
+        nlsc_photo: {
+          url: "https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}",
+          options: { maxZoom: 20, attribution: "&copy; 內政部國土測繪中心" }
+        }
+      };
+
+      const ONLINE_MS = 60 * 1000;
+      const HIDE_OFFLINE_MS = 10 * 60 * 1000;
+      const PUBLIC_VISIBLE_MINUTES = 5;
+      const PUBLIC_VISIBLE_MS = PUBLIC_VISIBLE_MINUTES * 60 * 1000;
+      const LOW_ACC_THRESHOLD_M = 100;
+      const LIVE_TRAIL_MIN_STEP_M = 5;
+      const LIVE_TRAIL_MAX_PTS = 200;
+      const HIST_PAGE_SIZE = 80;
+
+      const state = {
+        config: loadConfig(),
+        adminToken: loadAdminToken(),
+        adminVerified: false,
+        adminTab: "members",
+        historySheets: [],
+        layerMode: loadLayerMode(),
+        paused: false,
+        wakeLockActive: false,
+        wakeLockSentinel: null,
+        watchId: null,
+        syncTimerId: null,
+        clockTimerId: null,
+        syncing: false,
+        hasUploadedOnce: false,
+        hasAutoFitted: false,
+        lastPos: null,
+        lastSyncAt: null,
+        lastError: "",
+        members: [],
+        selectedDeviceId: "",
+        dockMode: "strip",
+        pendingQueryApi: "",
+        draftColor: "",
+        draftEmoji: "",
+        confirmResolver: null,
+        needsRenderAfterModal: false,
+        lastRenderAt: 0,
+        lastMemberListHtml: "",
+        lastAdminSig: "",
+        lastHistMonthsSig: "",
+        lastHistDevicesSig: "",
+        setupMode: false,
+        advancedOpen: false,
+        pendingUploadAfterSync: false,
+        // 管理員：成員篩選與多選
+        memberFilter: "all",
+        memberSearch: "",
+        selectedMemberIds: new Set(),
+        // 管理員：歷史軌跡管理
+        historyPoints: [],
+        historyMonthLoaded: "",
+        historyTruncated: false,
+        selectedPointKeys: new Set(),
+        lastCheckedPtIdx: -1,
+        rangeAnchorIdx: -1,
+        historyPage: 1,
+        editingPointKey: "",
+        // 管理員：線上即時軌跡
+        globalLiveTrailOn: false,
+        liveTrailDeviceIds: new Set(),
+        liveTrails: new Map(),
+        // 管理員：軌跡回放
+        playbackPoints: [],
+        playbackIdx: 0,
+        playbackPlaying: false,
+        playbackTimerId: null,
+        playbackSpeed: 1
+      };
+
+      const mapObj = {
+        map: null,
+        tileLayer: null,
+        memberLayer: null,
+        trailLayer: null,
+        liveTrailLayer: null,
+        playbackMarker: null,
+        accuracyCircle: null,
+        markers: new Map()
+      };
+
+      function $(id) { return document.getElementById(id); }
+
+      function isAnyModalOpen() {
+        const ids = ["settingsModal", "adminConsoleModal", "editPointModal", "batchRenameModal", "confirmModal"];
+        for (let i = 0; i < ids.length; i++) {
+          const el = $(ids[i]);
+          if (el && !el.classList.contains("hidden")) return true;
+        }
+        return false;
+      }
+
+      function syncBodyModalOpenClass() {
+        if (document.body && document.body.classList) {
+          document.body.classList.toggle("modal-open", isAnyModalOpen());
+        }
+      }
+
+      function esc(val) {
+        return String(val == null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function sanitizeColor(color) {
+        const s = String(color || "").trim();
+        return /^#[0-9a-fA-F]{6}$/.test(s) ? s : COLOR_CHOICES[0];
+      }
+
+      function sanitizeGasUrl(raw) {
+        const s = String(raw || "").trim();
+        if (!s) return "";
+        try {
+          const u = new URL(s);
+          if (u.protocol !== "https:") return "";
+          if (u.hostname !== "script.google.com") return "";
+          if (!/^\/macros\/s\/[A-Za-z0-9_-]+\/exec\/?$/.test(u.pathname)) return "";
+          return u.origin + u.pathname;
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function isValidCoord(lat, lng) {
+        return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+      }
+
+      function generateRandomToken(len) {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        let out = "";
+        if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+          const arr = new Uint8Array(len);
+          crypto.getRandomValues(arr);
+          for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+          return out;
+        }
+        for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      }
+
+      function generateDeviceId() {
+        return "D" + Date.now().toString(36).slice(-4).toUpperCase() + generateRandomToken(6).toUpperCase();
+      }
+
+      function generateDeviceSecret() {
+        return "S_" + generateRandomToken(28);
+      }
+
+      function defaultNickname(deviceId) {
+        return "成員" + String(deviceId || "0000").slice(-4);
+      }
+
+      function loadConfig() {
+        let parsed = {};
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) parsed = JSON.parse(raw) || {};
+        } catch (e) { parsed = {}; }
+        const deviceId = (typeof parsed.deviceId === "string" && parsed.deviceId.trim().length >= 4)
+          ? parsed.deviceId.trim().slice(0, 40) : generateDeviceId();
+        const deviceSecret = (typeof parsed.deviceSecret === "string" && parsed.deviceSecret.trim().length >= 16)
+          ? parsed.deviceSecret.trim().slice(0, 80) : generateDeviceSecret();
+        const color = sanitizeColor(parsed.color || COLOR_CHOICES[Math.floor(Math.random() * COLOR_CHOICES.length)]);
+        const emoji = EMOJI_CHOICES.includes(parsed.emoji) ? parsed.emoji : EMOJI_CHOICES[0];
+        const intervalSec = INTERVAL_CHOICES.includes(Number(parsed.intervalSec)) ? Number(parsed.intervalSec) : 15;
+        const name = (typeof parsed.name === "string" && parsed.name.trim()) ? parsed.name.trim().slice(0, 20) : defaultNickname(deviceId);
+        const apiUrl = sanitizeGasUrl(parsed.apiUrl || DEFAULT_API_URL);
+        const token = typeof parsed.token === "string" ? parsed.token.trim().slice(0, 120) : "";
+        const hideOffline = Boolean(parsed.hideOffline);
+        const cfg = { deviceId, deviceSecret, name, color, emoji, apiUrl, token, intervalSec, hideOffline };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
+        return cfg;
+      }
+
+      function saveConfig() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.config)); } catch (e) {}
+      }
+
+      function loadAdminToken() {
+        try { return String(localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || "").trim().slice(0, 120); }
+        catch (e) { return ""; }
+      }
+
+      function saveAdminToken(tok) {
+        state.adminToken = String(tok || "").trim().slice(0, 120);
+        try {
+          if (state.adminToken) localStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, state.adminToken);
+          else localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+        } catch (e) {}
+      }
+
+      function loadLayerMode() {
+        try {
+          const v = localStorage.getItem(LAYER_STORAGE_KEY);
+          if (v && TILE_LAYERS[v]) return v;
+        } catch (e) {}
+        return "osm";
+      }
+
+      function saveLayerMode(mode) {
+        try { localStorage.setItem(LAYER_STORAGE_KEY, mode); } catch (e) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        if (!el) return;
+        el.textContent = String(msg || "");
+        el.classList.add("is-show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("is-show"); }, 2800);
+      }
+
+      function openConfirm(title, message, okText) {
+        const modal = $("confirmModal");
+        if (!modal) return Promise.resolve(false);
+        $("confirmTitle").textContent = title || "確認操作";
+        $("confirmMessage").textContent = message || "";
+        $("confirmOkBtn").textContent = okText || "確定";
+        modal.classList.remove("hidden");
+        syncBodyModalOpenClass();
+        return new Promise(function (resolve) { state.confirmResolver = resolve; });
+      }
+
+      function closeConfirm(result) {
+        const modal = $("confirmModal");
+        if (modal) modal.classList.add("hidden");
+        syncBodyModalOpenClass();
+        if (state.confirmResolver) {
+          const fn = state.confirmResolver;
+          state.confirmResolver = null;
+          fn(Boolean(result));
+        }
+      }
+
+      // === v1.11 Google Apps Script 後端範本（含 5 分鐘公開過濾＋完整管理員軌跡編輯／批次改名／安全批次刪除）===
+      function getLiveGasTemplateCode() {
+        return [
+          "/**",
+          " * 即時位置共享地圖 v1.11 - Google Apps Script 後端範本",
+          " * 功能：5 分鐘公開在線過濾、deviceSecret 防冒用、按月移動軌跡、管理員軌跡編輯／批次改名／安全批次刪除",
+          " * 分頁 1：live_loc（即時最新位置，含 secretHash 與 adminLabel）",
+          " * 分頁 2：live_history_YYYY-MM（按月自動分頁，移動 ≥ 50 公尺記錄）",
+          " *",
+          " * 必設指令碼屬性：ADMIN_TOKEN（未設定時管理與軌跡 API 預設關閉）",
+          " * 選填指令碼屬性：LIVE_API_TOKEN（群組共用通行碼）",
+          " */",
+          "const LIVE_SHEET_NAME = 'live_loc';",
+          "const LIVE_HEADERS = ['deviceId', 'name', 'color', 'emoji', 'lat', 'lng', 'accuracy', 'updatedAt', 'secretHash', 'adminLabel', 'lastHistLat', 'lastHistLng', 'lastHistAt'];",
+          "const HIST_PREFIX = 'live_history_';",
+          "const HIST_HEADERS = ['recordedAt', 'deviceId', 'name', 'lat', 'lng', 'accuracy'];",
+          "const HIST_MIN_DIST_M = 50;",
+          "const HIST_MAX_RETURN = 5000;",
+          "const PUBLIC_VISIBLE_MINUTES = 5;",
+          "",
+          "function getTz_() {",
+          "  return Session.getScriptTimeZone() || 'Asia/Taipei';",
+          "}",
+          "",
+          "function currentMonthStr_(dateObj) {",
+          "  return Utilities.formatDate(dateObj || new Date(), getTz_(), 'yyyy-MM');",
+          "}",
+          "",
+          "function makeHistKey_(dtIso, deviceId, lat, lng) {",
+          "  return String(dtIso || '') + '|' + String(deviceId || '').trim() + '|' + Number(lat).toFixed(6) + '|' + Number(lng).toFixed(6);",
+          "}",
+          "",
+          "function getLiveSheet_() {",
+          "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+          "  let sh = ss.getSheetByName(LIVE_SHEET_NAME);",
+          "  if (!sh) {",
+          "    sh = ss.insertSheet(LIVE_SHEET_NAME);",
+          "    sh.appendRow(LIVE_HEADERS);",
+          "    sh.setFrozenRows(1);",
+          "  } else if (sh.getLastColumn() < LIVE_HEADERS.length) {",
+          "    sh.getRange(1, 1, 1, LIVE_HEADERS.length).setValues([LIVE_HEADERS]);",
+          "  }",
+          "  return sh;",
+          "}",
+          "",
+          "function getHistorySheet_(monthStr, createIfMissing) {",
+          "  const safeMonth = /^\\d{4}-\\d{2}$/.test(String(monthStr || '')) ? String(monthStr) : currentMonthStr_();",
+          "  const tabName = HIST_PREFIX + safeMonth;",
+          "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+          "  let sh = ss.getSheetByName(tabName);",
+          "  if (!sh && createIfMissing) {",
+          "    sh = ss.insertSheet(tabName);",
+          "    sh.appendRow(HIST_HEADERS);",
+          "    sh.setFrozenRows(1);",
+          "  }",
+          "  return sh;",
+          "}",
+          "",
+          "function listHistoryMonths_() {",
+          "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+          "  const sheets = ss.getSheets();",
+          "  const out = [];",
+          "  for (let i = 0; i < sheets.length; i++) {",
+          "    const name = sheets[i].getName();",
+          "    if (name.indexOf(HIST_PREFIX) === 0) {",
+          "      const m = name.slice(HIST_PREFIX.length);",
+          "      if (/^\\d{4}-\\d{2}$/.test(m)) out.push(m);",
+          "    }",
+          "  }",
+          "  out.sort().reverse();",
+          "  return out;",
+          "}",
+          "",
+          "function checkGroupToken_(token) {",
+          "  const expected = PropertiesService.getScriptProperties().getProperty('LIVE_API_TOKEN') || '';",
+          "  if (!expected) return true;",
+          "  return String(token || '') === expected;",
+          "}",
+          "",
+          "function isAdmin_(adminToken) {",
+          "  const expected = PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN') || '';",
+          "  if (!expected) return false;",
+          "  return String(adminToken || '') === expected;",
+          "}",
+          "",
+          "function hashSecret_(secret) {",
+          "  const raw = String(secret || '').trim();",
+          "  if (raw.length < 16) return '';",
+          "  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8);",
+          "  return bytes.map(function (b) {",
+          "    const v = b < 0 ? b + 256 : b;",
+          "    return ('0' + v.toString(16)).slice(-2);",
+          "  }).join('');",
+          "}",
+          "",
+          "function distMeters_(lat1, lng1, lat2, lng2) {",
+          "  const R = 6371000;",
+          "  const r = Math.PI / 180;",
+          "  const dLat = (lat2 - lat1) * r;",
+          "  const dLng = (lng2 - lng1) * r;",
+          "  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +",
+          "    Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);",
+          "  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));",
+          "}",
+          "",
+          "function readMembers_(sh, includeAdminFields, viewerDeviceId) {",
+          "  const lastRow = sh.getLastRow();",
+          "  if (lastRow <= 1) return [];",
+          "  const values = sh.getRange(2, 1, lastRow - 1, LIVE_HEADERS.length).getValues();",
+          "  const list = [];",
+          "  const nowMs = Date.now();",
+          "  const maxAgeMs = PUBLIC_VISIBLE_MINUTES * 60 * 1000;",
+          "  const safeViewer = String(viewerDeviceId || '').trim();",
+          "  for (let i = 0; i < values.length; i++) {",
+          "    const r = values[i];",
+          "    const deviceId = String(r[0] || '').trim();",
+          "    const lat = Number(r[4]);",
+          "    const lng = Number(r[5]);",
+          "    if (!deviceId || !isFinite(lat) || !isFinite(lng)) continue;",
+          "    const updatedIso = r[7] instanceof Date ? r[7].toISOString() : String(r[7] || '');",
+          "    if (!includeAdminFields && deviceId !== safeViewer) {",
+          "      const updatedMs = Date.parse(updatedIso);",
+          "      if (!isFinite(updatedMs) || (nowMs - updatedMs) > maxAgeMs) continue;",
+          "    }",
+          "    const item = {",
+          "      deviceId: deviceId,",
+          "      name: String(r[1] || '成員').slice(0, 20),",
+          "      color: String(r[2] || '#2563eb'),",
+          "      emoji: String(r[3] || '📍'),",
+          "      lat: lat,",
+          "      lng: lng,",
+          "      accuracy: Number(r[6]) || 0,",
+          "      updatedAt: updatedIso",
+          "    };",
+          "    if (includeAdminFields) item.adminLabel = String(r[9] || '').slice(0, 30);",
+          "    list.push(item);",
+          "  }",
+          "  return list;",
+          "}",
+          "",
+          "function rowToHistKey_(row) {",
+          "  const dtObj = row[0] instanceof Date ? row[0] : new Date(String(row[0] || ''));",
+          "  if (isNaN(dtObj.getTime())) return '';",
+          "  const lat = Number(row[3]);",
+          "  const lng = Number(row[4]);",
+          "  if (!isFinite(lat) || !isFinite(lng)) return '';",
+          "  return makeHistKey_(dtObj.toISOString(), row[1], lat, lng);",
+          "}",
+          "",
+          "function resolveHistoryRows_(hsh, items) {",
+          "  const lastR = hsh.getLastRow();",
+          "  if (lastR <= 1 || !Array.isArray(items) || items.length === 0) return [];",
+          "  const rows = hsh.getRange(2, 1, lastR - 1, HIST_HEADERS.length).getValues();",
+          "  const keyToRowNums = {};",
+          "  for (let i = 0; i < rows.length; i++) {",
+          "    const k = rowToHistKey_(rows[i]);",
+          "    if (!k) continue;",
+          "    if (!keyToRowNums[k]) keyToRowNums[k] = [];",
+          "    keyToRowNums[k].push(i + 2);",
+          "  }",
+          "  const used = {};",
+          "  const matched = [];",
+          "  for (let j = 0; j < items.length; j++) {",
+          "    const it = items[j] || {};",
+          "    const wantIdx = Math.floor(Number(it.rowIndex));",
+          "    const wantKey = String(it.origKey || '').trim();",
+          "    let hit = -1;",
+          "    if (wantIdx >= 2 && wantIdx <= lastR && !used[wantIdx]) {",
+          "      const kAt = rowToHistKey_(rows[wantIdx - 2]);",
+          "      if (!wantKey || kAt === wantKey) hit = wantIdx;",
+          "    }",
+          "    if (hit === -1 && wantKey && keyToRowNums[wantKey]) {",
+          "      const cands = keyToRowNums[wantKey];",
+          "      for (let c = 0; c < cands.length; c++) {",
+          "        if (!used[cands[c]]) { hit = cands[c]; break; }",
+          "      }",
+          "    }",
+          "    if (hit >= 2) {",
+          "      used[hit] = true;",
+          "      matched.push({ rowNum: hit, row: rows[hit - 2] });",
+          "    }",
+          "  }",
+          "  return matched;",
+          "}",
+          "",
+          "function jsonOut_(obj) {",
+          "  return ContentService.createTextOutput(JSON.stringify(obj))",
+          "    .setMimeType(ContentService.MimeType.JSON);",
+          "}",
+          "",
+          "function doGet(e) {",
+          "  const params = (e && e.parameter) ? e.parameter : {};",
+          "  if (!checkGroupToken_(params.token)) return jsonOut_({ ok: false, error: 'TOKEN_INVALID' });",
+          "  return jsonOut_({ ok: true, serverTime: new Date().toISOString(), members: readMembers_(getLiveSheet_(), false) });",
+          "}",
+          "",
+          "function doPost(e) {",
+          "  const lock = LockService.getScriptLock();",
+          "  try {",
+          "    lock.waitLock(10000);",
+          "    const body = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');",
+          "    const action = String(body.action || 'upsert_live');",
+          "    const adminOk = isAdmin_(body.adminToken);",
+          "    const sh = getLiveSheet_();",
+          "",
+          "    // === 管理員 API（全部嚴格驗證 ADMIN_TOKEN）===",
+          "    if (action === 'verify_admin') {",
+          "      const hasConfigured = Boolean(PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN') || '');",
+          "      if (!hasConfigured) return jsonOut_({ ok: false, error: 'ADMIN_DISABLED' });",
+          "      if (!adminOk) return jsonOut_({ ok: false, error: 'FORBIDDEN' });",
+          "      return jsonOut_({ ok: true, admin: true, serverTime: new Date().toISOString(), members: readMembers_(sh, true), historySheets: listHistoryMonths_() });",
+          "    }",
+          "",
+          "    if (action === 'get_members') {",
+          "      if (!checkGroupToken_(body.token) && !adminOk) return jsonOut_({ ok: false, error: 'TOKEN_INVALID' });",
+          "      return jsonOut_({ ok: true, admin: adminOk, serverTime: new Date().toISOString(), members: readMembers_(sh, adminOk), historySheets: adminOk ? listHistoryMonths_() : undefined });",
+          "    }",
+          "",
+          "    if (action === 'get_history') {",
+          "      if (!adminOk) return jsonOut_({ ok: false, error: 'FORBIDDEN' });",
+          "      const month = /^\\d{4}-\\d{2}$/.test(String(body.month || '')) ? String(body.month) : currentMonthStr_();",
+          "      const filterDev = String(body.deviceId || '').trim();",
+          "      const filterDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(body.date || '')) ? String(body.date) : '';",
+          "      const startTime = /^\\d{2}:\\d{2}$/.test(String(body.startTime || '')) ? String(body.startTime) : '';",
+          "      const endTime = /^\\d{2}:\\d{2}$/.test(String(body.endTime || '')) ? String(body.endTime) : '';",
+          "      const hsh = getHistorySheet_(month, false);",
+          "      const points = [];",
+          "      let truncated = false;",
+          "      if (hsh && hsh.getLastRow() > 1) {",
+          "        const lastR = hsh.getLastRow();",
+          "        const rows = hsh.getRange(2, 1, lastR - 1, HIST_HEADERS.length).getValues();",
+          "        const tz = getTz_();",
+          "        for (let i = rows.length - 1; i >= 0; i--) {",
+          "          const r = rows[i];",
+          "          const dev = String(r[1] || '').trim();",
+          "          if (filterDev && dev !== filterDev) continue;",
+          "          const dtObj = r[0] instanceof Date ? r[0] : new Date(String(r[0] || ''));",
+          "          if (isNaN(dtObj.getTime())) continue;",
+          "          if (filterDate && Utilities.formatDate(dtObj, tz, 'yyyy-MM-dd') !== filterDate) continue;",
+          "          if (startTime || endTime) {",
+          "            const hm = Utilities.formatDate(dtObj, tz, 'HH:mm');",
+          "            if (startTime && hm < startTime) continue;",
+          "            if (endTime && hm > endTime) continue;",
+          "          }",
+          "          const lat = Number(r[3]);",
+          "          const lng = Number(r[4]);",
+          "          if (!isFinite(lat) || !isFinite(lng)) continue;",
+          "          const iso = dtObj.toISOString();",
+          "          points.push({",
+          "            rowIndex: i + 2,",
+          "            origKey: makeHistKey_(iso, dev, lat, lng),",
+          "            recordedAt: iso,",
+          "            deviceId: dev,",
+          "            name: String(r[2] || '成員').slice(0, 20),",
+          "            lat: lat,",
+          "            lng: lng,",
+          "            accuracy: Number(r[5]) || 0",
+          "          });",
+          "          if (points.length >= HIST_MAX_RETURN) { truncated = true; break; }",
+          "        }",
+          "        points.reverse();",
+          "      }",
+          "      return jsonOut_({ ok: true, month: month, historySheets: listHistoryMonths_(), points: points, truncated: truncated });",
+          "    }",
+          "",
+          "    if (action === 'update_history_point') {",
+          "      if (!adminOk) return jsonOut_({ ok: false, error: 'FORBIDDEN' });",
+          "      const month = /^\\d{4}-\\d{2}$/.test(String(body.month || '')) ? String(body.month) : currentMonthStr_();",
+          "      const hsh = getHistorySheet_(month, false);",
+          "      if (!hsh) return jsonOut_({ ok: false, error: 'SHEET_NOT_FOUND' });",
+          "      const lat = Number(body.lat);",
+          "      const lng = Number(body.lng);",
+          "      if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return jsonOut_({ ok: false, error: 'INVALID_COORDS' });",
+          "      const matched = resolveHistoryRows_(hsh, [{ rowIndex: body.rowIndex, origKey: body.origKey }]);",
+          "      if (matched.length === 0) return jsonOut_({ ok: false, error: 'ROW_NOT_FOUND' });",
+          "      const hit = matched[0];",
+          "      const dev = String(hit.row[1] || '').trim();",
+          "      let dtIso = hit.row[0] instanceof Date ? hit.row[0].toISOString() : String(hit.row[0] || '');",
+          "      if (body.recordedAt) {",
+          "        const parsedDt = new Date(String(body.recordedAt));",
+          "        if (isNaN(parsedDt.getTime())) return jsonOut_({ ok: false, error: 'INVALID_TIME' });",
+          "        dtIso = parsedDt.toISOString();",
+          "      }",
+          "      const newName = String(body.name || hit.row[2] || '成員').trim().slice(0, 20);",
+          "      const newAcc = Math.max(0, Math.round(Number(body.accuracy) || 0));",
+          "      hsh.getRange(hit.rowNum, 1, 1, HIST_HEADERS.length).setValues([[dtIso, dev, newName, lat, lng, newAcc]]);",
+          "      return jsonOut_({ ok: true, updated: { rowIndex: hit.rowNum, origKey: makeHistKey_(dtIso, dev, lat, lng), recordedAt: dtIso, deviceId: dev, name: newName, lat: lat, lng: lng, accuracy: newAcc } });",
+          "    }",
+          "",
+          "    if (action === 'batch_update_history_name') {",
+          "      if (!adminOk) return jsonOut_({ ok: false, error: 'FORBIDDEN' });",
+          "      const month = /^\\d{4}-\\d{2}$/.test(String(body.month || '')) ? String(body.month) : currentMonthStr_();",
+          "      const hsh = getHistorySheet_(month, false);",
+          "      if (!hsh) return jsonOut_({ ok: false, error: 'SHEET_NOT_FOUND' });",
+          "      const newName = String(body.newName || '').trim().slice(0, 20);",
+          "      if (!newName) return jsonOut_({ ok: false, error: 'MISSING_NAME' });",
+          "      const matched = resolveHistoryRows_(hsh, body.items);",
+          "      for (let i = 0; i < matched.length; i++) {",
+          "        hsh.getRange(matched[i].rowNum, 3).setValue(newName);",
+          "      }",
+          "      return jsonOut_({ ok: true, updatedCount: matched.length });",
+          "    }",
+          "",
+          "    if (action === 'delete_history_points') {",
+          "      if (!adminOk) return jsonOut_({ ok: false, error: 'FORBIDDEN' });",
+          "      const month = /^\\d{4}-\\d{2}$/.test(String(body.month || '')) ? String(body.month) : currentMonthStr_();",
+          "      const hsh = getHistorySheet_(month, false);",
+          "      if (!hsh) return jsonOut_({ ok: false, error: 'SHEET_NOT_FOUND' });",
+          "      const matched = resolveHistoryRows_(hsh, body.items);",
+          "      const nums = matched.map(function (m) { return m.rowNum; }).sort(function (a, b) { return b - a; });",
+          "      // 由下往上合併連續列範圍刪除，安全又快速",
+          "      let i = 0;",
+          "      while (i < nums.length) {",
+          "        let end = nums[i];",
+          "        let start = end;",
+          "        while (i + 1 < nums.length && nums[i + 1] === start - 1) {",
+          "          start = nums[i + 1];",
+          "          i++;",
+          "        }",
+          "        const count = end - start + 1;",
+          "        if (typeof hsh.deleteRows === 'function') hsh.deleteRows(start, count);",
+          "        else { for (let d = end; d >= start; d--) hsh.deleteRow(d); }",
+          "        i++;",
+          "      }",
+          "      return jsonOut_({ ok: true, deletedCount: nums.length });",
+          "    }",
+          "",
+          "    if (action === 'set_admin_label') {",
+          "      if (!adminOk) return jsonOut_({ ok: false, error: 'FORBIDDEN' });",
+          "      const targetId = String(body.deviceId || '').trim().slice(0, 40);",
+          "      const label = String(body.label || '').trim().slice(0, 30);",
+          "      if (!targetId) return jsonOut_({ ok: false, error: 'MISSING_DEVICE_ID' });",
+          "      const lastR = sh.getLastRow();",
+          "      let updated = false;",
+          "      if (lastR > 1) {",
+          "        const ids = sh.getRange(2, 1, lastR - 1, 1).getValues();",
+          "        for (let i = 0; i < ids.length; i++) {",
+          "          if (String(ids[i][0] || '').trim() === targetId) {",
+          "            sh.getRange(i + 2, 10).setValue(label);",
+          "            updated = true;",
+          "            break;",
+          "          }",
+          "        }",
+          "      }",
+          "      return jsonOut_({ ok: updated, error: updated ? '' : 'NOT_FOUND', members: readMembers_(sh, true) });",
+          "    }",
+          "",
+          "    if (action === 'remove_live' || action === 'batch_remove_live') {",
+          "      if (!adminOk) return jsonOut_({ ok: false, error: 'FORBIDDEN' });",
+          "      const rawIds = action === 'batch_remove_live' ? (Array.isArray(body.deviceIds) ? body.deviceIds : []) : [body.deviceId];",
+          "      const want = {};",
+          "      for (let k = 0; k < rawIds.length; k++) {",
+          "        const tid = String(rawIds[k] || '').trim().slice(0, 40);",
+          "        if (tid) want[tid] = true;",
+          "      }",
+          "      const lastR = sh.getLastRow();",
+          "      let removedCount = 0;",
+          "      if (lastR > 1) {",
+          "        const ids = sh.getRange(2, 1, lastR - 1, 1).getValues();",
+          "        for (let i = ids.length - 1; i >= 0; i--) {",
+          "          const curId = String(ids[i][0] || '').trim();",
+          "          if (want[curId]) { sh.deleteRow(i + 2); removedCount++; }",
+          "        }",
+          "      }",
+          "      return jsonOut_({ ok: true, removed: removedCount > 0, removedCount: removedCount, members: readMembers_(sh, true) });",
+          "    }",
+          "",
+          "    // === 一般成員位置上傳（含防冒用＋按月移動軌跡寫入）===",
+          "    if (!checkGroupToken_(body.token)) return jsonOut_({ ok: false, error: 'TOKEN_INVALID' });",
+          "    const deviceId = String(body.deviceId || '').trim().slice(0, 40);",
+          "    if (!deviceId) return jsonOut_({ ok: false, error: 'MISSING_DEVICE_ID' });",
+          "    const secHash = hashSecret_(body.deviceSecret);",
+          "    if (!secHash) return jsonOut_({ ok: false, error: 'MISSING_DEVICE_SECRET' });",
+          "    const lat = Number(body.lat);",
+          "    const lng = Number(body.lng);",
+          "    if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return jsonOut_({ ok: false, error: 'INVALID_COORDS' });",
+          "    const safeName = String(body.name || '成員').trim().slice(0, 20);",
+          "    const safeColor = /^#[0-9a-fA-F]{6}$/.test(String(body.color || '')) ? String(body.color) : '#2563eb';",
+          "    const safeEmoji = String(body.emoji || '📍').slice(0, 6);",
+          "    const safeAcc = Math.max(0, Math.round(Number(body.accuracy) || 0));",
+          "    const now = new Date();",
+          "    const nowIso = now.toISOString();",
+          "",
+          "    const lastRow = sh.getLastRow();",
+          "    let foundRow = -1;",
+          "    let existingRow = null;",
+          "    if (lastRow > 1) {",
+          "      const allRows = sh.getRange(2, 1, lastRow - 1, LIVE_HEADERS.length).getValues();",
+          "      for (let i = 0; i < allRows.length; i++) {",
+          "        if (String(allRows[i][0] || '').trim() === deviceId) { foundRow = i + 2; existingRow = allRows[i]; break; }",
+          "      }",
+          "    }",
+          "    let adminLabel = '';",
+          "    let lastHistLat = NaN;",
+          "    let lastHistLng = NaN;",
+          "    let lastHistAt = '';",
+          "    if (existingRow) {",
+          "      const storedHash = String(existingRow[8] || '').trim();",
+          "      if (storedHash && storedHash !== secHash) return jsonOut_({ ok: false, error: 'DEVICE_SECRET_MISMATCH' });",
+          "      adminLabel = String(existingRow[9] || '').slice(0, 30);",
+          "      const lhLat = existingRow[10];",
+          "      const lhLng = existingRow[11];",
+          "      if (lhLat !== '' && lhLat != null && lhLng !== '' && lhLng != null) { lastHistLat = Number(lhLat); lastHistLng = Number(lhLng); }",
+          "      lastHistAt = existingRow[12] instanceof Date ? existingRow[12].toISOString() : String(existingRow[12] || '');",
+          "    }",
+          "    let shouldAppendHist = false;",
+          "    if (!isFinite(lastHistLat) || !isFinite(lastHistLng)) shouldAppendHist = true;",
+          "    else if (distMeters_(lastHistLat, lastHistLng, lat, lng) >= HIST_MIN_DIST_M) shouldAppendHist = true;",
+          "    if (shouldAppendHist) {",
+          "      getHistorySheet_(currentMonthStr_(now), true).appendRow([nowIso, deviceId, safeName, lat, lng, safeAcc]);",
+          "      lastHistLat = lat; lastHistLng = lng; lastHistAt = nowIso;",
+          "    }",
+          "    const rowData = [deviceId, safeName, safeColor, safeEmoji, lat, lng, safeAcc, nowIso, secHash, adminLabel, isFinite(lastHistLat) ? lastHistLat : '', isFinite(lastHistLng) ? lastHistLng : '', lastHistAt];",
+          "    if (foundRow > 1) sh.getRange(foundRow, 1, 1, LIVE_HEADERS.length).setValues([rowData]);",
+          "    else sh.appendRow(rowData);",
+          "    return jsonOut_({ ok: true, admin: adminOk, historyAppended: shouldAppendHist, serverTime: nowIso, members: readMembers_(sh, adminOk, deviceId), historySheets: adminOk ? listHistoryMonths_() : undefined });",
+          "  } catch (err) {",
+          "    return jsonOut_({ ok: false, error: String(err && err.message ? err.message : err) });",
+          "  } finally {",
+          "    try { lock.releaseLock(); } catch (ignore) {}",
+          "  }",
+          "}"
+        ].join("\n");
+      }
+
+      window.getLiveGasTemplateCode = getLiveGasTemplateCode;
+
+      function calcDistanceMeters(lat1, lng1, lat2, lng2) {
+        const R = 6371000;
+        const toRad = function (deg) { return (deg * Math.PI) / 180; };
+        const dLat = toRad(lat2 - lat1);
+        const dLng = toRad(lng2 - lng1);
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function formatDistance(meters) {
+        if (!Number.isFinite(meters)) return "-";
+        if (meters < 1000) return Math.round(meters) + " m";
+        return (meters / 1000).toFixed(meters < 10000 ? 2 : 1) + " km";
+      }
+
+      function getMemberStatus(updatedAtIso) {
+        const t = Date.parse(updatedAtIso || "");
+        if (!Number.isFinite(t)) return { key: "offline", label: "未知時間", ageMs: Infinity };
+        const ageMs = Math.max(0, Date.now() - t);
+        if (ageMs <= ONLINE_MS) return { key: "online", label: "線上", ageMs: ageMs };
+        if (ageMs <= PUBLIC_VISIBLE_MS) return { key: "recent", label: "剛離開", ageMs: ageMs };
+        return { key: "offline", label: "離線", ageMs: ageMs };
+      }
+
+      function formatRelativeTime(iso) {
+        const t = Date.parse(iso || "");
+        if (!Number.isFinite(t)) return "無時間資料";
+        const sec = Math.max(0, Math.floor((Date.now() - t) / 1000));
+        if (sec < 8) return "剛剛";
+        if (sec < 60) return sec + " 秒前";
+        const min = Math.floor(sec / 60);
+        if (min < 60) return min + " 分鐘前";
+        const hr = Math.floor(min / 60);
+        if (hr < 24) return hr + " 小時前";
+        return Math.floor(hr / 24) + " 天前";
+      }
+
+      function formatTimeClock(d) {
+        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
+      }
+
+      function formatShortDateTime(iso) {
+        const d = new Date(iso || "");
+        if (isNaN(d.getTime())) return String(iso || "").slice(0, 19);
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return mm + "/" + dd + " " + formatTimeClock(d);
+      }
+
+      function getCurrentMonthValue() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      }
+
+      function buildNavUrl(lat, lng) {
+        return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(lat.toFixed(6) + "," + lng.toFixed(6));
+      }
+
+      function initMap() {
+        if (typeof L === "undefined") { setStatus("is-err", "地圖元件載入失敗"); return; }
+        mapObj.map = L.map("map", { zoomControl: true, attributionControl: true }).setView([23.9738, 120.9820], 8);
+        applyBaseLayer(state.layerMode);
+        mapObj.liveTrailLayer = L.layerGroup().addTo(mapObj.map);
+        mapObj.trailLayer = L.layerGroup().addTo(mapObj.map);
+        mapObj.memberLayer = L.layerGroup().addTo(mapObj.map);
+      }
+
+      function applyBaseLayer(mode) {
+        if (!mapObj.map || typeof L === "undefined") return;
+        const safeMode = TILE_LAYERS[mode] ? mode : "osm";
+        state.layerMode = safeMode;
+        saveLayerMode(safeMode);
+        if (mapObj.tileLayer) mapObj.map.removeLayer(mapObj.tileLayer);
+        const def = TILE_LAYERS[safeMode];
+        mapObj.tileLayer = L.tileLayer(def.url, def.options).addTo(mapObj.map);
+        const sel = $("baseLayerSelect");
+        if (sel) sel.value = safeMode;
+      }
+
+      function setStatus(cls, text) {
+        const pill = $("liveStatusPill");
+        const label = $("liveStatusText");
+        if (!pill || !label) return;
+        pill.className = "status-pill" + (cls ? " " + cls : "");
+        label.textContent = text;
+      }
+
+      function updateStatusUI() {
+        if (isAnyModalOpen()) return;
+        if (state.paused) { setStatus("is-warn", "已暫停共享"); return; }
+        if (state.syncing) { setStatus("is-sync", "正在同步位置…"); return; }
+        if (state.lastError) { setStatus("is-err", state.lastError); return; }
+        if (!state.config.apiUrl) { setStatus("is-warn", state.lastPos ? "本機定位中" : "等待連線設定"); return; }
+        if (state.hasUploadedOnce) {
+          const acc = state.lastPos ? " ±" + Math.round(state.lastPos.accuracy || 0) + "m" : "";
+          setStatus("is-live", "即時共享中" + acc);
+          return;
+        }
+        setStatus("is-sync", state.lastPos ? "準備上傳位置…" : "正在取得 GPS 定位…");
+      }
+
+      function updateAdminUI() {
+        const isAdm = Boolean(state.adminVerified && state.adminToken);
+        if (document.body && document.body.classList) {
+          document.body.classList.toggle("is-admin-mode", isAdm);
+        }
+        // 頂部與地圖操作：一般使用者完全看不到管理按鈕、線上軌跡按鈕、管理徽章
+        $("adminModeBadge").classList.toggle("hidden", !isAdm);
+        $("openAdminConsoleBtn").classList.toggle("hidden", !isAdm);
+        $("liveTrailFabBtn").classList.toggle("hidden", !isAdm);
+        $("liveTrailFabBtn").classList.toggle("is-live-trail", isAdm && (state.globalLiveTrailOn || state.liveTrailDeviceIds.size > 0));
+        $("settingsOpenAdminBtn").classList.toggle("hidden", !isAdm);
+        $("openSettingsBtn").title = isAdm ? "個人設定" : "設定";
+
+        // 設定視窗嚴格分離：已驗證管理者改到「管理中心 → 系統」調整連線與 GAS
+        const connBox = $("connectionFieldsBox");
+        if (connBox) {
+          const showConnInSettings = Boolean(!isAdm && (!state.config.apiUrl || state.advancedOpen || state.setupMode));
+          connBox.classList.toggle("hidden", !showConnInSettings);
+        }
+        const advEntry = $("advancedEntryRow");
+        if (advEntry) advEntry.classList.toggle("hidden", isAdm);
+        const adminAuthBox = $("adminAuthBox");
+        if (adminAuthBox) adminAuthBox.classList.toggle("hidden", isAdm || !(state.advancedOpen || state.setupMode));
+        const setupGasBox = $("setupGasBox");
+        if (setupGasBox) {
+          const showSetupGas = Boolean(!isAdm && state.setupMode);
+          setupGasBox.classList.toggle("hidden", !showSetupGas);
+          if (showSetupGas) {
+            const ta = $("setupGasTemplateArea");
+            if (ta && !ta.value) ta.value = getLiveGasTemplateCode();
+          }
+        }
+        const policyNote = $("settingsPolicyNote");
+        if (policyNote) {
+          policyNote.innerHTML = isAdm
+            ? '目前為<strong>管理模式</strong>：成員清單與軌跡操作請點「🛡️ 開啟管理中心」。'
+            : '目前僅顯示 <strong>' + PUBLIC_VISIBLE_MINUTES + ' 分鐘內</strong>有更新的在線夥伴；超過 ' + PUBLIC_VISIBLE_MINUTES + ' 分鐘未更新會自動隱藏。暫停共享會立即停止位置上傳。';
+        }
+
+        // 常駐提示列
+        const hintBar = $("dockHintBar");
+        if (hintBar) {
+          hintBar.classList.toggle("is-admin", isAdm);
+          hintBar.textContent = isAdm
+            ? "管理模式：顯示全部成員（一般使用者僅見 " + PUBLIC_VISIBLE_MINUTES + " 分鐘內）"
+            : ("⏱️ 僅顯示 " + PUBLIC_VISIBLE_MINUTES + " 分鐘內有更新的在線夥伴・超過 " + PUBLIC_VISIBLE_MINUTES + " 分鐘自動隱藏");
+        }
+
+        if (isAdm) {
+          const gasTa = $("gasTemplateArea");
+          if (gasTa && !gasTa.value) gasTa.value = getLiveGasTemplateCode();
+          $("adminHideOfflineChk").checked = Boolean(state.config.hideOffline);
+          populateHistoryFilters();
+          renderAdminMemberManager(true);
+          updateAdminFloatBar();
+        } else {
+          stopPlayback();
+          clearTrailLayer();
+          clearLiveTrailLayer();
+          state.globalLiveTrailOn = false;
+          state.liveTrailDeviceIds.clear();
+          state.selectedMemberIds.clear();
+          state.historyPoints = [];
+          state.selectedPointKeys.clear();
+          $("adminConsoleModal").classList.add("hidden");
+          $("editPointModal").classList.add("hidden");
+          $("batchRenameModal").classList.add("hidden");
+          $("adminFloatBar").classList.add("hidden");
+          syncBodyModalOpenClass();
+        }
+      }
+
+      function updateBanners() {
+        const setupBanner = $("setupPromptBanner");
+        if (setupBanner) {
+          setupBanner.classList.toggle("hidden", Boolean(state.config.apiUrl) || Boolean(state.pendingQueryApi));
+        }
+      }
+
+      function getNormalizedMembers() {
+        const list = [];
+        const seen = new Set();
+        for (let i = 0; i < state.members.length; i++) {
+          const raw = state.members[i];
+          if (!raw) continue;
+          const deviceId = String(raw.deviceId || "").trim();
+          const lat = Number(raw.lat);
+          const lng = Number(raw.lng);
+          if (!deviceId || !isValidCoord(lat, lng) || seen.has(deviceId)) continue;
+          seen.add(deviceId);
+          const isSelfDev = deviceId === state.config.deviceId;
+          const useLocal = isSelfDev && state.lastPos;
+          list.push({
+            deviceId: deviceId,
+            name: String(raw.name || "成員").slice(0, 20),
+            color: sanitizeColor(raw.color),
+            emoji: String(raw.emoji || "📍").slice(0, 6),
+            adminLabel: state.adminVerified ? String(raw.adminLabel || "").slice(0, 30) : "",
+            lat: useLocal ? state.lastPos.lat : lat,
+            lng: useLocal ? state.lastPos.lng : lng,
+            accuracy: Math.max(0, Math.round(Number(useLocal ? state.lastPos.accuracy : raw.accuracy) || 0)),
+            updatedAt: useLocal ? new Date(state.lastPos.ts).toISOString() : String(raw.updatedAt || ""),
+            isSelf: isSelfDev
+          });
+        }
+
+        if (state.lastPos && !seen.has(state.config.deviceId)) {
+          list.push({
+            deviceId: state.config.deviceId,
+            name: state.config.name,
+            color: sanitizeColor(state.config.color),
+            emoji: state.config.emoji,
+            adminLabel: "",
+            lat: state.lastPos.lat,
+            lng: state.lastPos.lng,
+            accuracy: Math.max(0, Math.round(state.lastPos.accuracy || 0)),
+            updatedAt: new Date(state.lastPos.ts).toISOString(),
+            isSelf: true
+          });
+        }
+
+        const myLat = state.lastPos ? state.lastPos.lat : null;
+        const myLng = state.lastPos ? state.lastPos.lng : null;
+
+        const enriched = list.map(function (m) {
+          const st = getMemberStatus(m.updatedAt);
+          let dist = NaN;
+          if (!m.isSelf && myLat !== null && myLng !== null) dist = calcDistanceMeters(myLat, myLng, m.lat, m.lng);
+          return Object.assign({}, m, { status: st, distance: dist });
+        });
+
+        const filtered = enriched.filter(function (m) {
+          if (m.isSelf) return true;
+          if (!state.adminVerified && m.status.ageMs > PUBLIC_VISIBLE_MS) return false;
+          if (state.adminVerified && state.config.hideOffline && m.status.ageMs > HIDE_OFFLINE_MS) return false;
+          return true;
+        });
+
+        const rank = { online: 0, recent: 1, offline: 2 };
+        filtered.sort(function (a, b) {
+          if (a.isSelf !== b.isSelf) return a.isSelf ? -1 : 1;
+          const ra = rank[a.status.key];
+          const rb = rank[b.status.key];
+          if (ra !== rb) return ra - rb;
+          if (Number.isFinite(a.distance) && Number.isFinite(b.distance)) return a.distance - b.distance;
+          return (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0);
+        });
+        return filtered;
+      }
+
+      function buildPinHtml(m) {
+        const selfCls = m.isSelf ? " is-self" : "";
+        const offCls = m.status.key === "offline" ? " is-offline" : "";
+        const ringHtml = m.status.key === "online" ? '<span class="live-pin-ring" style="color:' + esc(m.color) + '"></span>' : "";
+        const displayName = m.adminLabel ? m.adminLabel : m.name;
+        return (
+          '<div class="live-pin' + selfCls + offCls + '">' +
+            ringHtml +
+            '<div class="live-pin-bubble" style="background:' + esc(m.color) + '"><span>' + esc(m.emoji) + '</span></div>' +
+            '<div class="live-pin-label">' + esc(displayName) + (m.isSelf ? " (我)" : "") + '</div>' +
+          '</div>'
+        );
+      }
+
+      function buildPopupHtml(m) {
+        const statusText = m.status.key === "online" ? "🟢 線上" : (m.status.key === "recent" ? "🟡 剛離開" : "⚪ 離線");
+        const distLine = m.isSelf
+          ? "目前所在位置"
+          : (Number.isFinite(m.distance) ? "距離我約 <strong>" + esc(formatDistance(m.distance)) + "</strong>" : "等待取得我的距離");
+        const navUrl = buildNavUrl(m.lat, m.lng);
+        const coordsStr = m.lat.toFixed(6) + ", " + m.lng.toFixed(6);
+        const noteLine = m.adminLabel ? '<div style="color:#6d28d9;font-weight:700;">備註：' + esc(m.adminLabel) + '</div>' : "";
+        return (
+          '<div class="pop-head">' +
+            '<div class="pop-dot" style="background:' + esc(m.color) + '">' + esc(m.emoji) + '</div>' +
+            '<div>' +
+              '<div class="pop-name">' + esc(m.name) + (m.isSelf ? ' <span class="tag-self">我</span>' : "") + '</div>' +
+              '<div class="pop-status">' + statusText + '・' + esc(formatRelativeTime(m.updatedAt)) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pop-meta">' + noteLine + '<div>' + distLine + '・精度 ±' + esc(m.accuracy) + 'm</div><div class="pop-coords">' + esc(coordsStr) + '</div></div>' +
+          '<div class="pop-actions">' +
+            '<a class="card-btn is-nav" href="' + esc(navUrl) + '" target="_blank" rel="noopener noreferrer">🧭 導航找他</a>' +
+            '<button type="button" class="card-btn" data-copy-coord="' + esc(coordsStr) + '">📋 複製</button>' +
+          '</div>'
+        );
+      }
+
+      function renderMembers(forceRender) {
+        if (!forceRender && isAnyModalOpen()) {
+          state.needsRenderAfterModal = true;
+          return;
+        }
+        state.needsRenderAfterModal = false;
+        state.lastRenderAt = Date.now();
+
+        const members = getNormalizedMembers();
+        const onlineCount = members.filter(function (m) { return m.status.key === "online"; }).length;
+        const countEl = $("memberCountLabel");
+        const nextCountText = (state.adminVerified ? "成員 " : (PUBLIC_VISIBLE_MINUTES + " 分鐘內 ")) + members.length + " 人（線上 " + onlineCount + "）";
+        if (countEl && countEl.textContent !== nextCountText) countEl.textContent = nextCountText;
+        const syncEl = $("lastSyncLabel");
+        if (syncEl) {
+          const nextSyncText = state.lastSyncAt
+            ? ("更新於 " + formatTimeClock(state.lastSyncAt))
+            : (state.config.apiUrl ? "等待同步…" : "僅本機顯示");
+          if (syncEl.textContent !== nextSyncText) syncEl.textContent = nextSyncText;
+        }
+
+        if (mapObj.memberLayer && typeof L !== "undefined") {
+          const activeIds = new Set();
+          const pts = [];
+          for (let i = 0; i < members.length; i++) {
+            const m = members[i];
+            activeIds.add(m.deviceId);
+            pts.push([m.lat, m.lng]);
+            const pinHtml = buildPinHtml(m);
+            const popHtml = buildPopupHtml(m);
+            const zIdx = m.isSelf ? 500 : (m.status.key === "online" ? 300 : 100);
+            const existing = mapObj.markers.get(m.deviceId);
+            if (existing) {
+              if (existing.setLatLng && (existing._lastLat !== m.lat || existing._lastLng !== m.lng)) {
+                existing.setLatLng([m.lat, m.lng]);
+                existing._lastLat = m.lat; existing._lastLng = m.lng;
+              }
+              if (existing.setIcon && existing._lastPinHtml !== pinHtml) {
+                existing.setIcon(L.divIcon({ className: "live-pin-wrap", html: pinHtml, iconSize: [0, 0], iconAnchor: [0, 0], popupAnchor: [0, -44] }));
+                existing._lastPinHtml = pinHtml;
+              }
+              if (existing.setPopupContent && existing._lastPopHtml !== popHtml) {
+                existing.setPopupContent(popHtml);
+                existing._lastPopHtml = popHtml;
+              }
+              if (existing.setZIndexOffset && existing._lastZIdx !== zIdx) {
+                existing.setZIndexOffset(zIdx);
+                existing._lastZIdx = zIdx;
+              }
+            } else {
+              const icon = L.divIcon({ className: "live-pin-wrap", html: pinHtml, iconSize: [0, 0], iconAnchor: [0, 0], popupAnchor: [0, -44] });
+              const marker = L.marker([m.lat, m.lng], { icon: icon, zIndexOffset: zIdx }).addTo(mapObj.memberLayer);
+              marker.bindPopup(popHtml);
+              marker.on && marker.on("click", function () { state.selectedDeviceId = m.deviceId; highlightSelectedCard(); });
+              marker._lastLat = m.lat; marker._lastLng = m.lng; marker._lastPinHtml = pinHtml; marker._lastPopHtml = popHtml; marker._lastZIdx = zIdx;
+              mapObj.markers.set(m.deviceId, marker);
+            }
+          }
+          mapObj.markers.forEach(function (oldMarker, oldId) {
+            if (!activeIds.has(oldId)) {
+              if (mapObj.memberLayer.removeLayer) mapObj.memberLayer.removeLayer(oldMarker);
+              else if (mapObj.map && mapObj.map.removeLayer) mapObj.map.removeLayer(oldMarker);
+              mapObj.markers.delete(oldId);
+            }
+          });
+          if (state.lastPos && typeof L.circle === "function" && mapObj.map) {
+            const acc = Math.min(Math.max(state.lastPos.accuracy || 15, 5), 500);
+            if (!mapObj.accuracyCircle) {
+              mapObj.accuracyCircle = L.circle([state.lastPos.lat, state.lastPos.lng], {
+                radius: acc, color: state.config.color, weight: 1, fillColor: state.config.color, fillOpacity: 0.12
+              }).addTo(mapObj.map);
+            } else {
+              mapObj.accuracyCircle.setLatLng([state.lastPos.lat, state.lastPos.lng]);
+              mapObj.accuracyCircle.setRadius(acc);
+            }
+          }
+          if (!state.hasAutoFitted && pts.length > 0 && mapObj.map) {
+            state.hasAutoFitted = true;
+            if (pts.length === 1) mapObj.map.setView(pts[0], 16);
+            else if (typeof L.latLngBounds === "function") {
+              const b = L.latLngBounds(pts);
+              if (b && (!b.isValid || b.isValid())) mapObj.map.fitBounds(b, { padding: [70, 70], maxZoom: 17 });
+            }
+          }
+        }
+
+        const listEl = $("memberList");
+        if (!listEl) return;
+        let nextHtml;
+        if (members.length === 0) {
+          nextHtml = '<div class="member-empty">尚未取得任何位置資料，請允許瀏覽器定位權限或開啟設定確認連線。</div>';
+        } else {
+          nextHtml = members.map(function (m) {
+            const isSel = state.selectedDeviceId === m.deviceId;
+            const offCls = m.status.key === "offline" ? " is-offline" : "";
+            const distLabel = m.isSelf ? "我" : (Number.isFinite(m.distance) ? formatDistance(m.distance) : "-");
+            const navUrl = buildNavUrl(m.lat, m.lng);
+            const coordsStr = m.lat.toFixed(6) + ", " + m.lng.toFixed(6);
+            const subText = m.status.label + "・" + formatRelativeTime(m.updatedAt) + "・±" + m.accuracy + "m";
+            return (
+              '<div class="member-card' + (isSel ? " is-selected" : "") + offCls + '" data-device-id="' + esc(m.deviceId) + '">' +
+                '<div class="member-top">' +
+                  '<div class="member-avatar" style="background:' + esc(m.color) + '">' +
+                    esc(m.emoji) +
+                    '<span class="member-online-dot ' + esc(m.status.key) + '"></span>' +
+                  '</div>' +
+                  '<div class="member-info">' +
+                    '<div class="member-name-row">' +
+                      '<span class="member-name">' + esc(m.name) + '</span>' +
+                      (m.isSelf ? '<span class="tag-self">我</span>' : "") +
+                      (m.adminLabel ? '<span class="tag-admin-note" title="' + esc(m.adminLabel) + '">' + esc(m.adminLabel) + '</span>' : "") +
+                    '</div>' +
+                    '<div class="member-sub">' + esc(subText) + '</div>' +
+                  '</div>' +
+                  '<div class="member-dist">' + esc(distLabel) + '</div>' +
+                '</div>' +
+                '<div class="member-btns">' +
+                  '<a class="card-btn is-nav" href="' + esc(navUrl) + '" target="_blank" rel="noopener noreferrer">🧭 導航找他</a>' +
+                  '<button type="button" class="card-btn" data-copy-coord="' + esc(coordsStr) + '">📋 複製</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+        }
+        if (state.lastMemberListHtml !== nextHtml) {
+          listEl.innerHTML = nextHtml;
+          state.lastMemberListHtml = nextHtml;
+        }
+      }
+
+      function highlightSelectedCard() {
+        const listEl = $("memberList");
+        if (!listEl || !listEl.querySelectorAll) return;
+        const cards = listEl.querySelectorAll(".member-card");
+        for (let i = 0; i < cards.length; i++) {
+          const c = cards[i];
+          c.classList.toggle("is-selected", (c.getAttribute("data-device-id") || "") === state.selectedDeviceId);
+        }
+      }
+
+      function focusMember(deviceId) {
+        const marker = mapObj.markers.get(deviceId);
+        if (!marker || !mapObj.map) return;
+        state.selectedDeviceId = deviceId;
+        highlightSelectedCard();
+        const ll = marker.getLatLng ? marker.getLatLng() : null;
+        if (ll) {
+          const targetZoom = Math.max(mapObj.map.getZoom ? mapObj.map.getZoom() : 16, 16);
+          if (mapObj.map.flyTo) mapObj.map.flyTo([ll.lat, ll.lng], targetZoom, { duration: 0.45 });
+          else mapObj.map.setView([ll.lat, ll.lng], targetZoom);
+        }
+        if (marker.openPopup) marker.openPopup();
+      }
+
+      function fitAllMembers() {
+        if (!mapObj.map || typeof L === "undefined") return;
+        const members = getNormalizedMembers();
+        if (members.length === 0) { showToast("目前沒有可顯示的成員座標"); return; }
+        if (members.length === 1) { mapObj.map.setView([members[0].lat, members[0].lng], 16); return; }
+        const b = L.latLngBounds(members.map(function (m) { return [m.lat, m.lng]; }));
+        mapObj.map.fitBounds(b, { padding: [70, 70], maxZoom: 17 });
+      }
+
+      function centerOnMe() {
+        if (!mapObj.map) return;
+        if (!state.lastPos) { showToast("尚未取得定位，請稍候"); return; }
+        if (mapObj.map.flyTo) mapObj.map.flyTo([state.lastPos.lat, state.lastPos.lng], 17, { duration: 0.45 });
+        else mapObj.map.setView([state.lastPos.lat, state.lastPos.lng], 17);
+      }
+
+      async function postGas(payload) {
+        const resp = await fetch(state.config.apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const rawText = await resp.text();
+        let data;
+        try { data = JSON.parse(rawText); }
+        catch (e) { throw new Error("連線回應格式錯誤"); }
+        return data;
+      }
+
+      async function syncNow(forceUpload) {
+        if (state.paused && !forceUpload) return;
+        if (state.syncing) {
+          if (state.lastPos || forceUpload) state.pendingUploadAfterSync = true;
+          return;
+        }
+        if (!state.config.apiUrl) { updateStatusUI(); renderMembers(); return; }
+        state.syncing = true;
+        state.lastError = "";
+        updateStatusUI();
+        const refreshBtn = $("manualRefreshBtn");
+        if (refreshBtn && !isAnyModalOpen()) refreshBtn.classList.add("is-spin");
+
+        try {
+          let data;
+          if (state.lastPos) {
+            data = await postGas({
+              action: "upsert_live",
+              token: state.config.token || "",
+              adminToken: state.adminVerified ? state.adminToken : "",
+              deviceId: state.config.deviceId,
+              deviceSecret: state.config.deviceSecret,
+              name: state.config.name,
+              color: state.config.color,
+              emoji: state.config.emoji,
+              lat: Number(state.lastPos.lat.toFixed(6)),
+              lng: Number(state.lastPos.lng.toFixed(6)),
+              accuracy: Math.round(state.lastPos.accuracy || 0)
+            });
+          } else if (state.adminVerified && state.adminToken) {
+            data = await postGas({
+              action: "get_members",
+              token: state.config.token || "",
+              adminToken: state.adminToken
+            });
+          } else {
+            const getUrl = state.config.apiUrl + (state.config.token ? ("?token=" + encodeURIComponent(state.config.token)) : "");
+            const resp = await fetch(getUrl, { method: "GET" });
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+            data = JSON.parse(await resp.text());
+          }
+          if (!data || !data.ok) {
+            if (data && data.error === "TOKEN_INVALID") throw new Error("群組通行碼錯誤");
+            if (data && data.error === "DEVICE_SECRET_MISMATCH") throw new Error("裝置金鑰不符");
+            throw new Error((data && data.error) ? String(data.error) : "同步失敗");
+          }
+          if (Array.isArray(data.members)) state.members = data.members;
+          if (Array.isArray(data.historySheets)) state.historySheets = data.historySheets;
+          if (state.lastPos) state.hasUploadedOnce = true;
+          state.lastSyncAt = new Date();
+          state.lastError = "";
+          if (state.adminVerified) {
+            recordLiveTrailsFromMembers();
+            if ($("adminConsoleModal") && !$("adminConsoleModal").classList.contains("hidden")) {
+              populateHistoryFilters();
+              renderAdminMemberManager(false);
+            }
+          }
+        } catch (err) {
+          state.lastError = "同步錯誤：" + String(err && err.message ? err.message : err).slice(0, 26);
+        } finally {
+          state.syncing = false;
+          if (refreshBtn) refreshBtn.classList.remove("is-spin");
+          updateStatusUI();
+          renderMembers();
+          if (state.pendingUploadAfterSync && !state.paused && state.config.apiUrl) {
+            state.pendingUploadAfterSync = false;
+            syncNow(false);
+          }
+        }
+      }
+
+      // === 管理員驗證與管理中心切換 ===
+      async function verifyAdminToken(inputToken, silent) {
+        if (!state.config.apiUrl) {
+          if (!silent) showToast("請先填寫並儲存連線網址");
+          return false;
+        }
+        const tok = String(inputToken || "").trim();
+        if (!tok) { if (!silent) showToast("請輸入驗證碼"); return false; }
+        try {
+          const data = await postGas({ action: "verify_admin", adminToken: tok });
+          if (!data || !data.ok) {
+            state.adminVerified = false;
+            updateAdminUI();
+            if (!silent) showToast(data && data.error === "ADMIN_DISABLED" ? "後端尚未啟用管理驗證" : "驗證失敗");
+            return false;
+          }
+          saveAdminToken(tok);
+          state.adminVerified = true;
+          if (Array.isArray(data.members)) state.members = data.members;
+          if (Array.isArray(data.historySheets)) state.historySheets = data.historySheets;
+          updateAdminUI();
+          if (!silent) {
+            closeSettings();
+            openAdminConsole("members");
+            showToast("已啟用管理模式");
+          }
+          return true;
+        } catch (err) {
+          if (!silent) showToast("驗證失敗：" + String(err && err.message ? err.message : err));
+          return false;
+        }
+      }
+
+      function logoutAdmin() {
+        saveAdminToken("");
+        state.adminVerified = false;
+        state.advancedOpen = false;
+        state.historySheets = [];
+        state.lastMemberListHtml = "";
+        const listEl = $("memberList");
+        if (listEl) listEl.innerHTML = "";
+        $("settingAdminToken").value = "";
+        updateAdminUI();
+        renderMembers(true);
+        showToast("已退出管理模式，還原為一般介面");
+      }
+
+      function openAdminConsole(tabName) {
+        if (!state.adminVerified) return;
+        $("sysApiUrl").value = state.config.apiUrl;
+        $("sysToken").value = state.config.token;
+        $("sysInterval").value = String(state.config.intervalSec);
+        $("adminHideOfflineChk").checked = Boolean(state.config.hideOffline);
+        const ta = $("gasTemplateArea");
+        if (ta && !ta.value) ta.value = getLiveGasTemplateCode();
+        switchAdminTab(tabName || state.adminTab || "members");
+        $("adminConsoleModal").classList.remove("hidden");
+        syncBodyModalOpenClass();
+        populateHistoryFilters();
+        renderAdminMemberManager(true);
+        renderHistoryPointList();
+      }
+
+      function closeAdminConsole() {
+        $("adminConsoleModal").classList.add("hidden");
+        syncBodyModalOpenClass();
+        updateAdminFloatBar();
+        if (state.needsRenderAfterModal) renderMembers(true);
+      }
+
+      function switchAdminTab(tabName) {
+        const safe = (tabName === "trails" || tabName === "system") ? tabName : "members";
+        state.adminTab = safe;
+        const tabBtns = document.querySelectorAll ? document.querySelectorAll("[data-admin-tab]") : [];
+        for (let i = 0; i < tabBtns.length; i++) {
+          const b = tabBtns[i];
+          const active = b.getAttribute("data-admin-tab") === safe;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        }
+        $("adminPaneMembers").classList.toggle("hidden", safe !== "members");
+        $("adminPaneTrails").classList.toggle("hidden", safe !== "trails");
+        $("adminPaneSystem").classList.toggle("hidden", safe !== "system");
+      }
+
+      // === 分頁 1：成員管理（篩選、多選、備註、追蹤、批次移除、報表）===
+      function getFilteredAdminMembers() {
+        const q = String(state.memberSearch || "").trim().toLowerCase();
+        const f = state.memberFilter || "all";
+        const myLat = state.lastPos ? state.lastPos.lat : null;
+        const myLng = state.lastPos ? state.lastPos.lng : null;
+        const list = (state.members || []).map(function (m) {
+          const st = getMemberStatus(m.updatedAt);
+          const lat = Number(m.lat);
+          const lng = Number(m.lng);
+          const dist = (m.deviceId !== state.config.deviceId && myLat !== null && myLng !== null && isValidCoord(lat, lng))
+            ? calcDistanceMeters(myLat, myLng, lat, lng) : NaN;
+          return Object.assign({}, m, { status: st, distance: dist });
+        });
+        list.sort(function (a, b) { return (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0); });
+        return list.filter(function (m) {
+          if (f === "online" && m.status.key !== "online") return false;
+          if (f === "offline" && m.status.key === "online") return false;
+          if (q) {
+            const hay = (String(m.name || "") + " " + String(m.adminLabel || "") + " " + String(m.deviceId || "")).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderAdminKpis() {
+        const all = state.members || [];
+        let on = 0, rec = 0, off = 0;
+        for (let i = 0; i < all.length; i++) {
+          const k = getMemberStatus(all[i].updatedAt).key;
+          if (k === "online") on++;
+          else if (k === "recent") rec++;
+          else off++;
+        }
+        $("kpiTotal").textContent = String(all.length);
+        $("kpiOnline").textContent = String(on);
+        $("kpiRecent").textContent = String(rec);
+        $("kpiOffline").textContent = String(off);
+      }
+
+      function renderAdminMemberManager(forceAdmin) {
+        const box = $("adminMemberManager");
+        if (!box || !state.adminVerified) return;
+        renderAdminKpis();
+        const activeEl = document.activeElement;
+        if (!forceAdmin && activeEl && box.contains && box.contains(activeEl) && activeEl.tagName === "INPUT" && activeEl.type === "text") {
+          return;
+        }
+        const filtered = getFilteredAdminMembers();
+        const selCountEl = $("memberSelCountLabel");
+        if (selCountEl) selCountEl.textContent = "已選 " + state.selectedMemberIds.size + " 人";
+
+        const sig = state.memberFilter + "|" + state.memberSearch + "|" +
+          Array.from(state.selectedMemberIds).sort().join(",") + "|" +
+          Array.from(state.liveTrailDeviceIds).sort().join(",") + "|" +
+          (state.globalLiveTrailOn ? "G1" : "G0") + "|" +
+          filtered.map(function (m) { return m.deviceId + ":" + m.name + ":" + (m.adminLabel || "") + ":" + m.status.key; }).join(";");
+        if (!forceAdmin && state.lastAdminSig === sig) return;
+        state.lastAdminSig = sig;
+
+        if (filtered.length === 0) {
+          box.innerHTML = '<div class="field-hint" style="text-align:center;padding:16px 8px;">沒有符合條件的成員紀錄。</div>';
+          return;
+        }
+        box.innerHTML = filtered.map(function (m) {
+          const devId = String(m.deviceId || "");
+          const name = String(m.name || "成員");
+          const label = String(m.adminLabel || "");
+          const checked = state.selectedMemberIds.has(devId);
+          const isTracked = state.globalLiveTrailOn || state.liveTrailDeviceIds.has(devId);
+          const stLabel = m.status.key === "online" ? "🟢 線上" : (m.status.key === "recent" ? "🟡 剛離開" : "⚪ 離線");
+          const distText = Number.isFinite(m.distance) ? ("・" + formatDistance(m.distance)) : "";
+          const lat = Number(m.lat);
+          const lng = Number(m.lng);
+          const navUrl = isValidCoord(lat, lng) ? buildNavUrl(lat, lng) : "#";
+          return (
+            '<div class="admin-member-row' + (checked ? " is-checked" : "") + '" data-admin-dev="' + esc(devId) + '">' +
+              '<div class="admin-member-head">' +
+                '<input type="checkbox" class="admin-chk" data-m-chk="' + esc(devId) + '"' + (checked ? " checked" : "") + ' aria-label="選取 ' + esc(name) + '">' +
+                '<span class="admin-m-dot" style="background:' + esc(sanitizeColor(m.color)) + '">' + esc(m.emoji || "📍") + '</span>' +
+                '<div class="admin-m-meta">' +
+                  '<div class="admin-m-name">' + esc(name) + (label ? (' <span class="tag-admin-note">' + esc(label) + '</span>') : "") + '</div>' +
+                  '<div class="admin-m-sub">' + stLabel + '・' + esc(formatRelativeTime(m.updatedAt)) + distText + '・<span class="device-id-line">' + esc(devId.slice(-6)) + '</span></div>' +
+                '</div>' +
+                '<div class="pt-btns">' +
+                  '<button type="button" class="qbtn" title="定位" data-m-focus="' + esc(devId) + '">🎯</button>' +
+                  '<button type="button" class="qbtn' + (isTracked ? " is-active" : "") + '" title="線上軌跡" data-m-track="' + esc(devId) + '">📡</button>' +
+                  '<button type="button" class="qbtn is-admin" title="查歷史軌跡" data-m-hist="' + esc(devId) + '">📈</button>' +
+                  '<a class="qbtn" title="Google 導航" href="' + esc(navUrl) + '" target="_blank" rel="noopener noreferrer">🧭</a>' +
+                '</div>' +
+              '</div>' +
+              '<div class="admin-member-controls">' +
+                '<input type="text" class="admin-label-input" maxlength="30" placeholder="管理者備註（僅管理員可見）" value="' + esc(label) + '" data-admin-label-input="' + esc(devId) + '">' +
+                '<button type="button" class="qbtn is-admin" data-admin-save-label="' + esc(devId) + '">存備註</button>' +
+                '<button type="button" class="qbtn is-danger" data-admin-remove="' + esc(devId) + '">移除</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      async function saveAdminLabelFor(deviceId, label) {
+        if (!state.adminVerified || !state.adminToken) return;
+        try {
+          const data = await postGas({
+            action: "set_admin_label", adminToken: state.adminToken,
+            deviceId: deviceId, label: String(label || "").trim().slice(0, 30)
+          });
+          if (!data || !data.ok) { showToast("備註儲存失敗：" + (data && data.error ? data.error : "未知錯誤")); return; }
+          if (Array.isArray(data.members)) state.members = data.members;
+          state.needsRenderAfterModal = true;
+          renderAdminMemberManager(true);
+          showToast("已更新備註");
+        } catch (err) {
+          showToast("備註儲存失敗：" + String(err && err.message ? err.message : err));
+        }
+      }
+
+      async function adminRemoveMembers(deviceIds, reasonText) {
+        if (!state.adminVerified || !state.adminToken) return;
+        const ids = Array.from(new Set((deviceIds || []).filter(Boolean)));
+        if (ids.length === 0) { showToast("請先勾選要移除的成員"); return; }
+        const ok = await openConfirm(
+          ids.length > 1 ? "批次移除即時列" : "移除即時位置列",
+          (reasonText || ("確定要將這 " + ids.length + " 筆即時位置列從 live_loc 移除嗎？")) + "（歷史軌跡會完整保留，不會刪除。）",
+          "確定移除"
+        );
+        if (!ok) return;
+        try {
+          const data = await postGas({
+            action: "batch_remove_live", adminToken: state.adminToken, deviceIds: ids
+          });
+          if (!data || !data.ok) { showToast("移除失敗：" + (data && data.error ? data.error : "FORBIDDEN")); return; }
+          if (Array.isArray(data.members)) state.members = data.members;
+          ids.forEach(function (id) {
+            state.selectedMemberIds.delete(id);
+            state.liveTrailDeviceIds.delete(id);
+          });
+          state.needsRenderAfterModal = true;
+          renderAdminMemberManager(true);
+          showToast("已移除 " + (data.removedCount || ids.length) + " 筆即時列");
+        } catch (err) {
+          showToast("移除失敗：" + String(err && err.message ? err.message : err));
+        }
+      }
+
+      function copyMemberStatusReport() {
+        const list = getFilteredAdminMembers();
+        if (list.length === 0) { showToast("目前沒有成員資料"); return; }
+        const lines = ["【即時位置狀態報表 " + formatTimeClock(new Date()) + "】共 " + list.length + " 人"];
+        for (let i = 0; i < list.length; i++) {
+          const m = list[i];
+          const label = m.adminLabel ? ("（" + m.adminLabel + "）") : "";
+          const lat = Number(m.lat);
+          const lng = Number(m.lng);
+          const coords = isValidCoord(lat, lng) ? (lat.toFixed(5) + "," + lng.toFixed(5)) : "-";
+          lines.push((i + 1) + ". " + m.name + label + "｜" + m.status.label + "（" + formatRelativeTime(m.updatedAt) + "）｜" + coords);
+        }
+        copyText(lines.join("\n"), "已複製成員狀態報表");
+      }
+
+      function cleanStale24hMembers() {
+        const cutoff = 24 * 60 * 60 * 1000;
+        const staleIds = (state.members || []).filter(function (m) {
+          const t = Date.parse(m.updatedAt || "");
+          return Number.isFinite(t) && (Date.now() - t) > cutoff && m.deviceId !== state.config.deviceId;
+        }).map(function (m) { return String(m.deviceId || ""); });
+        if (staleIds.length === 0) { showToast("目前沒有超過 24 小時未更新的離線列"); return; }
+        adminRemoveMembers(staleIds, "偵測到 " + staleIds.length + " 位超過 24 小時未更新的離線成員，確定要清理其即時列嗎？");
+      }
+
+      // === 線上即時軌跡 ===
+      function updateLiveTrailButtonUI() {
+        const active = state.globalLiveTrailOn || state.liveTrailDeviceIds.size > 0;
+        const btn = $("toggleGlobalLiveTrailBtn");
+        if (btn) {
+          btn.textContent = state.globalLiveTrailOn ? "📡 線上軌跡：開" : ("📡 線上軌跡：" + (state.liveTrailDeviceIds.size > 0 ? (state.liveTrailDeviceIds.size + "人") : "關"));
+          btn.classList.toggle("is-admin", active);
+        }
+        const fab = $("liveTrailFabBtn");
+        if (fab) fab.classList.toggle("is-live-trail", Boolean(state.adminVerified && active));
+      }
+
+      function recordLiveTrailsFromMembers() {
+        if (!state.adminVerified) return;
+        const trackAll = state.globalLiveTrailOn;
+        if (!trackAll && state.liveTrailDeviceIds.size === 0) return;
+        const members = state.members || [];
+        for (let i = 0; i < members.length; i++) {
+          const m = members[i];
+          const id = String(m.deviceId || "").trim();
+          if (!id || (!trackAll && !state.liveTrailDeviceIds.has(id))) continue;
+          const lat = Number(m.lat);
+          const lng = Number(m.lng);
+          if (!isValidCoord(lat, lng)) continue;
+          if (!state.liveTrails.has(id)) state.liveTrails.set(id, []);
+          const arr = state.liveTrails.get(id);
+          const prev = arr.length > 0 ? arr[arr.length - 1] : null;
+          if (!prev || calcDistanceMeters(prev.lat, prev.lng, lat, lng) >= LIVE_TRAIL_MIN_STEP_M) {
+            arr.push({
+              lat: lat, lng: lng, ts: m.updatedAt || new Date().toISOString(),
+              name: m.adminLabel || m.name || id, color: sanitizeColor(m.color)
+            });
+            if (arr.length > LIVE_TRAIL_MAX_PTS) arr.shift();
+          }
+        }
+        renderLiveTrailsOnMap();
+        updateAdminFloatBar();
+      }
+
+      function renderLiveTrailsOnMap() {
+        if (!mapObj.liveTrailLayer || typeof L === "undefined") return;
+        mapObj.liveTrailLayer.clearLayers();
+        state.liveTrails.forEach(function (arr, devId) {
+          if (!state.globalLiveTrailOn && !state.liveTrailDeviceIds.has(devId)) return;
+          if (!arr || arr.length === 0) return;
+          const last = arr[arr.length - 1];
+          const latlngs = arr.map(function (p) { return [p.lat, p.lng]; });
+          if (typeof L.polyline === "function" && latlngs.length >= 2) {
+            L.polyline(latlngs, { color: last.color, weight: 3.5, opacity: 0.9, dashArray: "7 7" })
+              .addTo(mapObj.liveTrailLayer)
+              .bindPopup("<strong>📡 " + esc(last.name) + "</strong><br>線上軌跡 " + arr.length + " 點");
+          }
+          if (typeof L.divIcon === "function" && arr.length >= 1) {
+            const ic = L.divIcon({
+              className: "live-pin-wrap",
+              html: '<div class="trail-dot-sm" style="background:' + esc(last.color) + '"></div>',
+              iconSize: [0, 0], iconAnchor: [0, 0]
+            });
+            L.marker([arr[0].lat, arr[0].lng], { icon: ic, zIndexOffset: 180 }).addTo(mapObj.liveTrailLayer);
+          }
+        });
+      }
+
+      function clearLiveTrailLayer() {
+        state.liveTrails.clear();
+        if (mapObj.liveTrailLayer && mapObj.liveTrailLayer.clearLayers) mapObj.liveTrailLayer.clearLayers();
+        updateLiveTrailButtonUI();
+        updateAdminFloatBar();
+      }
+
+      function toggleGlobalLiveTrail() {
+        if (!state.adminVerified) return;
+        state.globalLiveTrailOn = !state.globalLiveTrailOn;
+        if (state.globalLiveTrailOn) {
+          recordLiveTrailsFromMembers();
+          showToast("已開啟全員線上即時軌跡（虛線）");
+        } else {
+          renderLiveTrailsOnMap();
+          showToast("已關閉全員線上即時軌跡");
+        }
+        updateLiveTrailButtonUI();
+        updateAdminFloatBar();
+        renderAdminMemberManager(true);
+      }
+
+      // === 分頁 2：歷史軌跡管理（載入、編輯、刪除、多選、部分選擇、匯出、回放）===
+      function populateHistoryFilters() {
+        const mSel = $("historyMonthSelect");
+        if (mSel) {
+          const prev = mSel.value;
+          const months = state.historySheets.length > 0 ? state.historySheets.slice() : [getCurrentMonthValue()];
+          const cur = getCurrentMonthValue();
+          if (months.indexOf(cur) === -1) months.unshift(cur);
+          const mSig = months.join(",");
+          if (state.lastHistMonthsSig !== mSig) {
+            state.lastHistMonthsSig = mSig;
+            mSel.innerHTML = months.map(function (mm) { return '<option value="' + esc(mm) + '">' + esc(mm) + '</option>'; }).join("");
+            mSel.value = months.indexOf(prev) !== -1 ? prev : months[0];
+          }
+        }
+        const dSel = $("historyDeviceSelect");
+        if (dSel) {
+          const prevD = dSel.value;
+          const opts = ['<option value="">全部成員</option>'];
+          const sigParts = [];
+          const seen = new Set();
+          for (let i = 0; i < state.members.length; i++) {
+            const m = state.members[i];
+            const id = String(m.deviceId || "").trim();
+            if (!id || seen.has(id)) continue;
+            seen.add(id);
+            const display = m.adminLabel ? (m.adminLabel + "（" + m.name + "）") : (m.name + "（" + id.slice(-4) + "）");
+            sigParts.push(id + "|" + display);
+            opts.push('<option value="' + esc(id) + '">' + esc(display) + '</option>');
+          }
+          const dSig = sigParts.join("\n");
+          if (state.lastHistDevicesSig !== dSig) {
+            state.lastHistDevicesSig = dSig;
+            dSel.innerHTML = opts.join("");
+            dSel.value = seen.has(prevD) ? prevD : "";
+          }
+        }
+      }
+
+      function pointKey(p, fallbackIdx) {
+        return String(p.origKey || "") + "#" + String(p.rowIndex || fallbackIdx || 0);
+      }
+
+      function getSelectedPoints() {
+        const out = [];
+        for (let i = 0; i < state.historyPoints.length; i++) {
+          const p = state.historyPoints[i];
+          if (state.selectedPointKeys.has(pointKey(p, i))) out.push(p);
+        }
+        return out;
+      }
+
+      function syncAdminFloatBarOffset() {
+        const root = document.documentElement;
+        if (!root || !root.style || !root.style.setProperty) return;
+        const bar = $("adminFloatBar");
+        if (!bar || bar.classList.contains("hidden")) {
+          root.style.setProperty("--afb-offset", "0px");
+          if (document.body && document.body.classList) document.body.classList.remove("has-admin-float-bar");
+          return;
+        }
+        if (document.body && document.body.classList) document.body.classList.add("has-admin-float-bar");
+        const isNarrow = typeof window !== "undefined" && window.innerWidth ? window.innerWidth <= 560 : false;
+        if (!isNarrow) {
+          root.style.setProperty("--afb-offset", "0px");
+          return;
+        }
+        const playbackOpen = $("playbackRow") && !$("playbackRow").classList.contains("hidden");
+        const measured = bar.offsetHeight || 0;
+        const px = measured > 0 ? (measured + 10) : (playbackOpen ? 104 : 58);
+        root.style.setProperty("--afb-offset", px + "px");
+      }
+
+      function updateAdminFloatBar() {
+        const bar = $("adminFloatBar");
+        if (!bar) return;
+        if (!state.adminVerified) {
+          bar.classList.add("hidden");
+          syncAdminFloatBarOffset();
+          return;
+        }
+        const hasHist = state.historyPoints.length > 0;
+        const hasLive = state.globalLiveTrailOn || state.liveTrailDeviceIds.size > 0;
+        if (!hasHist && !hasLive) {
+          bar.classList.add("hidden");
+          syncAdminFloatBarOffset();
+          return;
+        }
+        bar.classList.remove("hidden");
+        const parts = [];
+        if (hasHist) parts.push("📈 歷史 " + state.historyPoints.length + " 點");
+        if (hasLive) {
+          const n = state.globalLiveTrailOn ? state.liveTrails.size : state.liveTrailDeviceIds.size;
+          parts.push("📡 線上追蹤 " + n + " 人");
+        }
+        $("adminFloatText").textContent = parts.join(" · ");
+        syncAdminFloatBarOffset();
+      }
+
+      function clearTrailLayer() {
+        stopPlayback();
+        if (mapObj.trailLayer && mapObj.trailLayer.clearLayers) mapObj.trailLayer.clearLayers();
+        const sum = $("historySummary");
+        if (sum) sum.textContent = "已清除歷史軌跡圖層。";
+        updateAdminFloatBar();
+      }
+
+      async function loadHistoryTrail() {
+        if (!state.adminVerified || !state.adminToken) { showToast("請先驗證管理權限"); return; }
+        const month = $("historyMonthSelect").value || getCurrentMonthValue();
+        const deviceId = $("historyDeviceSelect").value || "";
+        const date = $("historyDateInput").value || "";
+        const startTime = $("historyStartTime").value || "";
+        const endTime = $("historyEndTime").value || "";
+        $("historySummary").textContent = "正在載入 " + month + " 軌跡…";
+        try {
+          const data = await postGas({
+            action: "get_history", adminToken: state.adminToken,
+            month: month, deviceId: deviceId, date: date, startTime: startTime, endTime: endTime
+          });
+          if (!data || !data.ok) {
+            $("historySummary").textContent = "讀取失敗：" + (data && data.error ? data.error : "FORBIDDEN");
+            return;
+          }
+          if (Array.isArray(data.historySheets)) {
+            state.historySheets = data.historySheets;
+            populateHistoryFilters();
+            $("historyMonthSelect").value = month;
+          }
+          state.historyMonthLoaded = month;
+          state.historyTruncated = Boolean(data.truncated);
+          state.historyPoints = Array.isArray(data.points) ? data.points : [];
+          state.selectedPointKeys.clear();
+          state.lastCheckedPtIdx = -1;
+          state.rangeAnchorIdx = -1;
+          state.historyPage = 1;
+          renderHistoryTrailOnMap(state.historyPoints, state.historyTruncated, false);
+          renderHistoryPointList();
+          updateAdminFloatBar();
+        } catch (err) {
+          $("historySummary").textContent = "讀取失敗：" + String(err && err.message ? err.message : err);
+        }
+      }
+
+      function renderHistoryTrailOnMap(points, truncated, isPreviewOnly) {
+        if (!mapObj.trailLayer || typeof L === "undefined") return;
+        mapObj.trailLayer.clearLayers();
+        if (!points || points.length === 0) {
+          $("historySummary").textContent = isPreviewOnly ? "目前沒有已選取的軌跡點。" : "此條件下沒有任何移動軌跡紀錄。";
+          return;
+        }
+        const byDev = new Map();
+        for (let i = 0; i < points.length; i++) {
+          const p = points[i];
+          const lat = Number(p.lat);
+          const lng = Number(p.lng);
+          if (!p.deviceId || !isValidCoord(lat, lng)) continue;
+          if (!byDev.has(p.deviceId)) byDev.set(p.deviceId, []);
+          byDev.get(p.deviceId).push({
+            lat: lat, lng: lng, name: String(p.name || "成員"),
+            recordedAt: String(p.recordedAt || ""), accuracy: Number(p.accuracy) || 0
+          });
+        }
+        const memberMap = new Map();
+        state.members.forEach(function (m) { memberMap.set(String(m.deviceId || ""), m); });
+        const allBounds = [];
+        let totalMeters = 0;
+        let idxColor = 0;
+        byDev.forEach(function (arr, devId) {
+          const mInfo = memberMap.get(devId);
+          const color = mInfo ? sanitizeColor(mInfo.color) : COLOR_CHOICES[idxColor % COLOR_CHOICES.length];
+          idxColor++;
+          const displayName = (mInfo && mInfo.adminLabel) ? mInfo.adminLabel : (arr[arr.length - 1].name || devId);
+          const latlngs = arr.map(function (pt) { allBounds.push([pt.lat, pt.lng]); return [pt.lat, pt.lng]; });
+          for (let j = 1; j < arr.length; j++) totalMeters += calcDistanceMeters(arr[j - 1].lat, arr[j - 1].lng, arr[j].lat, arr[j].lng);
+          if (typeof L.polyline === "function" && latlngs.length >= 2) {
+            L.polyline(latlngs, { color: color, weight: isPreviewOnly ? 5 : 4, opacity: 0.86 })
+              .addTo(mapObj.trailLayer)
+              .bindPopup("<strong>" + esc(displayName) + "</strong><br>軌跡點數：" + arr.length);
+          }
+          const mkDot = function (pt, dotColor, titleText) {
+            const ic = L.divIcon({
+              className: "live-pin-wrap",
+              html: '<div class="trail-dot" style="background:' + esc(dotColor) + '"></div>',
+              iconSize: [0, 0], iconAnchor: [0, 0]
+            });
+            L.marker([pt.lat, pt.lng], { icon: ic, zIndexOffset: 220 })
+              .addTo(mapObj.trailLayer)
+              .bindPopup("<strong>" + esc(titleText) + "</strong><br>" + esc(displayName) + "<br>" + esc(formatShortDateTime(pt.recordedAt)));
+          };
+          mkDot(arr[0], "#16a34a", "起點");
+          if (arr.length > 1) mkDot(arr[arr.length - 1], color, "終點");
+        });
+        if (allBounds.length > 0 && mapObj.map && typeof L.latLngBounds === "function") {
+          const b = L.latLngBounds(allBounds);
+          if (b && (!b.isValid || b.isValid())) mapObj.map.fitBounds(b, { padding: [70, 70], maxZoom: 17 });
+        }
+        const prefix = isPreviewOnly ? "預覽已選：" : "已載入：";
+        $("historySummary").textContent =
+          prefix + byDev.size + " 位成員，共 " + points.length + " 筆軌跡點，里程約 " +
+          formatDistance(totalMeters) + (truncated && !isPreviewOnly ? "（已達上限 5,000 筆，建議加選時間）" : "");
+      }
+
+      function renderHistoryPointList() {
+        const listEl = $("historyPointList");
+        const selLabel = $("ptSelCountLabel");
+        const pager = $("historyPagerRow");
+        const anchorBanner = $("rangeAnchorBanner");
+        if (!listEl) return;
+
+        const total = state.historyPoints.length;
+        const selCount = state.selectedPointKeys.size;
+        if (selLabel) selLabel.textContent = selCount + " / " + total;
+        if (anchorBanner) {
+          anchorBanner.classList.toggle("hidden", state.rangeAnchorIdx < 0 || state.rangeAnchorIdx >= total);
+          if (state.rangeAnchorIdx >= 0 && state.rangeAnchorIdx < total) {
+            $("rangeAnchorText").textContent = "已標記起點（#" + (state.rangeAnchorIdx + 1) + "），再點另一筆「◎」選取中間區間";
+          }
+        }
+        if (total === 0) {
+          listEl.innerHTML = '<div class="field-hint" style="text-align:center;padding:18px 8px;">尚無軌跡點。請點「🔍 載入軌跡」。</div>';
+          if (pager) pager.classList.add("hidden");
+          return;
+        }
+        const totalPages = Math.max(1, Math.ceil(total / HIST_PAGE_SIZE));
+        if (state.historyPage > totalPages) state.historyPage = totalPages;
+        if (state.historyPage < 1) state.historyPage = 1;
+        const startIdx = (state.historyPage - 1) * HIST_PAGE_SIZE;
+        const endIdx = Math.min(total, startIdx + HIST_PAGE_SIZE);
+
+        const rowsHtml = [];
+        for (let i = startIdx; i < endIdx; i++) {
+          const p = state.historyPoints[i];
+          const k = pointKey(p, i);
+          const isSel = state.selectedPointKeys.has(k);
+          const isAnchor = state.rangeAnchorIdx === i;
+          const acc = Math.round(Number(p.accuracy) || 0);
+          const isLowAcc = acc > LOW_ACC_THRESHOLD_M;
+          rowsHtml.push(
+            '<div class="pt-row' + (isSel ? " is-selected" : "") + (isAnchor ? " is-range-anchor" : "") + (isLowAcc ? " is-low-acc" : "") + '" data-pt-idx="' + i + '">' +
+              '<input type="checkbox" class="admin-chk" data-pt-chk="' + i + '"' + (isSel ? " checked" : "") + ' aria-label="選取軌跡點 ' + (i + 1) + '">' +
+              '<div class="pt-info">' +
+                '<div class="pt-top">' +
+                  '<span class="pt-time">#' + (i + 1) + ' ' + esc(formatShortDateTime(p.recordedAt)) + '</span>' +
+                  '<span class="pt-name">' + esc(p.name || "成員") + '</span>' +
+                  (isLowAcc ? '<span class="pt-acc-warn">±' + acc + 'm</span>' : '<span class="device-id-line">±' + acc + 'm</span>') +
+                '</div>' +
+                '<div class="pt-coords">' + Number(p.lat).toFixed(6) + ', ' + Number(p.lng).toFixed(6) + '</div>' +
+              '</div>' +
+              '<div class="pt-btns">' +
+                '<button type="button" class="qbtn' + (isAnchor ? " is-range" : "") + '" title="部分區間選取" data-pt-range="' + i + '">◎</button>' +
+                '<button type="button" class="qbtn" title="地圖查看" data-pt-view="' + i + '">👁</button>' +
+                '<button type="button" class="qbtn" title="編輯" data-pt-edit="' + i + '">✏️</button>' +
+                '<button type="button" class="qbtn is-danger" title="刪除" data-pt-del="' + i + '">🗑</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+        listEl.innerHTML = rowsHtml.join("");
+
+        if (pager) {
+          pager.classList.toggle("hidden", totalPages <= 1);
+          $("histPageLabel").textContent = "第 " + state.historyPage + " / " + totalPages + " 頁（共 " + total + " 筆）";
+          $("histPrevPageBtn").disabled = state.historyPage <= 1;
+          $("histNextPageBtn").disabled = state.historyPage >= totalPages;
+        }
+      }
+
+      function togglePointSelection(idx, isShift) {
+        if (idx < 0 || idx >= state.historyPoints.length) return;
+        const p = state.historyPoints[idx];
+        const k = pointKey(p, idx);
+        if (isShift && state.lastCheckedPtIdx >= 0 && state.lastCheckedPtIdx < state.historyPoints.length) {
+          const a = Math.min(state.lastCheckedPtIdx, idx);
+          const b = Math.max(state.lastCheckedPtIdx, idx);
+          for (let i = a; i <= b; i++) state.selectedPointKeys.add(pointKey(state.historyPoints[i], i));
+        } else {
+          if (state.selectedPointKeys.has(k)) state.selectedPointKeys.delete(k);
+          else state.selectedPointKeys.add(k);
+        }
+        state.lastCheckedPtIdx = idx;
+        renderHistoryPointList();
+      }
+
+      function handleRangeAnchorClick(idx) {
+        if (idx < 0 || idx >= state.historyPoints.length) return;
+        if (state.rangeAnchorIdx < 0) {
+          state.rangeAnchorIdx = idx;
+          state.selectedPointKeys.add(pointKey(state.historyPoints[idx], idx));
+          renderHistoryPointList();
+          return;
+        }
+        const a = Math.min(state.rangeAnchorIdx, idx);
+        const b = Math.max(state.rangeAnchorIdx, idx);
+        for (let i = a; i <= b; i++) state.selectedPointKeys.add(pointKey(state.historyPoints[i], i));
+        state.rangeAnchorIdx = -1;
+        renderHistoryPointList();
+        showToast("已選取第 #" + (a + 1) + "～#" + (b + 1) + " 筆（共 " + (b - a + 1) + " 筆）");
+      }
+
+      function openEditPointModal(idx) {
+        if (idx < 0 || idx >= state.historyPoints.length) return;
+        const p = state.historyPoints[idx];
+        state.editingPointKey = pointKey(p, idx);
+        $("epName").value = String(p.name || "");
+        $("epRecordedAt").value = String(p.recordedAt || "");
+        $("epLat").value = Number(p.lat).toFixed(6);
+        $("epLng").value = Number(p.lng).toFixed(6);
+        $("epAcc").value = String(Math.round(Number(p.accuracy) || 0));
+        $("editPointModal").classList.remove("hidden");
+        syncBodyModalOpenClass();
+      }
+
+      function closeEditPointModal() {
+        state.editingPointKey = "";
+        $("editPointModal").classList.add("hidden");
+        syncBodyModalOpenClass();
+      }
+
+      async function saveEditedPoint() {
+        const idx = state.historyPoints.findIndex(function (p, i) { return pointKey(p, i) === state.editingPointKey; });
+        if (idx < 0) { closeEditPointModal(); return; }
+        const target = state.historyPoints[idx];
+        const lat = Number($("epLat").value);
+        const lng = Number($("epLng").value);
+        if (!isValidCoord(lat, lng)) { showToast("經緯度格式不正確"); return; }
+        const name = $("epName").value.trim().slice(0, 20) || "成員";
+        const recordedAt = $("epRecordedAt").value.trim();
+        const accuracy = Math.max(0, Math.round(Number($("epAcc").value) || 0));
+        try {
+          const data = await postGas({
+            action: "update_history_point", adminToken: state.adminToken,
+            month: state.historyMonthLoaded || getCurrentMonthValue(),
+            rowIndex: target.rowIndex, origKey: target.origKey,
+            name: name, recordedAt: recordedAt, lat: lat, lng: lng, accuracy: accuracy
+          });
+          if (!data || !data.ok) { showToast("更新失敗：" + (data && data.error ? data.error : "未知錯誤")); return; }
+          const wasSel = state.selectedPointKeys.has(state.editingPointKey);
+          if (wasSel) state.selectedPointKeys.delete(state.editingPointKey);
+          state.historyPoints[idx] = data.updated;
+          if (wasSel) state.selectedPointKeys.add(pointKey(data.updated, idx));
+          closeEditPointModal();
+          renderHistoryTrailOnMap(state.historyPoints, state.historyTruncated, false);
+          renderHistoryPointList();
+          showToast("已更新軌跡點");
+        } catch (err) {
+          showToast("更新失敗：" + String(err && err.message ? err.message : err));
+        }
+      }
+
+      function openBatchRenameModal() {
+        const sel = getSelectedPoints();
+        if (sel.length === 0) { showToast("請先勾選要改名的軌跡點"); return; }
+        $("batchRenameHint").textContent = "將把已選取的 " + sel.length + " 筆軌跡名稱統一修改為：";
+        $("batchRenameInput").value = String(sel[0].name || "");
+        $("batchRenameModal").classList.remove("hidden");
+        syncBodyModalOpenClass();
+      }
+
+      function closeBatchRenameModal() {
+        $("batchRenameModal").classList.add("hidden");
+        syncBodyModalOpenClass();
+      }
+
+      async function executeBatchRename() {
+        const newName = $("batchRenameInput").value.trim().slice(0, 20);
+        if (!newName) { showToast("請輸入新名稱"); return; }
+        const sel = getSelectedPoints();
+        if (sel.length === 0) { closeBatchRenameModal(); return; }
+        try {
+          const data = await postGas({
+            action: "batch_update_history_name", adminToken: state.adminToken,
+            month: state.historyMonthLoaded || getCurrentMonthValue(),
+            newName: newName,
+            items: sel.map(function (p) { return { rowIndex: p.rowIndex, origKey: p.origKey }; })
+          });
+          if (!data || !data.ok) { showToast("批次改名失敗：" + (data && data.error ? data.error : "未知錯誤")); return; }
+          const selSet = new Set(sel);
+          state.historyPoints.forEach(function (p) { if (selSet.has(p)) p.name = newName; });
+          closeBatchRenameModal();
+          renderHistoryTrailOnMap(state.historyPoints, state.historyTruncated, false);
+          renderHistoryPointList();
+          showToast("已更新 " + (data.updatedCount || sel.length) + " 筆名稱");
+        } catch (err) {
+          showToast("批次改名失敗：" + String(err && err.message ? err.message : err));
+        }
+      }
+
+      async function deleteHistoryPointsList(pts) {
+        if (!pts || pts.length === 0) { showToast("請先勾選要刪除的軌跡點"); return; }
+        const ok = await openConfirm(
+          pts.length > 1 ? "批次刪除軌跡點" : "刪除軌跡點",
+          "確定要永久刪除這 " + pts.length + " 筆歷史軌跡紀錄嗎？此動作無法復原。",
+          "確定刪除"
+        );
+        if (!ok) return;
+        try {
+          const data = await postGas({
+            action: "delete_history_points", adminToken: state.adminToken,
+            month: state.historyMonthLoaded || getCurrentMonthValue(),
+            items: pts.map(function (p) { return { rowIndex: p.rowIndex, origKey: p.origKey }; })
+          });
+          if (!data || !data.ok) { showToast("刪除失敗：" + (data && data.error ? data.error : "未知錯誤")); return; }
+          showToast("已刪除 " + (data.deletedCount || pts.length) + " 筆軌跡點");
+          await loadHistoryTrail();
+        } catch (err) {
+          showToast("刪除失敗：" + String(err && err.message ? err.message : err));
+        }
+      }
+
+      // === 匯出 CSV / GPX ===
+      function triggerFileDownload(filename, mime, content) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function exportTrailCsv() {
+        const sel = getSelectedPoints();
+        const pts = sel.length > 0 ? sel : state.historyPoints;
+        if (pts.length === 0) { showToast("沒有可匯出的軌跡點"); return; }
+        const csvEsc = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+        const lines = ["recordedAt,deviceId,name,lat,lng,accuracy"];
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          lines.push([csvEsc(p.recordedAt), csvEsc(p.deviceId), csvEsc(p.name), p.lat, p.lng, p.accuracy].join(","));
+        }
+        triggerFileDownload("ntice_trail_" + (state.historyMonthLoaded || getCurrentMonthValue()) + ".csv", "text/csv;charset=utf-8", "\uFEFF" + lines.join("\n"));
+        showToast("已匯出 CSV（" + pts.length + " 筆）");
+      }
+
+      function exportTrailGpx() {
+        const sel = getSelectedPoints();
+        const pts = sel.length > 0 ? sel : state.historyPoints;
+        if (pts.length === 0) { showToast("沒有可匯出的軌跡點"); return; }
+        const byDev = new Map();
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          if (!byDev.has(p.deviceId)) byDev.set(p.deviceId, []);
+          byDev.get(p.deviceId).push(p);
+        }
+        const trks = [];
+        byDev.forEach(function (arr) {
+          const name = esc(arr[0].name || "Track");
+          const trkpts = arr.map(function (p) {
+            return '      <trkpt lat="' + Number(p.lat).toFixed(6) + '" lon="' + Number(p.lng).toFixed(6) + '"><time>' + esc(p.recordedAt) + '</time></trkpt>';
+          }).join("\n");
+          trks.push('  <trk><name>' + name + '</name><trkseg>\n' + trkpts + '\n  </trkseg></trk>');
+        });
+        const gpx = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="NTICE Live Map" xmlns="http://www.topografix.com/GPX/1/1">\n' + trks.join("\n") + '\n</gpx>';
+        triggerFileDownload("ntice_trail_" + (state.historyMonthLoaded || getCurrentMonthValue()) + ".gpx", "application/gpx+xml;charset=utf-8", gpx);
+        showToast("已匯出 GPX（" + pts.length + " 筆）");
+      }
+
+      // === 軌跡回放器 ===
+      function updatePlaybackMarker() {
+        const pts = state.playbackPoints;
+        if (!mapObj.map || typeof L === "undefined" || pts.length === 0) return;
+        const idx = Math.min(Math.max(0, state.playbackIdx), pts.length - 1);
+        const p = pts[idx];
+        $("playbackSlider").value = String(idx);
+        $("playbackTimeLabel").textContent = formatShortDateTime(p.recordedAt) + " (" + (idx + 1) + "/" + pts.length + ")";
+        if (!mapObj.playbackMarker) {
+          const ic = L.divIcon({ className: "live-pin-wrap", html: '<div class="playback-pin"></div>', iconSize: [0, 0], iconAnchor: [0, 0] });
+          mapObj.playbackMarker = L.marker([p.lat, p.lng], { icon: ic, zIndexOffset: 650 }).addTo(mapObj.map);
+        } else {
+          mapObj.playbackMarker.setLatLng([p.lat, p.lng]);
+        }
+      }
+
+      function startPlaybackFromSelection() {
+        const sel = getSelectedPoints();
+        const pts = sel.length >= 2 ? sel : state.historyPoints;
+        if (pts.length < 2) { showToast("至少需要 2 筆軌跡點才能回放"); return; }
+        state.playbackPoints = pts.slice();
+        state.playbackIdx = 0;
+        $("playbackSlider").min = "0";
+        $("playbackSlider").max = String(pts.length - 1);
+        $("playbackRow").classList.remove("hidden");
+        closeAdminConsole();
+        updateAdminFloatBar();
+        updatePlaybackMarker();
+        togglePlaybackRun(true);
+      }
+
+      function togglePlaybackRun(forceStart) {
+        const run = typeof forceStart === "boolean" ? forceStart : !state.playbackPlaying;
+        state.playbackPlaying = run;
+        $("playbackToggleBtn").textContent = run ? "⏸️" : "▶️";
+        if (state.playbackTimerId) { clearInterval(state.playbackTimerId); state.playbackTimerId = null; }
+        if (run && state.playbackPoints.length >= 2) {
+          const stepMs = Math.max(80, Math.round(480 / (state.playbackSpeed || 1)));
+          state.playbackTimerId = setInterval(function () {
+            if (state.playbackIdx >= state.playbackPoints.length - 1) { togglePlaybackRun(false); return; }
+            state.playbackIdx++;
+            updatePlaybackMarker();
+          }, stepMs);
+        }
+      }
+
+      function stopPlayback() {
+        state.playbackPlaying = false;
+        if (state.playbackTimerId) { clearInterval(state.playbackTimerId); state.playbackTimerId = null; }
+        state.playbackPoints = [];
+        if (mapObj.playbackMarker && mapObj.map && mapObj.map.removeLayer) {
+          mapObj.map.removeLayer(mapObj.playbackMarker);
+          mapObj.playbackMarker = null;
+        }
+        const row = $("playbackRow");
+        if (row) row.classList.add("hidden");
+        syncAdminFloatBarOffset();
+      }
+
+      // === 定位與生命週期 ===
+      function onGeoSuccess(pos) {
+        if (!pos || !pos.coords) return;
+        const lat = Number(pos.coords.latitude);
+        const lng = Number(pos.coords.longitude);
+        if (!isValidCoord(lat, lng)) return;
+        const isFirstFix = !state.lastPos;
+        state.lastPos = { lat: lat, lng: lng, accuracy: Number(pos.coords.accuracy) || 0, ts: Date.now() };
+        state.lastError = "";
+        if (!isAnyModalOpen()) {
+          updateStatusUI();
+          if (isFirstFix || (Date.now() - state.lastRenderAt >= 2500)) renderMembers(false);
+        } else {
+          state.needsRenderAfterModal = true;
+        }
+        if (isFirstFix && !state.paused && state.config.apiUrl) syncNow(false);
+      }
+
+      function onGeoError(err) {
+        const code = err && err.code;
+        if (code === 1) state.lastError = "未允許定位權限";
+        else if (code === 2) state.lastError = "暫時無法取得 GPS";
+        else state.lastError = "定位逾時，重試中";
+        updateStatusUI();
+      }
+
+      function startWatch() {
+        if (state.paused) return;
+        if (!navigator.geolocation || typeof navigator.geolocation.watchPosition !== "function") {
+          state.lastError = "此瀏覽器不支援定位"; updateStatusUI(); return;
+        }
+        if (state.watchId !== null) return;
+        state.watchId = navigator.geolocation.watchPosition(onGeoSuccess, onGeoError, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+      }
+
+      function stopWatch() {
+        if (state.watchId !== null && navigator.geolocation && typeof navigator.geolocation.clearWatch === "function") {
+          navigator.geolocation.clearWatch(state.watchId);
+        }
+        state.watchId = null;
+      }
+
+      function restartSyncTimer() {
+        if (state.syncTimerId !== null) { clearInterval(state.syncTimerId); state.syncTimerId = null; }
+        if (state.paused) return;
+        const ms = Math.max(10, Number(state.config.intervalSec) || 15) * 1000;
+        state.syncTimerId = setInterval(function () { if (!state.paused) syncNow(false); }, ms);
+      }
+
+      function setPaused(nextPaused) {
+        state.paused = Boolean(nextPaused);
+        const btn = $("togglePauseBtn");
+        if (btn) {
+          btn.textContent = state.paused ? "▶️" : "⏸️";
+          btn.title = state.paused ? "恢復共享" : "暫停共享";
+          btn.classList.toggle("is-paused", state.paused);
+        }
+        if (state.paused) {
+          stopWatch();
+          if (state.syncTimerId !== null) { clearInterval(state.syncTimerId); state.syncTimerId = null; }
+          showToast("已暫停位置上傳");
+        } else {
+          startWatch(); restartSyncTimer(); syncNow(false);
+          showToast("已恢復即時共享");
+        }
+        updateStatusUI();
+      }
+
+      async function requestWakeLock() {
+        if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") { showToast("此裝置不支援螢幕常亮功能"); return; }
+        try {
+          state.wakeLockSentinel = await navigator.wakeLock.request("screen");
+          state.wakeLockActive = true;
+          $("wakeLockBtn").classList.add("is-active");
+          if (state.wakeLockSentinel && typeof state.wakeLockSentinel.addEventListener === "function") {
+            state.wakeLockSentinel.addEventListener("release", function () {
+              state.wakeLockSentinel = null;
+              if (!document.hidden && !state.wakeLockActive) $("wakeLockBtn").classList.remove("is-active");
+            });
+          }
+          showToast("已開啟螢幕保持喚醒");
+        } catch (e) {
+          state.wakeLockActive = false;
+          $("wakeLockBtn").classList.remove("is-active");
+          showToast("無法啟用螢幕常亮");
+        }
+      }
+
+      async function toggleWakeLock() {
+        if (state.wakeLockActive) {
+          state.wakeLockActive = false;
+          if (state.wakeLockSentinel && typeof state.wakeLockSentinel.release === "function") {
+            try { await state.wakeLockSentinel.release(); } catch (e) {}
+          }
+          state.wakeLockSentinel = null;
+          $("wakeLockBtn").classList.remove("is-active");
+          showToast("已關閉螢幕保持喚醒");
+        } else {
+          await requestWakeLock();
+        }
+      }
+
+      async function copyText(text, successMsg) {
+        const str = String(text || "");
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(str);
+            showToast(successMsg || "已複製");
+            return;
+          }
+        } catch (e) {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = str; ta.style.position = "fixed"; ta.style.left = "-9999px";
+          document.body.appendChild(ta); ta.focus(); ta.select();
+          document.execCommand && document.execCommand("copy");
+          ta.remove();
+          showToast(successMsg || "已複製");
+        } catch (e) {
+          showToast("複製失敗，請手動選取複製");
+        }
+      }
+
+      function buildInviteUrl() {
+        const api = sanitizeGasUrl(state.config.apiUrl);
+        if (!api) return "";
+        return location.origin + location.pathname + "?api=" + encodeURIComponent(api);
+      }
+
+      function handleCopyInvite() {
+        const url = buildInviteUrl();
+        if (!url) { showToast("請先設定連線網址"); return; }
+        copyText(url, "已複製邀請連結");
+      }
+
+      function setDockMode(mode) {
+        state.dockMode = mode;
+        const dock = $("memberDock");
+        const btn = $("toggleDockBtn");
+        if (dock) {
+          dock.classList.toggle("is-strip", mode === "strip");
+          dock.classList.toggle("is-expanded", mode === "expanded");
+          dock.classList.toggle("is-collapsed", mode === "collapsed");
+        }
+        if (btn) {
+          btn.textContent = mode === "strip" ? "清單 ▴" : (mode === "expanded" ? "收合 ▾" : "展開 ▴");
+          btn.setAttribute("aria-expanded", mode === "collapsed" ? "false" : "true");
+        }
+      }
+
+      function cycleDockMode() {
+        if (state.dockMode === "strip") setDockMode("expanded");
+        else if (state.dockMode === "expanded") setDockMode("collapsed");
+        else setDockMode("strip");
+      }
+
+      function renderPaletteButtons() {
+        const cw = $("colorPalette");
+        if (cw) {
+          cw.innerHTML = COLOR_CHOICES.map(function (c) {
+            return '<button type="button" class="color-swatch' + (c === state.draftColor ? " is-selected" : "") + '" data-color="' + esc(c) + '" style="background:' + esc(c) + '" aria-label="選擇顏色 ' + esc(c) + '"></button>';
+          }).join("");
+        }
+        const ew = $("emojiPalette");
+        if (ew) {
+          ew.innerHTML = EMOJI_CHOICES.map(function (em) {
+            return '<button type="button" class="emoji-btn' + (em === state.draftEmoji ? " is-selected" : "") + '" data-emoji="' + esc(em) + '" aria-label="選擇圖示 ' + esc(em) + '">' + esc(em) + '</button>';
+          }).join("");
+        }
+      }
+
+      function openSettings() {
+        state.draftColor = sanitizeColor(state.config.color);
+        state.draftEmoji = state.config.emoji;
+        $("settingName").value = state.config.name;
+        $("settingDeviceId").textContent = state.config.deviceId;
+        $("settingApiUrl").value = state.config.apiUrl;
+        $("settingToken").value = state.config.token;
+        $("settingInterval").value = String(state.config.intervalSec);
+        $("settingAdminToken").value = state.adminToken || "";
+        renderPaletteButtons();
+        updateAdminUI();
+        $("manualRefreshBtn").classList.remove("is-spin");
+        $("settingsModal").classList.remove("hidden");
+        syncBodyModalOpenClass();
+      }
+
+      function closeSettings() {
+        $("settingsModal").classList.add("hidden");
+        syncBodyModalOpenClass();
+        updateStatusUI();
+        if (state.needsRenderAfterModal) renderMembers(true);
+      }
+
+      function saveSettingsFromForm() {
+        const connBox = $("connectionFieldsBox");
+        const connVisible = Boolean(connBox && !connBox.classList.contains("hidden"));
+        let nextApiUrl = state.config.apiUrl;
+        let nextToken = state.config.token;
+        let nextInterval = state.config.intervalSec;
+        if (connVisible) {
+          const rawUrl = $("settingApiUrl").value.trim();
+          nextApiUrl = "";
+          if (rawUrl) {
+            nextApiUrl = sanitizeGasUrl(rawUrl);
+            if (!nextApiUrl) { showToast("網址格式錯誤，必須為 https://script.google.com/macros/s/.../exec"); return; }
+          }
+          nextToken = $("settingToken").value.trim().slice(0, 120);
+          nextInterval = INTERVAL_CHOICES.includes(Number($("settingInterval").value)) ? Number($("settingInterval").value) : 15;
+        }
+        const apiChanged = nextApiUrl !== state.config.apiUrl;
+        state.config.name = $("settingName").value.trim().slice(0, 20) || defaultNickname(state.config.deviceId);
+        state.config.color = sanitizeColor(state.draftColor || state.config.color);
+        state.config.emoji = EMOJI_CHOICES.includes(state.draftEmoji) ? state.draftEmoji : EMOJI_CHOICES[0];
+        state.config.apiUrl = nextApiUrl;
+        state.config.token = nextToken;
+        state.config.intervalSec = nextInterval;
+        saveConfig();
+        if (apiChanged) {
+          state.members = []; state.hasUploadedOnce = false; state.hasAutoFitted = false; state.adminVerified = false; state.historySheets = [];
+          updateAdminUI();
+        }
+        closeSettings();
+        updateBanners();
+        restartSyncTimer();
+        renderMembers(true);
+        if (state.config.apiUrl && !state.paused) { syncNow(false); showToast("設定已儲存，開始同步位置"); }
+        else { updateStatusUI(); showToast("設定已儲存"); }
+      }
+
+      function saveSystemConnSettings() {
+        const rawUrl = $("sysApiUrl").value.trim();
+        let nextApiUrl = "";
+        if (rawUrl) {
+          nextApiUrl = sanitizeGasUrl(rawUrl);
+          if (!nextApiUrl) { showToast("網址格式錯誤，必須為 https://script.google.com/macros/s/.../exec"); return; }
+        }
+        const apiChanged = nextApiUrl !== state.config.apiUrl;
+        state.config.apiUrl = nextApiUrl;
+        state.config.token = $("sysToken").value.trim().slice(0, 120);
+        state.config.intervalSec = INTERVAL_CHOICES.includes(Number($("sysInterval").value)) ? Number($("sysInterval").value) : 15;
+        saveConfig();
+        restartSyncTimer();
+        if (apiChanged) {
+          state.members = []; state.hasUploadedOnce = false; state.adminVerified = false; state.historySheets = [];
+          updateAdminUI();
+          showToast("已切換連線網址，請重新驗證管理權限");
+        } else {
+          syncNow(false);
+          showToast("連線設定已儲存");
+        }
+      }
+
+      function checkQueryApiParam() {
+        let apiParam = "";
+        try {
+          const sp = new URLSearchParams(location.search || "");
+          apiParam = sp.get("api") || "";
+          if (sp.get("setup") === "1") { state.setupMode = true; state.advancedOpen = true; }
+        } catch (e) { apiParam = ""; }
+        const safeApi = sanitizeGasUrl(apiParam);
+        if (!safeApi) return;
+        const cleanUrl = location.pathname + (state.setupMode ? "?setup=1" : "");
+        if (safeApi === state.config.apiUrl) {
+          try { if (history && history.replaceState) history.replaceState(null, "", cleanUrl); } catch (e) {}
+          return;
+        }
+        if (!state.config.apiUrl) {
+          state.config.apiUrl = safeApi;
+          state.members = []; state.hasUploadedOnce = false; state.hasAutoFitted = false; state.adminVerified = false;
+          saveConfig();
+          try { if (history && history.replaceState) history.replaceState(null, "", cleanUrl); } catch (e) {}
+          return;
+        }
+        state.pendingQueryApi = safeApi;
+        $("queryApiUrlPreview").textContent = safeApi;
+        $("queryApiConfirmBanner").classList.remove("hidden");
+      }
+
+      function clearQueryApiBanner() {
+        state.pendingQueryApi = "";
+        $("queryApiConfirmBanner").classList.add("hidden");
+        try { if (history && history.replaceState) history.replaceState(null, "", location.pathname); } catch (e) {}
+        updateBanners();
+      }
+
+      function bindEvents() {
+        $("togglePauseBtn").addEventListener("click", function () { setPaused(!state.paused); });
+        $("wakeLockBtn").addEventListener("click", toggleWakeLock);
+        $("manualRefreshBtn").addEventListener("click", function () { syncNow(true); });
+        $("openSettingsBtn").addEventListener("click", openSettings);
+        $("setupBannerOpenBtn").addEventListener("click", openSettings);
+        $("closeSettingsBtn").addEventListener("click", closeSettings);
+        $("cancelSettingsBtn").addEventListener("click", closeSettings);
+        $("saveSettingsBtn").addEventListener("click", saveSettingsFromForm);
+        $("settingsModal").addEventListener("click", function (ev) { if (ev.target === $("settingsModal")) closeSettings(); });
+
+        $("colorPalette").addEventListener("click", function (ev) {
+          const btn = ev.target && ev.target.closest ? ev.target.closest("[data-color]") : null;
+          if (!btn) return;
+          state.draftColor = sanitizeColor(btn.getAttribute("data-color"));
+          renderPaletteButtons();
+        });
+        $("emojiPalette").addEventListener("click", function (ev) {
+          const btn = ev.target && ev.target.closest ? ev.target.closest("[data-emoji]") : null;
+          if (!btn) return;
+          state.draftEmoji = btn.getAttribute("data-emoji") || EMOJI_CHOICES[0];
+          renderPaletteButtons();
+        });
+
+        $("copyInviteBtn").addEventListener("click", handleCopyInvite);
+        $("copyInviteQuickBtn").addEventListener("click", handleCopyInvite);
+        $("sysCopyInviteBtn").addEventListener("click", handleCopyInvite);
+        $("copySetupGasBtn").addEventListener("click", function () { copyText(getLiveGasTemplateCode(), "已複製 v1.11 GAS 程式碼"); });
+        $("copyGasTemplateBtn").addEventListener("click", function () { copyText(getLiveGasTemplateCode(), "已複製 v1.11 GAS 程式碼"); });
+
+        $("toggleAdvancedBtn").addEventListener("click", function () { state.advancedOpen = !state.advancedOpen; updateAdminUI(); });
+        $("verifyAdminBtn").addEventListener("click", function () { verifyAdminToken($("settingAdminToken").value, false); });
+        $("settingsOpenAdminBtn").addEventListener("click", function () { closeSettings(); openAdminConsole("members"); });
+
+        // 管理中心
+        $("openAdminConsoleBtn").addEventListener("click", function () { openAdminConsole(state.adminTab); });
+        $("closeAdminConsoleBtn").addEventListener("click", closeAdminConsole);
+        $("closeAdminFooterBtn").addEventListener("click", closeAdminConsole);
+        $("adminConsoleModal").addEventListener("click", function (ev) { if (ev.target === $("adminConsoleModal")) closeAdminConsole(); });
+        $("adminRefreshDataBtn").addEventListener("click", function () { syncNow(true); showToast("正在同步最新資料"); });
+        $("logoutAdminBtn").addEventListener("click", logoutAdmin);
+        $("sysSaveConnBtn").addEventListener("click", saveSystemConnSettings);
+
+        const tabWrap = document.querySelector(".admin-tabs");
+        if (tabWrap) {
+          tabWrap.addEventListener("click", function (ev) {
+            const b = ev.target && ev.target.closest ? ev.target.closest("[data-admin-tab]") : null;
+            if (b) switchAdminTab(b.getAttribute("data-admin-tab"));
+          });
+        }
+
+        // 管理員：成員分頁
+        $("adminMemberSearch").addEventListener("input", function (ev) { state.memberSearch = ev.target.value || ""; renderAdminMemberManager(true); });
+        document.querySelector("#adminPaneMembers .chip-bar").addEventListener("click", function (ev) {
+          const c = ev.target && ev.target.closest ? ev.target.closest("[data-member-filter]") : null;
+          if (!c) return;
+          state.memberFilter = c.getAttribute("data-member-filter") || "all";
+          const allChips = document.querySelectorAll("[data-member-filter]");
+          for (let i = 0; i < allChips.length; i++) allChips[i].classList.toggle("is-active", allChips[i] === c);
+          renderAdminMemberManager(true);
+        });
+        $("adminHideOfflineChk").addEventListener("change", function (ev) {
+          state.config.hideOffline = Boolean(ev.target.checked);
+          saveConfig();
+          state.needsRenderAfterModal = true;
+          showToast(state.config.hideOffline ? "已隱藏離線超過 10 分鐘者" : "已顯示全部離線成員");
+        });
+        $("memberSelectAllBtn").addEventListener("click", function () {
+          getFilteredAdminMembers().forEach(function (m) { state.selectedMemberIds.add(String(m.deviceId)); });
+          renderAdminMemberManager(true);
+        });
+        $("memberClearSelBtn").addEventListener("click", function () {
+          state.selectedMemberIds.clear();
+          renderAdminMemberManager(true);
+        });
+        $("memberBatchRemoveBtn").addEventListener("click", function () {
+          adminRemoveMembers(Array.from(state.selectedMemberIds));
+        });
+        $("memberLiveTrailSelBtn").addEventListener("click", function () {
+          if (state.selectedMemberIds.size === 0) { showToast("請先勾選要追蹤的成員"); return; }
+          state.selectedMemberIds.forEach(function (id) { state.liveTrailDeviceIds.add(id); });
+          recordLiveTrailsFromMembers();
+          updateLiveTrailButtonUI();
+          renderAdminMemberManager(true);
+          showToast("已開啟 " + state.selectedMemberIds.size + " 位成員的線上即時軌跡");
+        });
+        $("copyStatusReportBtn").addEventListener("click", copyMemberStatusReport);
+        $("cleanStale24hBtn").addEventListener("click", cleanStale24hMembers);
+
+        $("adminMemberManager").addEventListener("change", function (ev) {
+          const chk = ev.target && ev.target.closest ? ev.target.closest("[data-m-chk]") : null;
+          if (!chk) return;
+          const id = chk.getAttribute("data-m-chk");
+          if (chk.checked) state.selectedMemberIds.add(id);
+          else state.selectedMemberIds.delete(id);
+          renderAdminMemberManager(true);
+        });
+
+        $("adminMemberManager").addEventListener("click", function (ev) {
+          const t = ev.target;
+          if (!t || !t.closest) return;
+          const saveBtn = t.closest("[data-admin-save-label]");
+          if (saveBtn) {
+            const devId = saveBtn.getAttribute("data-admin-save-label");
+            const input = $("adminMemberManager").querySelector('[data-admin-label-input="' + devId + '"]');
+            saveAdminLabelFor(devId, input ? input.value : "");
+            return;
+          }
+          const remBtn = t.closest("[data-admin-remove]");
+          if (remBtn) { adminRemoveMembers([remBtn.getAttribute("data-admin-remove")]); return; }
+          const focusBtn = t.closest("[data-m-focus]");
+          if (focusBtn) { closeAdminConsole(); focusMember(focusBtn.getAttribute("data-m-focus")); return; }
+          const trackBtn = t.closest("[data-m-track]");
+          if (trackBtn) {
+            const tid = trackBtn.getAttribute("data-m-track");
+            if (state.liveTrailDeviceIds.has(tid)) state.liveTrailDeviceIds.delete(tid);
+            else state.liveTrailDeviceIds.add(tid);
+            recordLiveTrailsFromMembers();
+            updateLiveTrailButtonUI();
+            renderAdminMemberManager(true);
+            return;
+          }
+          const histBtn = t.closest("[data-m-hist]");
+          if (histBtn) {
+            const hid = histBtn.getAttribute("data-m-hist");
+            populateHistoryFilters();
+            $("historyDeviceSelect").value = hid;
+            switchAdminTab("trails");
+            loadHistoryTrail();
+          }
+        });
+
+        // 管理員：軌跡分頁
+        $("loadHistoryBtn").addEventListener("click", loadHistoryTrail);
+        $("clearTrailBtn").addEventListener("click", clearTrailLayer);
+        $("toggleGlobalLiveTrailBtn").addEventListener("click", toggleGlobalLiveTrail);
+        $("liveTrailFabBtn").addEventListener("click", toggleGlobalLiveTrail);
+        $("startPlaybackBtn").addEventListener("click", startPlaybackFromSelection);
+        $("exportCsvBtn").addEventListener("click", exportTrailCsv);
+        $("exportGpxBtn").addEventListener("click", exportTrailGpx);
+
+        $("ptSelectAllBtn").addEventListener("click", function () {
+          state.historyPoints.forEach(function (p, i) { state.selectedPointKeys.add(pointKey(p, i)); });
+          renderHistoryPointList();
+        });
+        $("ptClearSelBtn").addEventListener("click", function () {
+          state.selectedPointKeys.clear();
+          state.rangeAnchorIdx = -1;
+          renderHistoryPointList();
+        });
+        $("ptInvertSelBtn").addEventListener("click", function () {
+          state.historyPoints.forEach(function (p, i) {
+            const k = pointKey(p, i);
+            if (state.selectedPointKeys.has(k)) state.selectedPointKeys.delete(k);
+            else state.selectedPointKeys.add(k);
+          });
+          renderHistoryPointList();
+        });
+        $("ptSelectLowAccBtn").addEventListener("click", function () {
+          state.selectedPointKeys.clear();
+          let cnt = 0;
+          state.historyPoints.forEach(function (p, i) {
+            if ((Number(p.accuracy) || 0) > LOW_ACC_THRESHOLD_M) {
+              state.selectedPointKeys.add(pointKey(p, i));
+              cnt++;
+            }
+          });
+          renderHistoryPointList();
+          showToast(cnt > 0 ? ("已選取 " + cnt + " 筆低精度漂移點（>" + LOW_ACC_THRESHOLD_M + "m）") : "沒有超過 " + LOW_ACC_THRESHOLD_M + "m 的低精度點");
+        });
+        $("ptPreviewSelBtn").addEventListener("click", function () {
+          const sel = getSelectedPoints();
+          if (sel.length === 0) { showToast("請先勾選要預覽的軌跡點"); return; }
+          renderHistoryTrailOnMap(sel, false, true);
+          closeAdminConsole();
+        });
+        $("ptBatchRenameBtn").addEventListener("click", openBatchRenameModal);
+        $("ptBatchDeleteBtn").addEventListener("click", function () { deleteHistoryPointsList(getSelectedPoints()); });
+        $("cancelRangeAnchorBtn").addEventListener("click", function () { state.rangeAnchorIdx = -1; renderHistoryPointList(); });
+        $("histPrevPageBtn").addEventListener("click", function () { state.historyPage--; renderHistoryPointList(); });
+        $("histNextPageBtn").addEventListener("click", function () { state.historyPage++; renderHistoryPointList(); });
+
+        $("historyPointList").addEventListener("click", function (ev) {
+          const t = ev.target;
+          if (!t || !t.closest) return;
+          const chk = t.closest("[data-pt-chk]");
+          if (chk) { togglePointSelection(Number(chk.getAttribute("data-pt-chk")), Boolean(ev.shiftKey)); return; }
+          const rng = t.closest("[data-pt-range]");
+          if (rng) { handleRangeAnchorClick(Number(rng.getAttribute("data-pt-range"))); return; }
+          const vw = t.closest("[data-pt-view]");
+          if (vw) {
+            const p = state.historyPoints[Number(vw.getAttribute("data-pt-view"))];
+            if (p && mapObj.map) {
+              closeAdminConsole();
+              mapObj.map.setView([Number(p.lat), Number(p.lng)], 17);
+            }
+            return;
+          }
+          const ed = t.closest("[data-pt-edit]");
+          if (ed) { openEditPointModal(Number(ed.getAttribute("data-pt-edit"))); return; }
+          const del = t.closest("[data-pt-del]");
+          if (del) {
+            const p = state.historyPoints[Number(del.getAttribute("data-pt-del"))];
+            if (p) deleteHistoryPointsList([p]);
+          }
+        });
+
+        // 浮動回放／軌跡列
+        $("afbOpenTrailTabBtn").addEventListener("click", function () { openAdminConsole("trails"); });
+        $("afbClearAllTrailsBtn").addEventListener("click", function () {
+          state.globalLiveTrailOn = false;
+          state.liveTrailDeviceIds.clear();
+          clearLiveTrailLayer();
+          clearTrailLayer();
+        });
+        $("playbackToggleBtn").addEventListener("click", function () { togglePlaybackRun(); });
+        $("playbackSlider").addEventListener("input", function (ev) {
+          state.playbackIdx = Number(ev.target.value) || 0;
+          updatePlaybackMarker();
+        });
+        $("playbackSpeedSelect").addEventListener("change", function (ev) {
+          state.playbackSpeed = Number(ev.target.value) || 1;
+          if (state.playbackPlaying) togglePlaybackRun(true);
+        });
+
+        // 編輯軌跡點與批次改名 Modal
+        $("editPointCloseBtn").addEventListener("click", closeEditPointModal);
+        $("editPointCancelBtn").addEventListener("click", closeEditPointModal);
+        $("editPointSaveBtn").addEventListener("click", saveEditedPoint);
+        $("editPointModal").addEventListener("click", function (ev) { if (ev.target === $("editPointModal")) closeEditPointModal(); });
+        $("batchRenameCloseBtn").addEventListener("click", closeBatchRenameModal);
+        $("batchRenameCancelBtn").addEventListener("click", closeBatchRenameModal);
+        $("batchRenameOkBtn").addEventListener("click", executeBatchRename);
+        $("batchRenameModal").addEventListener("click", function (ev) { if (ev.target === $("batchRenameModal")) closeBatchRenameModal(); });
+
+        // 地圖與底部清單
+        $("baseLayerSelect").addEventListener("change", function (ev) { applyBaseLayer(ev.target.value); });
+        $("fitAllBtn").addEventListener("click", fitAllMembers);
+        $("centerMeBtn").addEventListener("click", centerOnMe);
+        $("toggleDockBtn").addEventListener("click", cycleDockMode);
+
+        $("memberList").addEventListener("click", function (ev) {
+          const target = ev.target;
+          if (!target) return;
+          const copyBtn = target.closest ? target.closest("[data-copy-coord]") : null;
+          if (copyBtn) { ev.stopPropagation(); copyText(copyBtn.getAttribute("data-copy-coord"), "已複製座標"); return; }
+          if (target.closest && target.closest("a.is-nav")) { ev.stopPropagation(); return; }
+          const card = target.closest ? target.closest("[data-device-id]") : null;
+          if (card) focusMember(card.getAttribute("data-device-id"));
+        });
+
+        document.addEventListener("click", function (ev) {
+          const t = ev.target;
+          if (!t || !t.closest) return;
+          const popCopy = t.closest(".leaflet-popup [data-copy-coord]");
+          if (popCopy) copyText(popCopy.getAttribute("data-copy-coord"), "已複製座標");
+        });
+
+        $("queryApiAcceptBtn").addEventListener("click", function () {
+          const api = state.pendingQueryApi;
+          clearQueryApiBanner();
+          if (!api) return;
+          state.config.apiUrl = api;
+          state.members = []; state.hasUploadedOnce = false; state.hasAutoFitted = false; state.adminVerified = false;
+          saveConfig(); updateAdminUI(); updateBanners(); restartSyncTimer();
+          if (!state.paused) syncNow(false);
+          showToast("已套用邀請連結，立即開始共享");
+        });
+        $("queryApiRejectBtn").addEventListener("click", clearQueryApiBanner);
+
+        $("confirmCloseBtn").addEventListener("click", function () { closeConfirm(false); });
+        $("confirmCancelBtn").addEventListener("click", function () { closeConfirm(false); });
+        $("confirmOkBtn").addEventListener("click", function () { closeConfirm(true); });
+        $("confirmModal").addEventListener("click", function (ev) { if (ev.target === $("confirmModal")) closeConfirm(false); });
+
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && !state.paused) {
+            if (state.wakeLockActive && !state.wakeLockSentinel) requestWakeLock();
+            syncNow(false);
+          }
+        });
+        window.addEventListener && window.addEventListener("resize", syncAdminFloatBarOffset);
+        window.addEventListener && window.addEventListener("beforeunload", stopWatch);
+      }
+
+      function boot() {
+        ["appVersionBadge", "settingsVersionText", "adminVersionBadge", "systemVersionText"].forEach(function (vid) {
+          const vel = $(vid);
+          if (vel) vel.textContent = APP_VERSION;
+        });
+        initMap();
+        setDockMode("strip");
+        bindEvents();
+        checkQueryApiParam();
+        updateAdminUI();
+        updateBanners();
+        updateStatusUI();
+        renderMembers();
+        startWatch();
+        restartSyncTimer();
+        if (state.config.apiUrl) {
+          if (state.adminToken) {
+            verifyAdminToken(state.adminToken, true).then(function () { syncNow(false); });
+          } else {
+            syncNow(false);
+          }
+        }
+        state.clockTimerId = setInterval(function () { renderMembers(); }, 15000);
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
