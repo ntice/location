@@ -1,0 +1,3490 @@
+<!DOCTYPE html>
+<!-- 即時位置共享地圖 v1.5（純單檔 HTML／精簡一般使用者介面：隱藏管理與部署說明，僅於驗證或 ?setup=1 時顯示） -->
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>即時位置共享地圖 v1.5</title>
+  <meta name="description" content="開啟網頁即可共享目前位置，即時查看 30 分鐘內在線夥伴並一鍵 Google Maps 導航。">
+  <meta property="og:title" content="即時位置共享地圖 v1.5">
+  <meta property="og:description" content="開啟網頁即可共享目前位置，即時查看 30 分鐘內在線夥伴並一鍵導航。">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <style>
+    :root {
+      --bg-glass: rgba(255, 255, 255, 0.94);
+      --bg-glass-strong: rgba(255, 255, 255, 0.98);
+      --bg-soft: #f1f5f9;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --admin: #7c3aed;
+      --admin-soft: #f5f3ff;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --bad: #dc2626;
+      --bad-soft: #fee2e2;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.10);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.14);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.20);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+      background: #e2e8f0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 全螢幕地圖容器 */
+    #map {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #e2e8f0;
+    }
+
+    .leaflet-top.leaflet-left {
+      top: calc(var(--safe-top) + 68px);
+      left: 10px;
+    }
+
+    .leaflet-control-zoom a {
+      width: 36px !important;
+      height: 36px !important;
+      line-height: 36px !important;
+      font-size: 18px !important;
+      color: var(--ink) !important;
+      background: var(--bg-glass) !important;
+      backdrop-filter: blur(8px);
+    }
+
+    .leaflet-control-attribution {
+      font-size: 10px !important;
+      background: rgba(255, 255, 255, 0.78) !important;
+      padding: 1px 6px !important;
+    }
+
+    /* 頂部懸浮狀態列 */
+    .top-bar {
+      position: fixed;
+      top: calc(var(--safe-top) + 10px);
+      left: 10px;
+      right: 10px;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 2px;
+    }
+
+    .brand-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .ver-badge {
+      flex-shrink: 0;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+
+    .admin-badge {
+      flex-shrink: 0;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--admin);
+      color: #ffffff;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 8px 1px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      background: var(--bg-soft);
+      color: var(--ink-muted);
+      border: 1px solid transparent;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #94a3b8;
+    }
+
+    .status-pill.is-live {
+      background: var(--ok-soft);
+      color: #166534;
+      border-color: rgba(22, 163, 74, 0.25);
+    }
+    .status-pill.is-live .status-dot {
+      background: var(--ok);
+      animation: livePulse 1.8s ease-in-out infinite;
+    }
+
+    .status-pill.is-sync {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border-color: rgba(37, 99, 235, 0.25);
+    }
+    .status-pill.is-sync .status-dot {
+      background: var(--accent);
+    }
+
+    .status-pill.is-warn {
+      background: var(--warn-soft);
+      color: #92400e;
+      border-color: rgba(217, 119, 6, 0.28);
+    }
+    .status-pill.is-warn .status-dot {
+      background: var(--warn);
+    }
+
+    .status-pill.is-err {
+      background: var(--bad-soft);
+      color: #991b1b;
+      border-color: rgba(220, 38, 38, 0.25);
+    }
+    .status-pill.is-err .status-dot {
+      background: var(--bad);
+    }
+
+    @keyframes livePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover { background: var(--bg-soft); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.is-active {
+      background: var(--accent-soft);
+      border-color: #60a5fa;
+      color: var(--accent-hover);
+    }
+    .icon-btn.is-admin-active {
+      background: var(--admin-soft);
+      border-color: #a78bfa;
+      color: var(--admin);
+    }
+    .icon-btn.is-paused {
+      background: var(--warn-soft);
+      border-color: #fbbf24;
+      color: #92400e;
+    }
+    .icon-btn.is-spin {
+      animation: spin360 0.8s linear infinite;
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 頂部提示橫幅 */
+    .floating-banner-stack {
+      position: fixed;
+      top: calc(var(--safe-top) + 72px);
+      left: 10px;
+      right: 10px;
+      z-index: 480;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 560px;
+      margin: 0 auto;
+      pointer-events: none;
+    }
+
+    .floating-banner {
+      pointer-events: auto;
+      background: var(--bg-glass-strong);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .floating-banner.is-warn {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+
+    .floating-banner.is-info {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .banner-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--border);
+      padding: 4px 7px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+
+    /* 右側地圖浮動工具鈕 */
+    .map-fab-col {
+      position: fixed;
+      right: 10px;
+      top: calc(var(--safe-top) + 76px);
+      z-index: 450;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .layer-select {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-sm);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fab-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.08rem;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .fab-btn:hover { background: #ffffff; }
+    .fab-btn:active { transform: scale(0.94); }
+
+    /* 創造者專用：軌跡查詢浮動面板 */
+    .history-panel {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      top: calc(var(--safe-top) + 74px);
+      z-index: 485;
+      max-width: 420px;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(124, 58, 237, 0.35);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--admin);
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .history-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .history-field.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .history-field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-subtle);
+    }
+
+    .history-input {
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.82rem;
+    }
+
+    .history-summary {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      background: var(--admin-soft);
+      border: 1px solid rgba(124, 58, 237, 0.18);
+      border-radius: 8px;
+      padding: 6px 9px;
+      line-height: 1.45;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    /* 底部成員清單 Dock */
+    .member-dock {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(var(--safe-bottom) + 10px);
+      z-index: 490;
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(248, 250, 252, 0.85);
+      min-height: 44px;
+    }
+
+    .member-dock.is-collapsed .dock-header {
+      border-bottom: none;
+    }
+
+    .dock-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .dock-meta {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dock-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .mini-btn:hover { background: var(--bg-soft); }
+
+    .member-list {
+      padding: 8px 10px 10px;
+      overflow: auto;
+      display: flex;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .member-dock.is-strip .member-list {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .member-dock.is-strip .member-card {
+      flex: 0 0 256px;
+    }
+
+    .member-dock.is-expanded .member-list {
+      flex-direction: column;
+      max-height: min(48vh, 380px);
+    }
+
+    .member-dock.is-collapsed .member-list {
+      display: none;
+    }
+
+    .member-card {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .member-card:hover {
+      border-color: var(--border-strong);
+      background: #f8fafc;
+    }
+
+    .member-card.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .member-card.is-offline {
+      opacity: 0.72;
+    }
+
+    .member-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .member-avatar {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 1.05rem;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    .member-online-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: #94a3b8;
+    }
+    .member-online-dot.online { background: var(--ok); }
+    .member-online-dot.recent { background: var(--warn); }
+    .member-online-dot.offline { background: #94a3b8; }
+
+    .member-info {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .member-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .member-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag-self {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .tag-admin-note {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--admin-soft);
+      color: var(--admin);
+      border: 1px solid rgba(124, 58, 237, 0.22);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 110px;
+    }
+
+    .member-sub {
+      font-size: 0.72rem;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .member-dist {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .member-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-btn {
+      flex: 1 1 auto;
+      height: 31px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .card-btn:hover { background: var(--bg-soft); }
+    .card-btn.is-nav {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .card-btn.is-nav:hover { background: var(--accent-hover); }
+
+    .member-empty {
+      width: 100%;
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    /* 地圖自訂成員標記 */
+    .live-pin-wrap {
+      background: transparent !important;
+      border: none !important;
+    }
+
+    .live-pin {
+      position: relative;
+      transform: translate(-50%, -100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .live-pin-bubble {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+    }
+
+    .live-pin-bubble > span {
+      transform: rotate(45deg);
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .live-pin.is-offline .live-pin-bubble {
+      opacity: 0.62;
+      filter: grayscale(0.35);
+    }
+
+    .live-pin-ring {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      border: 2px solid currentColor;
+      opacity: 0;
+      pointer-events: none;
+      animation: pinRing 2.2s ease-out infinite;
+    }
+
+    @keyframes pinRing {
+      0% { transform: translateX(-50%) scale(0.75); opacity: 0.7; }
+      100% { transform: translateX(-50%) scale(1.45); opacity: 0; }
+    }
+
+    .live-pin-label {
+      margin-top: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+
+    .live-pin.is-self .live-pin-label {
+      background: var(--accent);
+    }
+
+    /* 軌跡端點小圓點 */
+    .trail-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+      transform: translate(-50%, -50%);
+    }
+
+    /* Popup 樣式 */
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px !important;
+      box-shadow: var(--shadow-lg) !important;
+    }
+
+    .leaflet-popup-content {
+      margin: 12px 13px !important;
+      min-width: 215px;
+      font-family: inherit;
+    }
+
+    .pop-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pop-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.92rem;
+      flex-shrink: 0;
+    }
+
+    .pop-name {
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .pop-status {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-subtle);
+    }
+
+    .pop-meta {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      margin-bottom: 9px;
+    }
+
+    .pop-coords {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      color: var(--ink-subtle);
+    }
+
+    .pop-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(15, 23, 42, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overscroll-behavior: contain;
+    }
+
+    body.modal-open .status-dot,
+    body.modal-open .live-pin-ring,
+    body.modal-open .icon-btn.is-spin {
+      animation: none !important;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: min(88vh, 780px);
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-card.is-small {
+      max-width: 390px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--ink-subtle);
+      line-height: 1.45;
+    }
+
+    .policy-note {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    .text-input:focus, .select-input:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--accent);
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.16);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .color-swatch.is-selected {
+      box-shadow: 0 0 0 2.5px #0f172a;
+      transform: scale(1.08);
+    }
+
+    .emoji-btn {
+      width: 38px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emoji-btn.is-selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1.5px rgba(37, 99, 235, 0.28);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .check-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--bg-soft); }
+    .btn.is-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn.is-primary:hover { background: var(--accent-hover); }
+    .btn.is-admin {
+      background: var(--admin);
+      border-color: var(--admin);
+      color: #ffffff;
+    }
+    .btn.is-admin:hover { background: #6d28d9; }
+    .btn.is-danger {
+      background: var(--bad-soft);
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .btn.is-danger:hover { background: #fecaca; }
+    .btn.is-sm {
+      height: 32px;
+      padding: 0 11px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .inline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    details.fold-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      background: #f8fafc;
+    }
+
+    details.fold-box.is-admin-box {
+      background: var(--admin-soft);
+      border-color: rgba(124, 58, 237, 0.25);
+    }
+
+    details.fold-box > summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    details.fold-box.is-admin-box > summary {
+      color: var(--admin);
+    }
+
+    .admin-member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .admin-member-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 9px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .admin-member-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .admin-member-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .admin-label-input {
+      flex: 1 1 auto;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      font-size: 0.8rem;
+      min-width: 0;
+    }
+
+    .gas-code-box {
+      width: 100%;
+      height: 210px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .device-id-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      color: var(--ink-subtle);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: calc(var(--safe-top) + 68px);
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 1200;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .brand-title { font-size: 0.84rem; }
+      .icon-btn { width: 33px; height: 33px; font-size: 0.95rem; }
+      .row-2col { grid-template-columns: 1fr; }
+      .member-dock.is-strip .member-card { flex: 0 0 232px; }
+      .layer-select { max-width: 118px; padding: 0 6px; font-size: 0.72rem; }
+      .history-panel { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="map" aria-label="即時位置共享地圖"></div>
+
+  <!-- 頂部懸浮狀態列 -->
+  <header class="top-bar">
+    <div class="brand-group">
+      <div class="brand-title-wrap">
+        <div class="brand-line">
+          <span class="brand-title">即時位置共享地圖</span>
+          <span class="ver-badge" id="appVersionBadge">v1.5</span>
+          <span class="admin-badge hidden" id="adminModeBadge">創造者</span>
+        </div>
+        <div class="status-row">
+          <span class="status-pill" id="liveStatusPill">
+            <span class="status-dot"></span>
+            <span id="liveStatusText">初始化中…</span>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn hidden" id="openHistoryBtn" title="歷史軌跡查詢（僅創造者）" aria-label="開啟歷史軌跡查詢">📈</button>
+      <button type="button" class="icon-btn" id="togglePauseBtn" title="暫停／恢復上傳與定位" aria-label="暫停或恢復共享">⏸️</button>
+      <button type="button" class="icon-btn" id="wakeLockBtn" title="螢幕保持喚醒（開關）" aria-label="螢幕保持喚醒">🔆</button>
+      <button type="button" class="icon-btn" id="manualRefreshBtn" title="立即上傳並重新整理" aria-label="立即更新位置">🔄</button>
+      <button type="button" class="icon-btn" id="openSettingsBtn" title="設定身分與共編網址" aria-label="開啟設定">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 浮動提示橫幅 -->
+  <div class="floating-banner-stack">
+    <div id="queryApiConfirmBanner" class="floating-banner is-info hidden" role="region" aria-label="確認邀請連結 API">
+      <div><strong>偵測到共編邀請連結</strong>，是否要套用並立即開始共享目前位置？</div>
+      <div class="banner-url" id="queryApiUrlPreview"></div>
+      <div class="banner-actions">
+        <button type="button" class="btn is-sm" id="queryApiRejectBtn">略過</button>
+        <button type="button" class="btn is-sm is-primary" id="queryApiAcceptBtn">套用並開始共享</button>
+      </div>
+    </div>
+
+    <div id="setupPromptBanner" class="floating-banner is-warn hidden" role="region" aria-label="尚未設定共編網址">
+      <div><strong>尚未設定 Google Apps Script 網址</strong>：目前僅在本機地圖顯示自己的位置。設定好共編 API 後即可立即上傳並看到其他夥伴。</div>
+      <div class="banner-actions">
+        <button type="button" class="btn is-sm is-primary" id="setupBannerOpenBtn">開啟設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 創造者專用：歷史軌跡查詢浮動面板 -->
+  <section id="historyPanel" class="history-panel hidden" aria-label="創造者歷史軌跡查詢">
+    <div class="history-head">
+      <div class="history-title">📈 歷史軌跡查詢（僅創造者）</div>
+      <button type="button" class="icon-btn" id="closeHistoryBtn" style="width:28px;height:28px;font-size:0.85rem;" aria-label="關閉軌跡面板">✕</button>
+    </div>
+    <div class="history-grid">
+      <div class="history-field">
+        <label for="historyMonthSelect">月份分頁</label>
+        <select id="historyMonthSelect" class="history-input"></select>
+      </div>
+      <div class="history-field">
+        <label for="historyDateInput">篩選日期（選填）</label>
+        <input type="date" id="historyDateInput" class="history-input">
+      </div>
+      <div class="history-field is-full">
+        <label for="historyDeviceSelect">選擇成員</label>
+        <select id="historyDeviceSelect" class="history-input">
+          <option value="">全部成員</option>
+        </select>
+      </div>
+    </div>
+    <div id="historySummary" class="history-summary">尚未載入軌跡。選擇條件後點「載入軌跡」。</div>
+    <div class="history-actions">
+      <button type="button" class="btn is-sm" id="clearTrailBtn">清除圖層</button>
+      <button type="button" class="btn is-sm is-admin" id="loadHistoryBtn">🔍 載入軌跡</button>
+    </div>
+  </section>
+
+  <!-- 右側地圖操作鈕 -->
+  <div class="map-fab-col">
+    <select id="baseLayerSelect" class="layer-select" aria-label="切換地圖底圖">
+      <option value="osm">🗺️ OSM</option>
+      <option value="nlsc_emap">🇹🇼 國土圖</option>
+      <option value="nlsc_photo">🛰️ 航照圖</option>
+    </select>
+    <button type="button" class="fab-btn" id="fitAllBtn" title="縮放顯示所有成員" aria-label="顯示所有成員">👥</button>
+    <button type="button" class="fab-btn" id="centerMeBtn" title="移到我的位置" aria-label="定位到我的位置">🎯</button>
+  </div>
+
+  <!-- 底部成員 Dock -->
+  <aside id="memberDock" class="member-dock is-strip" aria-label="線上成員清單">
+    <div class="dock-header">
+      <div class="dock-summary">
+        <span id="memberCountLabel">成員 0 人</span>
+        <span class="dock-meta" id="lastSyncLabel">尚未同步</span>
+      </div>
+      <div class="dock-actions">
+        <button type="button" class="mini-btn" id="copyInviteQuickBtn" title="複製共用邀請連結">🔗 邀請</button>
+        <button type="button" class="mini-btn" id="toggleDockBtn" aria-expanded="true">清單 ▴</button>
+      </div>
+    </div>
+    <div id="memberList" class="member-list"></div>
+  </aside>
+
+  <!-- 設定視窗 -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="settingsTitle">⚙️ 共享設定與管理</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="關閉設定">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="settingName">我的顯示暱稱</label>
+          <input type="text" id="settingName" class="text-input" maxlength="20" placeholder="例如：小明、車隊 A">
+          <div class="device-id-line">裝置識別碼：<span id="settingDeviceId">-</span></div>
+        </div>
+
+        <div class="row-2col">
+          <div class="field-group">
+            <span class="field-label">標記顏色</span>
+            <div id="colorPalette" class="swatch-row"></div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">標記圖示</span>
+            <div id="emojiPalette" class="swatch-row"></div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field-group">
+          <label class="field-label" for="settingApiUrl">Google Apps Script 網址（/exec）</label>
+          <input type="url" id="settingApiUrl" class="text-input" placeholder="https://script.google.com/macros/s/.../exec">
+          <div class="field-hint">所有成員共用同一條邀請連結。儲存後立即自動開始上傳與接收夥伴位置。</div>
+        </div>
+
+        <div class="row-2col">
+          <div class="field-group">
+            <label class="field-label" for="settingToken">群組通行碼（選填）</label>
+            <input type="password" id="settingToken" class="text-input" placeholder="選填，無則留空">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="settingInterval">上傳／更新頻率</label>
+            <select id="settingInterval" class="select-input">
+              <option value="10">每 10 秒（短時間最即時）</option>
+              <option value="15">每 15 秒（一般活動）</option>
+              <option value="20">每 20 秒（全天省配額）</option>
+              <option value="30">每 30 秒（極省配額）</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="settingHideOffline">
+          <span>隱藏離線成員（超過 10 分鐘未更新）</span>
+        </label>
+
+        <div class="policy-note">
+          目前僅顯示 <strong>30 分鐘內</strong>有更新的在線夥伴；暫停共享會立即停止位置上傳。
+        </div>
+
+        <div class="inline-actions">
+          <button type="button" class="btn is-sm" id="copyInviteBtn">🔗 複製共用邀請連結</button>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" id="toggleAdvancedBtn" style="background:none;border:none;padding:2px 4px;font-size:0.75rem;color:#94a3b8;cursor:pointer;text-decoration:underline;">進階</button>
+        </div>
+
+        <div class="fold-box is-admin-box hidden" id="adminDetailsBox" style="border:1px solid rgba(124,58,237,0.25);border-radius:12px;padding:9px 11px;background:var(--admin-soft);">
+          <div class="inline-actions" style="align-items:center;">
+            <input type="password" id="settingAdminToken" class="text-input" style="flex:1 1 160px;height:34px;font-size:0.84rem;" placeholder="驗證碼">
+            <button type="button" class="btn is-sm is-admin" id="verifyAdminBtn">驗證</button>
+            <button type="button" class="btn is-sm hidden" id="logoutAdminBtn">退出管理</button>
+          </div>
+          <div id="adminStatusLine" class="field-hint" style="margin-top:6px;font-weight:700;"></div>
+          <div id="adminMemberManager" class="admin-member-list hidden"></div>
+        </div>
+
+        <details class="fold-box hidden" id="gasDetailsBox">
+          <summary>📄 查看／複製 v1.4 Google Apps Script 範本</summary>
+          <div class="field-hint" style="margin-top:6px;">
+            部署步驟：① 新增或開啟 Google 試算表（權限保持「僅限我本人存取」）；② 擴充功能 → Apps Script → 貼上下方程式碼並儲存；③ 專案設定 → 指令碼屬性 → 新增 <code>ADMIN_TOKEN</code>（另可選填 <code>LIVE_API_TOKEN</code>）；④ 部署 → 新增部署作業 → 網頁應用程式 → 執行身分「我」、誰可以存取「所有人」；⑤ 複製 <code>/exec</code> 網址貼到上方。
+          </div>
+          <textarea id="gasTemplateArea" class="gas-code-box" readonly></textarea>
+          <div class="inline-actions" style="margin-top:8px;">
+            <button type="button" class="btn is-sm is-primary" id="copyGasTemplateBtn">📋 一鍵複製 GAS 程式碼</button>
+          </div>
+        </details>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="cancelSettingsBtn">取消</button>
+        <button type="button" class="btn is-primary" id="saveSettingsBtn">儲存並套用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂確認視窗（不使用 window.confirm） -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card is-small">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirmTitle">確認操作</h2>
+        <button type="button" class="icon-btn" id="confirmCloseBtn" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="confirmMessage" style="font-size:0.9rem;line-height:1.5;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="confirmCancelBtn">取消</button>
+        <button type="button" class="btn is-danger" id="confirmOkBtn">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const APP_VERSION = "v1.5";
+      const DEFAULT_API_URL = "";
+      const STORAGE_KEY = "ntice_live_config_v1";
+      const ADMIN_TOKEN_STORAGE_KEY = "ntice_live_admin_token_v1";
+      const LAYER_STORAGE_KEY = "ntice_live_layer_v1";
+
+      const COLOR_CHOICES = [
+        "#2563eb", "#16a34a", "#ea580c", "#dc2626",
+        "#7c3aed", "#0891b2", "#ca8a04", "#0f172a"
+      ];
+      const EMOJI_CHOICES = ["📍", "🧭", "🚗", "🏍️", "🥾", "🏠"];
+      const INTERVAL_CHOICES = [10, 15, 20, 30];
+
+      const TILE_LAYERS = {
+        osm: {
+          url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          options: { maxZoom: 19, attribution: "&copy; OpenStreetMap" }
+        },
+        nlsc_emap: {
+          url: "https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}",
+          options: { maxZoom: 20, attribution: "&copy; 內政部國土測繪中心" }
+        },
+        nlsc_photo: {
+          url: "https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}",
+          options: { maxZoom: 20, attribution: "&copy; 內政部國土測繪中心" }
+        }
+      };
+
+      const ONLINE_MS = 60 * 1000;               // ≤ 1 分鐘：線上
+      const HIDE_OFFLINE_MS = 10 * 60 * 1000;    // 10 分鐘（設定開關：隱藏超過 10 分鐘未更新者）
+      const PUBLIC_VISIBLE_MINUTES = 30;         // 一般使用者僅可見 30 分鐘內在線成員
+      const PUBLIC_VISIBLE_MS = PUBLIC_VISIBLE_MINUTES * 60 * 1000;
+
+      const state = {
+        config: loadConfig(),
+        adminToken: loadAdminToken(),
+        adminVerified: false,
+        historySheets: [],
+        layerMode: loadLayerMode(),
+        paused: false,
+        wakeLockActive: false,
+        wakeLockSentinel: null,
+        watchId: null,
+        syncTimerId: null,
+        clockTimerId: null,
+        syncing: false,
+        hasUploadedOnce: false,
+        hasAutoFitted: false,
+        lastPos: null,
+        lastSyncAt: null,
+        lastError: "",
+        members: [],
+        selectedDeviceId: "",
+        dockMode: "strip",
+        pendingQueryApi: "",
+        draftColor: "",
+        draftEmoji: "",
+        confirmResolver: null,
+        needsRenderAfterModal: false,
+        lastRenderAt: 0,
+        lastMemberListHtml: "",
+        lastAdminSig: "",
+        lastHistMonthsSig: "",
+        lastHistDevicesSig: "",
+        setupMode: false,
+        advancedOpen: false
+      };
+
+      const mapObj = {
+        map: null,
+        tileLayer: null,
+        memberLayer: null,
+        trailLayer: null,
+        accuracyCircle: null,
+        markers: new Map()
+      };
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function isSettingsOpen() {
+        const el = $("settingsModal");
+        return Boolean(el && !el.classList.contains("hidden"));
+      }
+
+      function isConfirmOpen() {
+        const el = $("confirmModal");
+        return Boolean(el && !el.classList.contains("hidden"));
+      }
+
+      function syncBodyModalOpenClass() {
+        if (document.body && document.body.classList) {
+          document.body.classList.toggle("modal-open", isSettingsOpen() || isConfirmOpen());
+        }
+      }
+
+      function esc(val) {
+        return String(val == null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function sanitizeColor(color) {
+        const s = String(color || "").trim();
+        return /^#[0-9a-fA-F]{6}$/.test(s) ? s : COLOR_CHOICES[0];
+      }
+
+      function sanitizeGasUrl(raw) {
+        const s = String(raw || "").trim();
+        if (!s) return "";
+        try {
+          const u = new URL(s);
+          if (u.protocol !== "https:") return "";
+          if (u.hostname !== "script.google.com") return "";
+          if (!/^\/macros\/s\/[A-Za-z0-9_-]+\/exec\/?$/.test(u.pathname)) return "";
+          return u.origin + u.pathname;
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function isValidCoord(lat, lng) {
+        return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+      }
+
+      function generateRandomToken(len) {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        let out = "";
+        if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+          const arr = new Uint8Array(len);
+          crypto.getRandomValues(arr);
+          for (let i = 0; i < len; i++) {
+            out += chars[arr[i] % chars.length];
+          }
+          return out;
+        }
+        for (let i = 0; i < len; i++) {
+          out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+      }
+
+      function generateDeviceId() {
+        const rand = generateRandomToken(6).toUpperCase();
+        const ts = Date.now().toString(36).slice(-4).toUpperCase();
+        return "D" + ts + rand;
+      }
+
+      function generateDeviceSecret() {
+        return "S_" + generateRandomToken(28);
+      }
+
+      function defaultNickname(deviceId) {
+        return "成員" + String(deviceId || "0000").slice(-4);
+      }
+
+      function loadConfig() {
+        let parsed = {};
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) parsed = JSON.parse(raw) || {};
+        } catch (e) {
+          parsed = {};
+        }
+        const deviceId = (typeof parsed.deviceId === "string" && parsed.deviceId.trim().length >= 4)
+          ? parsed.deviceId.trim().slice(0, 40)
+          : generateDeviceId();
+        const deviceSecret = (typeof parsed.deviceSecret === "string" && parsed.deviceSecret.trim().length >= 16)
+          ? parsed.deviceSecret.trim().slice(0, 80)
+          : generateDeviceSecret();
+        const color = sanitizeColor(parsed.color || COLOR_CHOICES[Math.floor(Math.random() * COLOR_CHOICES.length)]);
+        const emoji = EMOJI_CHOICES.includes(parsed.emoji) ? parsed.emoji : EMOJI_CHOICES[0];
+        const intervalSec = INTERVAL_CHOICES.includes(Number(parsed.intervalSec)) ? Number(parsed.intervalSec) : 15;
+        const name = (typeof parsed.name === "string" && parsed.name.trim()) ? parsed.name.trim().slice(0, 20) : defaultNickname(deviceId);
+        const apiUrl = sanitizeGasUrl(parsed.apiUrl || DEFAULT_API_URL);
+        const token = typeof parsed.token === "string" ? parsed.token.trim().slice(0, 120) : "";
+        const hideOffline = Boolean(parsed.hideOffline);
+        const cfg = { deviceId, deviceSecret, name, color, emoji, apiUrl, token, intervalSec, hideOffline };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+        return cfg;
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.config));
+        } catch (e) {}
+      }
+
+      function loadAdminToken() {
+        try {
+          return String(localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || "").trim().slice(0, 120);
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function saveAdminToken(tok) {
+        state.adminToken = String(tok || "").trim().slice(0, 120);
+        try {
+          if (state.adminToken) localStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, state.adminToken);
+          else localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+        } catch (e) {}
+      }
+
+      function loadLayerMode() {
+        try {
+          const v = localStorage.getItem(LAYER_STORAGE_KEY);
+          if (v && TILE_LAYERS[v]) return v;
+        } catch (e) {}
+        return "osm";
+      }
+
+      function saveLayerMode(mode) {
+        try {
+          localStorage.setItem(LAYER_STORAGE_KEY, mode);
+        } catch (e) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        if (!el) return;
+        el.textContent = String(msg || "");
+        el.classList.add("is-show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("is-show");
+        }, 2800);
+      }
+
+      function openConfirm(title, message, okText) {
+        const modal = $("confirmModal");
+        if (!modal) return Promise.resolve(false);
+        $("confirmTitle").textContent = title || "確認操作";
+        $("confirmMessage").textContent = message || "";
+        $("confirmOkBtn").textContent = okText || "確定";
+        modal.classList.remove("hidden");
+        syncBodyModalOpenClass();
+        return new Promise(function (resolve) {
+          state.confirmResolver = resolve;
+        });
+      }
+
+      function closeConfirm(result) {
+        const modal = $("confirmModal");
+        if (modal) modal.classList.add("hidden");
+        syncBodyModalOpenClass();
+        if (state.confirmResolver) {
+          const fn = state.confirmResolver;
+          state.confirmResolver = null;
+          fn(Boolean(result));
+        }
+      }
+
+      function getLiveGasTemplateCode() {
+        return [
+          "/**",
+          " * 即時位置共享地圖 v1.4 - Google Apps Script 後端範本（方案 A：單一連結＋30 分鐘在線過濾＋防冒用＋僅創造者可看軌跡）",
+          " * 分頁 1：live_loc（即時最新位置，含 deviceSecret 雜湊與創造者備註 adminLabel）",
+          " * 分頁 2：live_history_YYYY-MM（按月自動分頁，只新增不覆寫，移動 ≥ 50 公尺才記錄）",
+          " *",
+          " * 必設指令碼屬性（專案設定 → 指令碼屬性）：",
+          " *   ADMIN_TOKEN    : 創造者專用密碼（未設定時管理與軌跡查詢功能會預設關閉）",
+          " * 選填指令碼屬性：",
+          " *   LIVE_API_TOKEN : 群組共用通行碼（留空則所有拿到 /exec 網址的人皆可共享）",
+          " */",
+          "const LIVE_SHEET_NAME = 'live_loc';",
+          "const LIVE_HEADERS = ['deviceId', 'name', 'color', 'emoji', 'lat', 'lng', 'accuracy', 'updatedAt', 'secretHash', 'adminLabel', 'lastHistLat', 'lastHistLng', 'lastHistAt'];",
+          "const HIST_PREFIX = 'live_history_';",
+          "const HIST_HEADERS = ['recordedAt', 'deviceId', 'name', 'lat', 'lng', 'accuracy'];",
+          "const HIST_MIN_DIST_M = 50;",
+          "const HIST_MAX_RETURN = 5000;",
+          "const PUBLIC_VISIBLE_MINUTES = 30; // 一般使用者僅回傳 30 分鐘內有更新的成員",
+          "",
+          "function getTz_() {",
+          "  return Session.getScriptTimeZone() || 'Asia/Taipei';",
+          "}",
+          "",
+          "function currentMonthStr_(dateObj) {",
+          "  return Utilities.formatDate(dateObj || new Date(), getTz_(), 'yyyy-MM');",
+          "}",
+          "",
+          "function getLiveSheet_() {",
+          "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+          "  let sh = ss.getSheetByName(LIVE_SHEET_NAME);",
+          "  if (!sh) {",
+          "    sh = ss.insertSheet(LIVE_SHEET_NAME);",
+          "    sh.appendRow(LIVE_HEADERS);",
+          "    sh.setFrozenRows(1);",
+          "  } else if (sh.getLastColumn() < LIVE_HEADERS.length) {",
+          "    sh.getRange(1, 1, 1, LIVE_HEADERS.length).setValues([LIVE_HEADERS]);",
+          "  }",
+          "  return sh;",
+          "}",
+          "",
+          "function getHistorySheet_(monthStr, createIfMissing) {",
+          "  const safeMonth = /^\\d{4}-\\d{2}$/.test(String(monthStr || '')) ? String(monthStr) : currentMonthStr_();",
+          "  const tabName = HIST_PREFIX + safeMonth;",
+          "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+          "  let sh = ss.getSheetByName(tabName);",
+          "  if (!sh && createIfMissing) {",
+          "    sh = ss.insertSheet(tabName);",
+          "    sh.appendRow(HIST_HEADERS);",
+          "    sh.setFrozenRows(1);",
+          "  }",
+          "  return sh;",
+          "}",
+          "",
+          "function listHistoryMonths_() {",
+          "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+          "  const sheets = ss.getSheets();",
+          "  const out = [];",
+          "  for (let i = 0; i < sheets.length; i++) {",
+          "    const name = sheets[i].getName();",
+          "    if (name.indexOf(HIST_PREFIX) === 0) {",
+          "      const m = name.slice(HIST_PREFIX.length);",
+          "      if (/^\\d{4}-\\d{2}$/.test(m)) out.push(m);",
+          "    }",
+          "  }",
+          "  out.sort().reverse();",
+          "  return out;",
+          "}",
+          "",
+          "function checkGroupToken_(token) {",
+          "  const expected = PropertiesService.getScriptProperties().getProperty('LIVE_API_TOKEN') || '';",
+          "  if (!expected) return true;",
+          "  return String(token || '') === expected;",
+          "}",
+          "",
+          "function isAdmin_(adminToken) {",
+          "  const expected = PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN') || '';",
+          "  if (!expected) return false;",
+          "  return String(adminToken || '') === expected;",
+          "}",
+          "",
+          "function hashSecret_(secret) {",
+          "  const raw = String(secret || '').trim();",
+          "  if (raw.length < 16) return '';",
+          "  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8);",
+          "  return bytes.map(function (b) {",
+          "    const v = b < 0 ? b + 256 : b;",
+          "    return ('0' + v.toString(16)).slice(-2);",
+          "  }).join('');",
+          "}",
+          "",
+          "function distMeters_(lat1, lng1, lat2, lng2) {",
+          "  const R = 6371000;",
+          "  const r = Math.PI / 180;",
+          "  const dLat = (lat2 - lat1) * r;",
+          "  const dLng = (lng2 - lng1) * r;",
+          "  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +",
+          "    Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);",
+          "  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));",
+          "}",
+          "",
+          "function readMembers_(sh, includeAdminFields, viewerDeviceId) {",
+          "  const lastRow = sh.getLastRow();",
+          "  if (lastRow <= 1) return [];",
+          "  const values = sh.getRange(2, 1, lastRow - 1, LIVE_HEADERS.length).getValues();",
+          "  const list = [];",
+          "  const nowMs = Date.now();",
+          "  const maxAgeMs = PUBLIC_VISIBLE_MINUTES * 60 * 1000;",
+          "  const safeViewer = String(viewerDeviceId || '').trim();",
+          "  for (let i = 0; i < values.length; i++) {",
+          "    const r = values[i];",
+          "    const deviceId = String(r[0] || '').trim();",
+          "    const lat = Number(r[4]);",
+          "    const lng = Number(r[5]);",
+          "    if (!deviceId || !isFinite(lat) || !isFinite(lng)) continue;",
+          "    const updatedIso = r[7] instanceof Date ? r[7].toISOString() : String(r[7] || '');",
+          "    // 後端權限過濾：一般使用者只能取得 30 分鐘內有更新者（或自己）",
+          "    if (!includeAdminFields && deviceId !== safeViewer) {",
+          "      const updatedMs = Date.parse(updatedIso);",
+          "      if (!isFinite(updatedMs) || (nowMs - updatedMs) > maxAgeMs) continue;",
+          "    }",
+          "    const item = {",
+          "      deviceId: deviceId,",
+          "      name: String(r[1] || '成員').slice(0, 20),",
+          "      color: String(r[2] || '#2563eb'),",
+          "      emoji: String(r[3] || '📍'),",
+          "      lat: lat,",
+          "      lng: lng,",
+          "      accuracy: Number(r[6]) || 0,",
+          "      updatedAt: updatedIso",
+          "    };",
+          "    if (includeAdminFields) {",
+          "      item.adminLabel = String(r[9] || '').slice(0, 30);",
+          "    }",
+          "    list.push(item);",
+          "  }",
+          "  return list;",
+          "}",
+          "",
+          "function jsonOut_(obj) {",
+          "  return ContentService.createTextOutput(JSON.stringify(obj))",
+          "    .setMimeType(ContentService.MimeType.JSON);",
+          "}",
+          "",
+          "function doGet(e) {",
+          "  const params = (e && e.parameter) ? e.parameter : {};",
+          "  if (!checkGroupToken_(params.token)) {",
+          "    return jsonOut_({ ok: false, error: 'TOKEN_INVALID' });",
+          "  }",
+          "  const sh = getLiveSheet_();",
+          "  // GET 一律只回傳 30 分鐘內在線的公開即時欄位（絕不回傳 secretHash 或 adminLabel）",
+          "  return jsonOut_({ ok: true, serverTime: new Date().toISOString(), members: readMembers_(sh, false) });",
+          "}",
+          "",
+          "function doPost(e) {",
+          "  const lock = LockService.getScriptLock();",
+          "  try {",
+          "    lock.waitLock(10000);",
+          "    const body = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');",
+          "    const action = String(body.action || 'upsert_live');",
+          "    const adminOk = isAdmin_(body.adminToken);",
+          "    const sh = getLiveSheet_();",
+          "",
+          "    // === 創造者管理 API（必須帶對 ADMIN_TOKEN）===",
+          "    if (action === 'verify_admin') {",
+          "      const hasConfigured = Boolean(PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN') || '');",
+          "      if (!hasConfigured) return jsonOut_({ ok: false, error: 'ADMIN_DISABLED' });",
+          "      if (!adminOk) return jsonOut_({ ok: false, error: 'FORBIDDEN' });",
+          "      return jsonOut_({",
+          "        ok: true,",
+          "        admin: true,",
+          "        serverTime: new Date().toISOString(),",
+          "        members: readMembers_(sh, true),",
+          "        historySheets: listHistoryMonths_()",
+          "      });",
+          "    }",
+          "",
+          "    if (action === 'get_members') {",
+          "      if (!checkGroupToken_(body.token) && !adminOk) return jsonOut_({ ok: false, error: 'TOKEN_INVALID' });",
+          "      return jsonOut_({",
+          "        ok: true,",
+          "        admin: adminOk,",
+          "        serverTime: new Date().toISOString(),",
+          "        members: readMembers_(sh, adminOk),",
+          "        historySheets: adminOk ? listHistoryMonths_() : undefined",
+          "      });",
+          "    }",
+          "",
+          "    if (action === 'get_history') {",
+          "      if (!adminOk) return jsonOut_({ ok: false, error: 'FORBIDDEN' });",
+          "      const month = /^\\d{4}-\\d{2}$/.test(String(body.month || '')) ? String(body.month) : currentMonthStr_();",
+          "      const filterDev = String(body.deviceId || '').trim();",
+          "      const filterDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(body.date || '')) ? String(body.date) : '';",
+          "      const hsh = getHistorySheet_(month, false);",
+          "      const points = [];",
+          "      let truncated = false;",
+          "      if (hsh && hsh.getLastRow() > 1) {",
+          "        const lastR = hsh.getLastRow();",
+          "        const rows = hsh.getRange(2, 1, lastR - 1, HIST_HEADERS.length).getValues();",
+          "        const tz = getTz_();",
+          "        // 從最新資料往回篩選，確保優先保留最新軌跡且維持回應速度",
+          "        for (let i = rows.length - 1; i >= 0; i--) {",
+          "          const r = rows[i];",
+          "          const dev = String(r[1] || '').trim();",
+          "          if (filterDev && dev !== filterDev) continue;",
+          "          const dtObj = r[0] instanceof Date ? r[0] : new Date(String(r[0] || ''));",
+          "          if (isNaN(dtObj.getTime())) continue;",
+          "          if (filterDate && Utilities.formatDate(dtObj, tz, 'yyyy-MM-dd') !== filterDate) continue;",
+          "          const lat = Number(r[3]);",
+          "          const lng = Number(r[4]);",
+          "          if (!isFinite(lat) || !isFinite(lng)) continue;",
+          "          points.push({",
+          "            recordedAt: dtObj.toISOString(),",
+          "            deviceId: dev,",
+          "            name: String(r[2] || '成員').slice(0, 20),",
+          "            lat: lat,",
+          "            lng: lng,",
+          "            accuracy: Number(r[5]) || 0",
+          "          });",
+          "          if (points.length >= HIST_MAX_RETURN) {",
+          "            truncated = true;",
+          "            break;",
+          "          }",
+          "        }",
+          "        points.reverse();",
+          "      }",
+          "      return jsonOut_({ ok: true, month: month, historySheets: listHistoryMonths_(), points: points, truncated: truncated });",
+          "    }",
+          "",
+          "    if (action === 'set_admin_label') {",
+          "      if (!adminOk) return jsonOut_({ ok: false, error: 'FORBIDDEN' });",
+          "      const targetId = String(body.deviceId || '').trim().slice(0, 40);",
+          "      const label = String(body.label || '').trim().slice(0, 30);",
+          "      if (!targetId) return jsonOut_({ ok: false, error: 'MISSING_DEVICE_ID' });",
+          "      const lastR = sh.getLastRow();",
+          "      let updated = false;",
+          "      if (lastR > 1) {",
+          "        const ids = sh.getRange(2, 1, lastR - 1, 1).getValues();",
+          "        for (let i = 0; i < ids.length; i++) {",
+          "          if (String(ids[i][0] || '').trim() === targetId) {",
+          "            sh.getRange(i + 2, 10).setValue(label);",
+          "            updated = true;",
+          "            break;",
+          "          }",
+          "        }",
+          "      }",
+          "      return jsonOut_({ ok: updated, error: updated ? '' : 'NOT_FOUND', members: readMembers_(sh, true) });",
+          "    }",
+          "",
+          "    if (action === 'remove_live') {",
+          "      // 一般使用者禁止刪除任何紀錄，僅限創造者移除過期即時列（歷史軌跡會完整保留）",
+          "      if (!adminOk) return jsonOut_({ ok: false, error: 'FORBIDDEN' });",
+          "      const targetId = String(body.deviceId || '').trim().slice(0, 40);",
+          "      if (!targetId) return jsonOut_({ ok: false, error: 'MISSING_DEVICE_ID' });",
+          "      const lastR = sh.getLastRow();",
+          "      let removed = false;",
+          "      if (lastR > 1) {",
+          "        const ids = sh.getRange(2, 1, lastR - 1, 1).getValues();",
+          "        for (let i = 0; i < ids.length; i++) {",
+          "          if (String(ids[i][0] || '').trim() === targetId) {",
+          "            sh.deleteRow(i + 2);",
+          "            removed = true;",
+          "            break;",
+          "          }",
+          "        }",
+          "      }",
+          "      return jsonOut_({ ok: true, removed: removed, members: readMembers_(sh, true) });",
+          "    }",
+          "",
+          "    // === 一般成員位置上傳（含 deviceSecret 防冒用＋按月移動軌跡寫入）===",
+          "    if (!checkGroupToken_(body.token)) {",
+          "      return jsonOut_({ ok: false, error: 'TOKEN_INVALID' });",
+          "    }",
+          "    const deviceId = String(body.deviceId || '').trim().slice(0, 40);",
+          "    if (!deviceId) return jsonOut_({ ok: false, error: 'MISSING_DEVICE_ID' });",
+          "    const secHash = hashSecret_(body.deviceSecret);",
+          "    if (!secHash) return jsonOut_({ ok: false, error: 'MISSING_DEVICE_SECRET' });",
+          "",
+          "    const lat = Number(body.lat);",
+          "    const lng = Number(body.lng);",
+          "    if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {",
+          "      return jsonOut_({ ok: false, error: 'INVALID_COORDS' });",
+          "    }",
+          "    const safeName = String(body.name || '成員').trim().slice(0, 20);",
+          "    const safeColor = /^#[0-9a-fA-F]{6}$/.test(String(body.color || '')) ? String(body.color) : '#2563eb';",
+          "    const safeEmoji = String(body.emoji || '📍').slice(0, 6);",
+          "    const safeAcc = Math.max(0, Math.round(Number(body.accuracy) || 0));",
+          "    const now = new Date();",
+          "    const nowIso = now.toISOString();",
+          "",
+          "    const lastRow = sh.getLastRow();",
+          "    let foundRow = -1;",
+          "    let existingRow = null;",
+          "    if (lastRow > 1) {",
+          "      const allRows = sh.getRange(2, 1, lastRow - 1, LIVE_HEADERS.length).getValues();",
+          "      for (let i = 0; i < allRows.length; i++) {",
+          "        if (String(allRows[i][0] || '').trim() === deviceId) {",
+          "          foundRow = i + 2;",
+          "          existingRow = allRows[i];",
+          "          break;",
+          "        }",
+          "      }",
+          "    }",
+          "",
+          "    let adminLabel = '';",
+          "    let lastHistLat = NaN;",
+          "    let lastHistLng = NaN;",
+          "    let lastHistAt = '';",
+          "    if (existingRow) {",
+          "      const storedHash = String(existingRow[8] || '').trim();",
+          "      if (storedHash && storedHash !== secHash) {",
+          "        return jsonOut_({ ok: false, error: 'DEVICE_SECRET_MISMATCH' });",
+          "      }",
+          "      adminLabel = String(existingRow[9] || '').slice(0, 30);",
+          "      const lhLat = existingRow[10];",
+          "      const lhLng = existingRow[11];",
+          "      if (lhLat !== '' && lhLat != null && lhLng !== '' && lhLng != null) {",
+          "        lastHistLat = Number(lhLat);",
+          "        lastHistLng = Number(lhLng);",
+          "      }",
+          "      lastHistAt = existingRow[12] instanceof Date ? existingRow[12].toISOString() : String(existingRow[12] || '');",
+          "    }",
+          "",
+          "    // 只有未曾記錄或移動 ≥ 50 公尺時，才附加一筆到當月軌跡分頁（不掃描歷史分頁）",
+          "    let shouldAppendHist = false;",
+          "    if (!isFinite(lastHistLat) || !isFinite(lastHistLng)) {",
+          "      shouldAppendHist = true;",
+          "    } else if (distMeters_(lastHistLat, lastHistLng, lat, lng) >= HIST_MIN_DIST_M) {",
+          "      shouldAppendHist = true;",
+          "    }",
+          "    if (shouldAppendHist) {",
+          "      const hsh = getHistorySheet_(currentMonthStr_(now), true);",
+          "      hsh.appendRow([nowIso, deviceId, safeName, lat, lng, safeAcc]);",
+          "      lastHistLat = lat;",
+          "      lastHistLng = lng;",
+          "      lastHistAt = nowIso;",
+          "    }",
+          "",
+          "    const rowData = [",
+          "      deviceId, safeName, safeColor, safeEmoji, lat, lng, safeAcc, nowIso,",
+          "      secHash, adminLabel,",
+          "      isFinite(lastHistLat) ? lastHistLat : '',",
+          "      isFinite(lastHistLng) ? lastHistLng : '',",
+          "      lastHistAt",
+          "    ];",
+          "    if (foundRow > 1) {",
+          "      sh.getRange(foundRow, 1, 1, LIVE_HEADERS.length).setValues([rowData]);",
+          "    } else {",
+          "      sh.appendRow(rowData);",
+          "    }",
+          "    return jsonOut_({",
+          "      ok: true,",
+          "      admin: adminOk,",
+          "      historyAppended: shouldAppendHist,",
+          "      serverTime: nowIso,",
+          "      members: readMembers_(sh, adminOk, deviceId),",
+          "      historySheets: adminOk ? listHistoryMonths_() : undefined",
+          "    });",
+          "  } catch (err) {",
+          "    return jsonOut_({ ok: false, error: String(err && err.message ? err.message : err) });",
+          "  } finally {",
+          "    try { lock.releaseLock(); } catch (ignore) {}",
+          "  }",
+          "}"
+        ].join("\n");
+      }
+
+      window.getLiveGasTemplateCode = getLiveGasTemplateCode;
+
+      function calcDistanceMeters(lat1, lng1, lat2, lng2) {
+        const R = 6371000;
+        const toRad = function (deg) { return (deg * Math.PI) / 180; };
+        const dLat = toRad(lat2 - lat1);
+        const dLng = toRad(lng2 - lng1);
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+          Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function formatDistance(meters) {
+        if (!Number.isFinite(meters)) return "-";
+        if (meters < 1000) return Math.round(meters) + " m";
+        return (meters / 1000).toFixed(meters < 10000 ? 2 : 1) + " km";
+      }
+
+      function getMemberStatus(updatedAtIso) {
+        const t = Date.parse(updatedAtIso || "");
+        if (!Number.isFinite(t)) return { key: "offline", label: "未知時間", ageMs: Infinity };
+        const ageMs = Math.max(0, Date.now() - t);
+        if (ageMs <= ONLINE_MS) return { key: "online", label: "線上", ageMs: ageMs };
+        if (ageMs <= PUBLIC_VISIBLE_MS) return { key: "recent", label: "剛離開", ageMs: ageMs };
+        return { key: "offline", label: "離線", ageMs: ageMs };
+      }
+
+      function formatRelativeTime(iso) {
+        const t = Date.parse(iso || "");
+        if (!Number.isFinite(t)) return "無時間資料";
+        const sec = Math.max(0, Math.floor((Date.now() - t) / 1000));
+        if (sec < 8) return "剛剛";
+        if (sec < 60) return sec + " 秒前";
+        const min = Math.floor(sec / 60);
+        if (min < 60) return min + " 分鐘前";
+        const hr = Math.floor(min / 60);
+        if (hr < 24) return hr + " 小時前";
+        return Math.floor(hr / 24) + " 天前";
+      }
+
+      function formatTimeClock(d) {
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const ss = String(d.getSeconds()).padStart(2, "0");
+        return hh + ":" + mm + ":" + ss;
+      }
+
+      function getCurrentMonthValue() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      }
+
+      function buildNavUrl(lat, lng) {
+        return "https://www.google.com/maps/dir/?api=1&destination=" +
+          encodeURIComponent(lat.toFixed(6) + "," + lng.toFixed(6));
+      }
+
+      function initMap() {
+        if (typeof L === "undefined") {
+          setStatus("is-err", "地圖元件載入失敗");
+          return;
+        }
+        mapObj.map = L.map("map", {
+          zoomControl: true,
+          attributionControl: true
+        }).setView([23.9738, 120.9820], 8);
+        applyBaseLayer(state.layerMode);
+        mapObj.trailLayer = L.layerGroup().addTo(mapObj.map);
+        mapObj.memberLayer = L.layerGroup().addTo(mapObj.map);
+      }
+
+      function applyBaseLayer(mode) {
+        if (!mapObj.map || typeof L === "undefined") return;
+        const safeMode = TILE_LAYERS[mode] ? mode : "osm";
+        state.layerMode = safeMode;
+        saveLayerMode(safeMode);
+        if (mapObj.tileLayer) {
+          mapObj.map.removeLayer(mapObj.tileLayer);
+        }
+        const def = TILE_LAYERS[safeMode];
+        mapObj.tileLayer = L.tileLayer(def.url, def.options).addTo(mapObj.map);
+        const sel = $("baseLayerSelect");
+        if (sel) sel.value = safeMode;
+      }
+
+      function setStatus(cls, text) {
+        const pill = $("liveStatusPill");
+        const label = $("liveStatusText");
+        if (!pill || !label) return;
+        pill.className = "status-pill" + (cls ? " " + cls : "");
+        label.textContent = text;
+      }
+
+      function updateStatusUI() {
+        if (isSettingsOpen() || isConfirmOpen()) return;
+        if (state.paused) {
+          setStatus("is-warn", "已暫停共享");
+          return;
+        }
+        if (state.syncing) {
+          setStatus("is-sync", "正在同步位置…");
+          return;
+        }
+        if (state.lastError) {
+          setStatus("is-err", state.lastError);
+          return;
+        }
+        if (!state.config.apiUrl) {
+          setStatus("is-warn", state.lastPos ? "本機定位中（未設 GAS）" : "等待設定 GAS 網址");
+          return;
+        }
+        if (state.hasUploadedOnce) {
+          const acc = state.lastPos ? " ±" + Math.round(state.lastPos.accuracy || 0) + "m" : "";
+          setStatus("is-live", "即時共享中" + acc);
+          return;
+        }
+        setStatus("is-sync", state.lastPos ? "準備上傳位置…" : "正在取得 GPS 定位…");
+      }
+
+      function updateAdminUI() {
+        const isAdm = Boolean(state.adminVerified && state.adminToken);
+        $("adminModeBadge").classList.toggle("hidden", !isAdm);
+        $("openHistoryBtn").classList.toggle("hidden", !isAdm);
+        $("logoutAdminBtn").classList.toggle("hidden", !isAdm);
+        $("adminMemberManager").classList.toggle("hidden", !isAdm);
+        const adminBox = $("adminDetailsBox");
+        if (adminBox) adminBox.classList.toggle("hidden", !(isAdm || state.advancedOpen || state.setupMode));
+        const gasBox = $("gasDetailsBox");
+        if (gasBox) {
+          const showGas = Boolean(isAdm || state.setupMode);
+          gasBox.classList.toggle("hidden", !showGas);
+          if (showGas) {
+            const gasTa = $("gasTemplateArea");
+            if (gasTa && !gasTa.value) gasTa.value = getLiveGasTemplateCode();
+          }
+        }
+        const dock = $("memberDock");
+        if (dock) dock.classList.remove("hidden");
+        if (!isAdm) {
+          $("historyPanel").classList.add("hidden");
+          clearTrailLayer();
+          $("adminStatusLine").textContent = "";
+        } else {
+          $("adminStatusLine").textContent = "✅ 已啟用管理模式";
+          state.needsRenderAfterModal = true;
+          populateHistoryFilters();
+          renderAdminMemberManager(true);
+        }
+      }
+
+      function updateBanners() {
+        const setupBanner = $("setupPromptBanner");
+        if (setupBanner) {
+          setupBanner.classList.toggle("hidden", Boolean(state.config.apiUrl) || Boolean(state.pendingQueryApi));
+        }
+      }
+
+      function getNormalizedMembers() {
+        const list = [];
+        const seen = new Set();
+        for (let i = 0; i < state.members.length; i++) {
+          const raw = state.members[i];
+          if (!raw) continue;
+          const deviceId = String(raw.deviceId || "").trim();
+          const lat = Number(raw.lat);
+          const lng = Number(raw.lng);
+          if (!deviceId || !isValidCoord(lat, lng) || seen.has(deviceId)) continue;
+          seen.add(deviceId);
+          const isSelfDev = deviceId === state.config.deviceId;
+          const useLocal = isSelfDev && state.lastPos;
+          list.push({
+            deviceId: deviceId,
+            name: String(raw.name || "成員").slice(0, 20),
+            color: sanitizeColor(raw.color),
+            emoji: String(raw.emoji || "📍").slice(0, 6),
+            adminLabel: state.adminVerified ? String(raw.adminLabel || "").slice(0, 30) : "",
+            lat: useLocal ? state.lastPos.lat : lat,
+            lng: useLocal ? state.lastPos.lng : lng,
+            accuracy: Math.max(0, Math.round(Number(useLocal ? state.lastPos.accuracy : raw.accuracy) || 0)),
+            updatedAt: useLocal ? new Date(state.lastPos.ts).toISOString() : String(raw.updatedAt || ""),
+            isSelf: isSelfDev
+          });
+        }
+
+        if (state.lastPos && !seen.has(state.config.deviceId)) {
+          list.push({
+            deviceId: state.config.deviceId,
+            name: state.config.name,
+            color: sanitizeColor(state.config.color),
+            emoji: state.config.emoji,
+            adminLabel: "",
+            lat: state.lastPos.lat,
+            lng: state.lastPos.lng,
+            accuracy: Math.max(0, Math.round(state.lastPos.accuracy || 0)),
+            updatedAt: new Date(state.lastPos.ts).toISOString(),
+            isSelf: true
+          });
+        }
+
+        const myLat = state.lastPos ? state.lastPos.lat : null;
+        const myLng = state.lastPos ? state.lastPos.lng : null;
+
+        const enriched = list.map(function (m) {
+          const st = getMemberStatus(m.updatedAt);
+          let dist = NaN;
+          if (!m.isSelf && myLat !== null && myLng !== null) {
+            dist = calcDistanceMeters(myLat, myLng, m.lat, m.lng);
+          }
+          return {
+            deviceId: m.deviceId,
+            name: m.name,
+            color: m.color,
+            emoji: m.emoji,
+            adminLabel: m.adminLabel,
+            lat: m.lat,
+            lng: m.lng,
+            accuracy: m.accuracy,
+            updatedAt: m.updatedAt,
+            isSelf: m.isSelf,
+            status: st,
+            distance: dist
+          };
+        });
+
+        const filtered = enriched.filter(function (m) {
+          if (m.isSelf) return true;
+          // 一般使用者端雙重過濾：超過 30 分鐘未更新者自動從地圖與清單消失
+          if (!state.adminVerified && m.status.ageMs > PUBLIC_VISIBLE_MS) return false;
+          // 設定中的「隱藏超過 10 分鐘未更新者」開關（兩者皆可使用）
+          if (state.config.hideOffline && m.status.ageMs > HIDE_OFFLINE_MS) return false;
+          return true;
+        });
+
+        const rank = { online: 0, recent: 1, offline: 2 };
+        filtered.sort(function (a, b) {
+          if (a.isSelf !== b.isSelf) return a.isSelf ? -1 : 1;
+          const ra = rank[a.status.key];
+          const rb = rank[b.status.key];
+          if (ra !== rb) return ra - rb;
+          if (Number.isFinite(a.distance) && Number.isFinite(b.distance)) return a.distance - b.distance;
+          return (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0);
+        });
+        return filtered;
+      }
+
+      function buildPinHtml(m) {
+        const selfCls = m.isSelf ? " is-self" : "";
+        const offCls = m.status.key === "offline" ? " is-offline" : "";
+        const ringHtml = m.status.key === "online"
+          ? '<span class="live-pin-ring" style="color:' + esc(m.color) + '"></span>'
+          : "";
+        const displayName = m.adminLabel ? m.adminLabel : m.name;
+        return (
+          '<div class="live-pin' + selfCls + offCls + '">' +
+            ringHtml +
+            '<div class="live-pin-bubble" style="background:' + esc(m.color) + '"><span>' + esc(m.emoji) + '</span></div>' +
+            '<div class="live-pin-label">' + esc(displayName) + (m.isSelf ? " (我)" : "") + '</div>' +
+          '</div>'
+        );
+      }
+
+      function buildPopupHtml(m) {
+        const statusText = m.status.key === "online" ? "🟢 線上"
+          : (m.status.key === "recent" ? "🟡 剛離開" : "⚪ 離線");
+        const distLine = m.isSelf
+          ? "目前所在位置"
+          : (Number.isFinite(m.distance) ? "距離我約 <strong>" + esc(formatDistance(m.distance)) + "</strong>" : "等待取得我的距離");
+        const navUrl = buildNavUrl(m.lat, m.lng);
+        const coordsStr = m.lat.toFixed(6) + ", " + m.lng.toFixed(6);
+        const noteLine = m.adminLabel ? '<div style="color:#7c3aed;font-weight:700;">備註：' + esc(m.adminLabel) + '</div>' : "";
+        return (
+          '<div class="pop-head">' +
+            '<div class="pop-dot" style="background:' + esc(m.color) + '">' + esc(m.emoji) + '</div>' +
+            '<div>' +
+              '<div class="pop-name">' + esc(m.name) + (m.isSelf ? ' <span class="tag-self">我</span>' : "") + '</div>' +
+              '<div class="pop-status">' + statusText + '・' + esc(formatRelativeTime(m.updatedAt)) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pop-meta">' +
+            noteLine +
+            '<div>' + distLine + '・精度 ±' + esc(m.accuracy) + 'm</div>' +
+            '<div class="pop-coords">' + esc(coordsStr) + '</div>' +
+          '</div>' +
+          '<div class="pop-actions">' +
+            '<a class="card-btn is-nav" href="' + esc(navUrl) + '" target="_blank" rel="noopener noreferrer">🧭 導航找他</a>' +
+            '<button type="button" class="card-btn" data-copy-coord="' + esc(coordsStr) + '">📋 複製</button>' +
+          '</div>'
+        );
+      }
+
+      function renderMembers(forceRender) {
+        // 開啟設定或確認視窗時暫停背景地圖與清單重繪，徹底避免畫面閃爍與輸入中斷
+        if (!forceRender && (isSettingsOpen() || isConfirmOpen())) {
+          state.needsRenderAfterModal = true;
+          return;
+        }
+        state.needsRenderAfterModal = false;
+        state.lastRenderAt = Date.now();
+
+        const members = getNormalizedMembers();
+        const onlineCount = members.filter(function (m) { return m.status.key === "online"; }).length;
+        const countEl = $("memberCountLabel");
+        const nextCountText = (state.adminVerified ? "成員 " : (PUBLIC_VISIBLE_MINUTES + " 分鐘內 ")) + members.length + " 人（線上 " + onlineCount + "）";
+        if (countEl && countEl.textContent !== nextCountText) countEl.textContent = nextCountText;
+        const syncEl = $("lastSyncLabel");
+        if (syncEl) {
+          const nextSyncText = state.lastSyncAt
+            ? ("更新於 " + formatTimeClock(state.lastSyncAt))
+            : (state.config.apiUrl ? "等待同步…" : "僅本機顯示");
+          if (syncEl.textContent !== nextSyncText) syncEl.textContent = nextSyncText;
+        }
+
+        // 增量更新地圖標記：避免 clearLayers() 造成標記閃爍與關閉 Popup
+        if (mapObj.memberLayer && typeof L !== "undefined") {
+          const activeIds = new Set();
+          const pts = [];
+          for (let i = 0; i < members.length; i++) {
+            const m = members[i];
+            activeIds.add(m.deviceId);
+            pts.push([m.lat, m.lng]);
+            const pinHtml = buildPinHtml(m);
+            const popHtml = buildPopupHtml(m);
+            const zIdx = m.isSelf ? 500 : (m.status.key === "online" ? 300 : 100);
+            const existing = mapObj.markers.get(m.deviceId);
+            if (existing) {
+              if (existing.setLatLng && (existing._lastLat !== m.lat || existing._lastLng !== m.lng)) {
+                existing.setLatLng([m.lat, m.lng]);
+                existing._lastLat = m.lat;
+                existing._lastLng = m.lng;
+              }
+              if (existing.setIcon && existing._lastPinHtml !== pinHtml) {
+                existing.setIcon(L.divIcon({
+                  className: "live-pin-wrap",
+                  html: pinHtml,
+                  iconSize: [0, 0],
+                  iconAnchor: [0, 0],
+                  popupAnchor: [0, -44]
+                }));
+                existing._lastPinHtml = pinHtml;
+              }
+              if (existing.setPopupContent && existing._lastPopHtml !== popHtml) {
+                existing.setPopupContent(popHtml);
+                existing._lastPopHtml = popHtml;
+              }
+              if (existing.setZIndexOffset && existing._lastZIdx !== zIdx) {
+                existing.setZIndexOffset(zIdx);
+                existing._lastZIdx = zIdx;
+              }
+            } else {
+              const icon = L.divIcon({
+                className: "live-pin-wrap",
+                html: pinHtml,
+                iconSize: [0, 0],
+                iconAnchor: [0, 0],
+                popupAnchor: [0, -44]
+              });
+              const marker = L.marker([m.lat, m.lng], {
+                icon: icon,
+                zIndexOffset: zIdx
+              }).addTo(mapObj.memberLayer);
+              marker.bindPopup(popHtml);
+              marker.on && marker.on("click", function () {
+                state.selectedDeviceId = m.deviceId;
+                highlightSelectedCard();
+              });
+              marker._lastLat = m.lat;
+              marker._lastLng = m.lng;
+              marker._lastPinHtml = pinHtml;
+              marker._lastPopHtml = popHtml;
+              marker._lastZIdx = zIdx;
+              mapObj.markers.set(m.deviceId, marker);
+            }
+          }
+
+          // 移除已不在清單中的舊標記
+          mapObj.markers.forEach(function (oldMarker, oldId) {
+            if (!activeIds.has(oldId)) {
+              if (mapObj.memberLayer.removeLayer) mapObj.memberLayer.removeLayer(oldMarker);
+              else if (mapObj.map && mapObj.map.removeLayer) mapObj.map.removeLayer(oldMarker);
+              mapObj.markers.delete(oldId);
+            }
+          });
+
+          if (state.lastPos && typeof L.circle === "function" && mapObj.map) {
+            const acc = Math.min(Math.max(state.lastPos.accuracy || 15, 5), 500);
+            if (!mapObj.accuracyCircle) {
+              mapObj.accuracyCircle = L.circle([state.lastPos.lat, state.lastPos.lng], {
+                radius: acc,
+                color: state.config.color,
+                weight: 1,
+                fillColor: state.config.color,
+                fillOpacity: 0.12
+              }).addTo(mapObj.map);
+            } else {
+              mapObj.accuracyCircle.setLatLng([state.lastPos.lat, state.lastPos.lng]);
+              mapObj.accuracyCircle.setRadius(acc);
+            }
+          }
+
+          if (!state.hasAutoFitted && pts.length > 0 && mapObj.map) {
+            state.hasAutoFitted = true;
+            if (pts.length === 1) {
+              mapObj.map.setView(pts[0], 16);
+            } else if (typeof L.latLngBounds === "function") {
+              const b = L.latLngBounds(pts);
+              if (b && (!b.isValid || b.isValid())) {
+                mapObj.map.fitBounds(b, { padding: [70, 70], maxZoom: 17 });
+              }
+            }
+          }
+        }
+
+        const listEl = $("memberList");
+        if (!listEl) return;
+        let nextHtml;
+        if (members.length === 0) {
+          nextHtml = '<div class="member-empty">尚未取得任何位置資料，請允許瀏覽器定位權限或開啟右上角設定確認 GAS 網址。</div>';
+        } else {
+          nextHtml = members.map(function (m) {
+            const isSel = state.selectedDeviceId === m.deviceId;
+            const offCls = m.status.key === "offline" ? " is-offline" : "";
+            const distLabel = m.isSelf ? "我" : (Number.isFinite(m.distance) ? formatDistance(m.distance) : "-");
+            const navUrl = buildNavUrl(m.lat, m.lng);
+            const coordsStr = m.lat.toFixed(6) + ", " + m.lng.toFixed(6);
+            const subText = m.status.label + "・" + formatRelativeTime(m.updatedAt) + "・±" + m.accuracy + "m";
+            return (
+              '<div class="member-card' + (isSel ? " is-selected" : "") + offCls + '" data-device-id="' + esc(m.deviceId) + '">' +
+                '<div class="member-top">' +
+                  '<div class="member-avatar" style="background:' + esc(m.color) + '">' +
+                    esc(m.emoji) +
+                    '<span class="member-online-dot ' + esc(m.status.key) + '"></span>' +
+                  '</div>' +
+                  '<div class="member-info">' +
+                    '<div class="member-name-row">' +
+                      '<span class="member-name">' + esc(m.name) + '</span>' +
+                      (m.isSelf ? '<span class="tag-self">我</span>' : "") +
+                      (m.adminLabel ? '<span class="tag-admin-note" title="' + esc(m.adminLabel) + '">' + esc(m.adminLabel) + '</span>' : "") +
+                    '</div>' +
+                    '<div class="member-sub">' + esc(subText) + '</div>' +
+                  '</div>' +
+                  '<div class="member-dist">' + esc(distLabel) + '</div>' +
+                '</div>' +
+                '<div class="member-btns">' +
+                  '<a class="card-btn is-nav" href="' + esc(navUrl) + '" target="_blank" rel="noopener noreferrer">🧭 導航找他</a>' +
+                  '<button type="button" class="card-btn" data-copy-coord="' + esc(coordsStr) + '">📋 複製</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+        }
+        if (state.lastMemberListHtml !== nextHtml) {
+          listEl.innerHTML = nextHtml;
+          state.lastMemberListHtml = nextHtml;
+        }
+
+        if (state.adminVerified) {
+          populateHistoryFilters();
+          renderAdminMemberManager(false);
+        }
+      }
+
+      function highlightSelectedCard() {
+        const listEl = $("memberList");
+        if (!listEl || !listEl.querySelectorAll) return;
+        const cards = listEl.querySelectorAll(".member-card");
+        for (let i = 0; i < cards.length; i++) {
+          const c = cards[i];
+          c.classList.toggle("is-selected", (c.getAttribute("data-device-id") || "") === state.selectedDeviceId);
+        }
+      }
+
+      function focusMember(deviceId) {
+        const marker = mapObj.markers.get(deviceId);
+        if (!marker || !mapObj.map) return;
+        state.selectedDeviceId = deviceId;
+        highlightSelectedCard();
+        const ll = marker.getLatLng ? marker.getLatLng() : null;
+        if (ll) {
+          const targetZoom = Math.max(mapObj.map.getZoom ? mapObj.map.getZoom() : 16, 16);
+          if (mapObj.map.flyTo) mapObj.map.flyTo([ll.lat, ll.lng], targetZoom, { duration: 0.45 });
+          else mapObj.map.setView([ll.lat, ll.lng], targetZoom);
+        }
+        if (marker.openPopup) marker.openPopup();
+      }
+
+      function fitAllMembers() {
+        if (!mapObj.map || typeof L === "undefined") return;
+        const members = getNormalizedMembers();
+        if (members.length === 0) {
+          showToast("目前沒有可顯示的成員座標");
+          return;
+        }
+        if (members.length === 1) {
+          mapObj.map.setView([members[0].lat, members[0].lng], 16);
+          return;
+        }
+        const b = L.latLngBounds(members.map(function (m) { return [m.lat, m.lng]; }));
+        mapObj.map.fitBounds(b, { padding: [70, 70], maxZoom: 17 });
+      }
+
+      function centerOnMe() {
+        if (!mapObj.map) return;
+        if (!state.lastPos) {
+          showToast("尚未取得定位，請稍候");
+          return;
+        }
+        if (mapObj.map.flyTo) mapObj.map.flyTo([state.lastPos.lat, state.lastPos.lng], 17, { duration: 0.45 });
+        else mapObj.map.setView([state.lastPos.lat, state.lastPos.lng], 17);
+      }
+
+      async function postGas(payload) {
+        const resp = await fetch(state.config.apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const rawText = await resp.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (e) {
+          throw new Error("連線回應格式錯誤");
+        }
+        return data;
+      }
+
+      async function syncNow(forceUpload) {
+        if (state.paused && !forceUpload) return;
+        if (state.syncing || !state.config.apiUrl) {
+          updateStatusUI();
+          renderMembers();
+          return;
+        }
+        state.syncing = true;
+        state.lastError = "";
+        updateStatusUI();
+        const refreshBtn = $("manualRefreshBtn");
+        if (refreshBtn && !isSettingsOpen() && !isConfirmOpen()) refreshBtn.classList.add("is-spin");
+
+        try {
+          let data;
+          if (state.lastPos) {
+            data = await postGas({
+              action: "upsert_live",
+              token: state.config.token || "",
+              adminToken: state.adminVerified ? state.adminToken : "",
+              deviceId: state.config.deviceId,
+              deviceSecret: state.config.deviceSecret,
+              name: state.config.name,
+              color: state.config.color,
+              emoji: state.config.emoji,
+              lat: Number(state.lastPos.lat.toFixed(6)),
+              lng: Number(state.lastPos.lng.toFixed(6)),
+              accuracy: Math.round(state.lastPos.accuracy || 0)
+            });
+          } else if (state.adminVerified && state.adminToken) {
+            data = await postGas({
+              action: "get_members",
+              token: state.config.token || "",
+              adminToken: state.adminToken
+            });
+          } else {
+            const getUrl = state.config.apiUrl + (state.config.token ? ("?token=" + encodeURIComponent(state.config.token)) : "");
+            const resp = await fetch(getUrl, { method: "GET" });
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+            data = JSON.parse(await resp.text());
+          }
+
+          if (!data || !data.ok) {
+            if (data && data.error === "TOKEN_INVALID") throw new Error("群組 TOKEN 驗證失敗");
+            if (data && data.error === "DEVICE_SECRET_MISMATCH") throw new Error("裝置金鑰不符，無法覆寫");
+            throw new Error((data && data.error) ? String(data.error) : "同步失敗");
+          }
+
+          if (Array.isArray(data.members)) state.members = data.members;
+          if (Array.isArray(data.historySheets)) state.historySheets = data.historySheets;
+          if (state.lastPos) state.hasUploadedOnce = true;
+          state.lastSyncAt = new Date();
+          state.lastError = "";
+        } catch (err) {
+          state.lastError = "同步錯誤：" + String(err && err.message ? err.message : err).slice(0, 26);
+        } finally {
+          state.syncing = false;
+          if (refreshBtn) refreshBtn.classList.remove("is-spin");
+          updateStatusUI();
+          renderMembers();
+        }
+      }
+
+      // === 創造者管理功能 ===
+      async function verifyAdminToken(inputToken, silent) {
+        if (!state.config.apiUrl) {
+          if (!silent) showToast("請先填寫並儲存 GAS 網址");
+          return false;
+        }
+        const tok = String(inputToken || "").trim();
+        if (!tok) {
+          if (!silent) showToast("請輸入驗證碼");
+          return false;
+        }
+        try {
+          const data = await postGas({
+            action: "verify_admin",
+            adminToken: tok
+          });
+          if (!data || !data.ok) {
+            state.adminVerified = false;
+            updateAdminUI();
+            if (!silent) {
+              if (data && data.error === "ADMIN_DISABLED") showToast("後端尚未啟用管理驗證");
+              else showToast("驗證失敗");
+            }
+            return false;
+          }
+          saveAdminToken(tok);
+          state.adminVerified = true;
+          if (Array.isArray(data.members)) state.members = data.members;
+          if (Array.isArray(data.historySheets)) state.historySheets = data.historySheets;
+          updateAdminUI();
+          if (!isSettingsOpen()) renderMembers(true);
+          else state.needsRenderAfterModal = true;
+          if (!silent) showToast("已啟用創造者管理模式");
+          return true;
+        } catch (err) {
+          if (!silent) showToast("驗證失敗：" + String(err && err.message ? err.message : err));
+          return false;
+        }
+      }
+
+      function logoutAdmin() {
+        saveAdminToken("");
+        state.adminVerified = false;
+        state.advancedOpen = false;
+        state.historySheets = [];
+        state.lastMemberListHtml = "";
+        const listEl = $("memberList");
+        if (listEl) listEl.innerHTML = "";
+        $("settingAdminToken").value = "";
+        updateAdminUI();
+        renderMembers(true);
+        showToast("已退出創造者管理模式");
+      }
+
+      function renderAdminMemberManager(forceAdmin) {
+        const box = $("adminMemberManager");
+        if (!box || !state.adminVerified) return;
+        const activeEl = document.activeElement;
+        if (!forceAdmin && activeEl && box.contains && box.contains(activeEl)) {
+          return;
+        }
+        const members = state.members || [];
+        const sig = members.map(function (m) {
+          return String(m.deviceId || "") + "|" + String(m.name || "") + "|" + String(m.adminLabel || "");
+        }).join("\n");
+        if (!forceAdmin && state.lastAdminSig === sig) return;
+        state.lastAdminSig = sig;
+        if (members.length === 0) {
+          box.innerHTML = '<div class="field-hint">目前即時表單尚無成員資料。</div>';
+          return;
+        }
+        box.innerHTML = members.map(function (m) {
+          const devId = String(m.deviceId || "");
+          const name = String(m.name || "成員");
+          const label = String(m.adminLabel || "");
+          return (
+            '<div class="admin-member-row" data-admin-dev="' + esc(devId) + '">' +
+              '<div class="admin-member-head">' +
+                '<span><strong>' + esc(name) + '</strong> <span class="device-id-line">' + esc(devId) + '</span></span>' +
+                '<button type="button" class="btn is-sm is-danger" style="height:26px;padding:0 8px;font-size:0.72rem;" data-admin-remove="' + esc(devId) + '">移除列</button>' +
+              '</div>' +
+              '<div class="admin-member-controls">' +
+                '<input type="text" class="admin-label-input" maxlength="30" placeholder="備註人名（僅創造者可見）" value="' + esc(label) + '" data-admin-label-input="' + esc(devId) + '">' +
+                '<button type="button" class="btn is-sm is-admin" style="height:32px;padding:0 10px;" data-admin-save-label="' + esc(devId) + '">存備註</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      async function saveAdminLabelFor(deviceId, label) {
+        if (!state.adminVerified || !state.adminToken) return;
+        try {
+          const data = await postGas({
+            action: "set_admin_label",
+            adminToken: state.adminToken,
+            deviceId: deviceId,
+            label: String(label || "").trim().slice(0, 30)
+          });
+          if (!data || !data.ok) {
+            showToast("備註儲存失敗：" + (data && data.error ? data.error : "未知錯誤"));
+            return;
+          }
+          if (Array.isArray(data.members)) state.members = data.members;
+          state.needsRenderAfterModal = true;
+          renderAdminMemberManager(true);
+          showToast("已更新備註");
+        } catch (err) {
+          showToast("備註儲存失敗：" + String(err && err.message ? err.message : err));
+        }
+      }
+
+      async function adminRemoveLiveRow(deviceId) {
+        if (!state.adminVerified || !state.adminToken) return;
+        const ok = await openConfirm(
+          "移除即時位置列",
+          "確定要將裝置「" + deviceId + "」從 live_loc 即時表單移除嗎？（過去的歷史軌跡會完整保留，不會刪除。）",
+          "確定移除"
+        );
+        if (!ok) return;
+        try {
+          const data = await postGas({
+            action: "remove_live",
+            adminToken: state.adminToken,
+            deviceId: deviceId
+          });
+          if (!data || !data.ok) {
+            showToast("移除失敗：" + (data && data.error ? data.error : "FORBIDDEN"));
+            return;
+          }
+          if (Array.isArray(data.members)) state.members = data.members;
+          state.needsRenderAfterModal = true;
+          renderAdminMemberManager(true);
+          showToast("已移除即時列（歷史軌跡仍保留）");
+        } catch (err) {
+          showToast("移除失敗：" + String(err && err.message ? err.message : err));
+        }
+      }
+
+      function populateHistoryFilters() {
+        const mSel = $("historyMonthSelect");
+        if (mSel) {
+          const prev = mSel.value;
+          const months = state.historySheets.length > 0 ? state.historySheets.slice() : [getCurrentMonthValue()];
+          const cur = getCurrentMonthValue();
+          if (months.indexOf(cur) === -1) months.unshift(cur);
+          const mSig = months.join(",");
+          if (state.lastHistMonthsSig !== mSig) {
+            state.lastHistMonthsSig = mSig;
+            mSel.innerHTML = months.map(function (mm) {
+              return '<option value="' + esc(mm) + '">' + esc(mm) + '</option>';
+            }).join("");
+            mSel.value = months.indexOf(prev) !== -1 ? prev : months[0];
+          }
+        }
+        const dSel = $("historyDeviceSelect");
+        if (dSel) {
+          const prevD = dSel.value;
+          const opts = ['<option value="">全部成員</option>'];
+          const sigParts = [];
+          const seen = new Set();
+          for (let i = 0; i < state.members.length; i++) {
+            const m = state.members[i];
+            const id = String(m.deviceId || "").trim();
+            if (!id || seen.has(id)) continue;
+            seen.add(id);
+            const display = m.adminLabel ? (m.adminLabel + "（" + m.name + "）") : (m.name + "（" + id.slice(-4) + "）");
+            sigParts.push(id + "|" + display);
+            opts.push('<option value="' + esc(id) + '">' + esc(display) + '</option>');
+          }
+          const dSig = sigParts.join("\n");
+          if (state.lastHistDevicesSig !== dSig) {
+            state.lastHistDevicesSig = dSig;
+            dSel.innerHTML = opts.join("");
+            dSel.value = seen.has(prevD) ? prevD : "";
+          }
+        }
+      }
+
+      function clearTrailLayer() {
+        if (mapObj.trailLayer && mapObj.trailLayer.clearLayers) {
+          mapObj.trailLayer.clearLayers();
+        }
+        const sum = $("historySummary");
+        if (sum) sum.textContent = "已清除軌跡圖層。選擇條件後點「載入軌跡」。";
+      }
+
+      async function loadHistoryTrail() {
+        if (!state.adminVerified || !state.adminToken) {
+          showToast("請先在設定驗證 ADMIN_TOKEN");
+          return;
+        }
+        const month = $("historyMonthSelect").value || getCurrentMonthValue();
+        const deviceId = $("historyDeviceSelect").value || "";
+        const date = $("historyDateInput").value || "";
+        $("historySummary").textContent = "正在載入 " + month + " 歷史軌跡…";
+        try {
+          const data = await postGas({
+            action: "get_history",
+            adminToken: state.adminToken,
+            month: month,
+            deviceId: deviceId,
+            date: date
+          });
+          if (!data || !data.ok) {
+            $("historySummary").textContent = "讀取失敗：" + (data && data.error ? data.error : "FORBIDDEN");
+            return;
+          }
+          if (Array.isArray(data.historySheets)) {
+            state.historySheets = data.historySheets;
+            populateHistoryFilters();
+            $("historyMonthSelect").value = month;
+          }
+          const pts = Array.isArray(data.points) ? data.points : [];
+          renderHistoryTrailOnMap(pts, Boolean(data.truncated));
+        } catch (err) {
+          $("historySummary").textContent = "讀取失敗：" + String(err && err.message ? err.message : err);
+        }
+      }
+
+      function renderHistoryTrailOnMap(points, truncated) {
+        if (!mapObj.trailLayer || typeof L === "undefined") return;
+        mapObj.trailLayer.clearLayers();
+        if (!points || points.length === 0) {
+          $("historySummary").textContent = "此條件下沒有任何移動軌跡紀錄。";
+          return;
+        }
+        const byDev = new Map();
+        for (let i = 0; i < points.length; i++) {
+          const p = points[i];
+          const lat = Number(p.lat);
+          const lng = Number(p.lng);
+          if (!p.deviceId || !isValidCoord(lat, lng)) continue;
+          if (!byDev.has(p.deviceId)) byDev.set(p.deviceId, []);
+          byDev.get(p.deviceId).push({
+            lat: lat,
+            lng: lng,
+            name: String(p.name || "成員"),
+            recordedAt: String(p.recordedAt || ""),
+            accuracy: Number(p.accuracy) || 0
+          });
+        }
+
+        const memberMap = new Map();
+        state.members.forEach(function (m) {
+          memberMap.set(String(m.deviceId || ""), m);
+        });
+
+        const allBounds = [];
+        let totalMeters = 0;
+        let idxColor = 0;
+        byDev.forEach(function (arr, devId) {
+          const mInfo = memberMap.get(devId);
+          const color = mInfo ? sanitizeColor(mInfo.color) : COLOR_CHOICES[idxColor % COLOR_CHOICES.length];
+          idxColor++;
+          const displayName = (mInfo && mInfo.adminLabel) ? mInfo.adminLabel : (arr[arr.length - 1].name || devId);
+          const latlngs = arr.map(function (pt) {
+            allBounds.push([pt.lat, pt.lng]);
+            return [pt.lat, pt.lng];
+          });
+          for (let j = 1; j < arr.length; j++) {
+            totalMeters += calcDistanceMeters(arr[j - 1].lat, arr[j - 1].lng, arr[j].lat, arr[j].lng);
+          }
+          if (typeof L.polyline === "function" && latlngs.length >= 2) {
+            L.polyline(latlngs, {
+              color: color,
+              weight: 4,
+              opacity: 0.82
+            }).addTo(mapObj.trailLayer).bindPopup(
+              "<strong>" + esc(displayName) + "</strong><br>軌跡點數：" + arr.length
+            );
+          }
+          const startPt = arr[0];
+          const endPt = arr[arr.length - 1];
+          const mkDot = function (pt, dotColor, titleText) {
+            const ic = L.divIcon({
+              className: "live-pin-wrap",
+              html: '<div class="trail-dot" style="background:' + esc(dotColor) + '"></div>',
+              iconSize: [0, 0],
+              iconAnchor: [0, 0]
+            });
+            L.marker([pt.lat, pt.lng], { icon: ic, zIndexOffset: 220 })
+              .addTo(mapObj.trailLayer)
+              .bindPopup("<strong>" + esc(titleText) + "</strong><br>" + esc(displayName) + "<br>" + esc(pt.recordedAt.replace("T", " ").slice(0, 19)));
+          };
+          mkDot(startPt, "#16a34a", "起點");
+          if (arr.length > 1) mkDot(endPt, color, "最新軌跡點");
+        });
+
+        if (allBounds.length > 0 && mapObj.map && typeof L.latLngBounds === "function") {
+          const b = L.latLngBounds(allBounds);
+          if (b && (!b.isValid || b.isValid())) {
+            mapObj.map.fitBounds(b, { padding: [70, 70], maxZoom: 17 });
+          }
+        }
+        $("historySummary").textContent =
+          "已繪製 " + byDev.size + " 位成員，共 " + points.length + " 筆軌跡點，總里程約 " +
+          formatDistance(totalMeters) + (truncated ? "（已達單次上限 5,000 筆，建議加選日期縮小範圍）" : "");
+      }
+
+      // === 定位與生命週期 ===
+      function onGeoSuccess(pos) {
+        if (!pos || !pos.coords) return;
+        const lat = Number(pos.coords.latitude);
+        const lng = Number(pos.coords.longitude);
+        if (!isValidCoord(lat, lng)) return;
+        const isFirstFix = !state.lastPos;
+        state.lastPos = {
+          lat: lat,
+          lng: lng,
+          accuracy: Number(pos.coords.accuracy) || 0,
+          ts: Date.now()
+        };
+        state.lastError = "";
+        if (!isSettingsOpen() && !isConfirmOpen()) {
+          updateStatusUI();
+          if (isFirstFix || (Date.now() - state.lastRenderAt >= 2500)) {
+            renderMembers(false);
+          }
+        } else {
+          state.needsRenderAfterModal = true;
+        }
+        if (isFirstFix && !state.paused && state.config.apiUrl) {
+          syncNow(false);
+        }
+      }
+
+      function onGeoError(err) {
+        const code = err && err.code;
+        if (code === 1) state.lastError = "未允許定位權限";
+        else if (code === 2) state.lastError = "暫時無法取得 GPS";
+        else state.lastError = "定位逾時，重試中";
+        updateStatusUI();
+      }
+
+      function startWatch() {
+        if (state.paused) return;
+        if (!navigator.geolocation || typeof navigator.geolocation.watchPosition !== "function") {
+          state.lastError = "此瀏覽器不支援定位";
+          updateStatusUI();
+          return;
+        }
+        if (state.watchId !== null) return;
+        state.watchId = navigator.geolocation.watchPosition(onGeoSuccess, onGeoError, {
+          enableHighAccuracy: true,
+          maximumAge: 5000,
+          timeout: 15000
+        });
+      }
+
+      function stopWatch() {
+        if (state.watchId !== null && navigator.geolocation && typeof navigator.geolocation.clearWatch === "function") {
+          navigator.geolocation.clearWatch(state.watchId);
+        }
+        state.watchId = null;
+      }
+
+      function restartSyncTimer() {
+        if (state.syncTimerId !== null) {
+          clearInterval(state.syncTimerId);
+          state.syncTimerId = null;
+        }
+        if (state.paused) return;
+        const ms = Math.max(10, Number(state.config.intervalSec) || 15) * 1000;
+        state.syncTimerId = setInterval(function () {
+          if (!state.paused) syncNow(false);
+        }, ms);
+      }
+
+      function setPaused(nextPaused) {
+        state.paused = Boolean(nextPaused);
+        const btn = $("togglePauseBtn");
+        if (btn) {
+          btn.textContent = state.paused ? "▶️" : "⏸️";
+          btn.title = state.paused ? "恢復上傳與定位" : "暫停上傳與定位";
+          btn.classList.toggle("is-paused", state.paused);
+        }
+        if (state.paused) {
+          stopWatch();
+          if (state.syncTimerId !== null) {
+            clearInterval(state.syncTimerId);
+            state.syncTimerId = null;
+          }
+          showToast("已暫停位置上傳");
+        } else {
+          startWatch();
+          restartSyncTimer();
+          syncNow(false);
+          showToast("已恢復即時共享");
+        }
+        updateStatusUI();
+      }
+
+      async function requestWakeLock() {
+        if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") {
+          showToast("此裝置不支援螢幕常亮功能");
+          return;
+        }
+        try {
+          state.wakeLockSentinel = await navigator.wakeLock.request("screen");
+          state.wakeLockActive = true;
+          const btn = $("wakeLockBtn");
+          if (btn) btn.classList.add("is-active");
+          if (state.wakeLockSentinel && typeof state.wakeLockSentinel.addEventListener === "function") {
+            state.wakeLockSentinel.addEventListener("release", function () {
+              state.wakeLockSentinel = null;
+              if (!document.hidden && !state.wakeLockActive && btn) {
+                btn.classList.remove("is-active");
+              }
+            });
+          }
+          showToast("已開啟螢幕保持喚醒");
+        } catch (e) {
+          state.wakeLockActive = false;
+          const btn = $("wakeLockBtn");
+          if (btn) btn.classList.remove("is-active");
+          showToast("無法啟用螢幕常亮");
+        }
+      }
+
+      async function toggleWakeLock() {
+        const btn = $("wakeLockBtn");
+        if (state.wakeLockActive) {
+          state.wakeLockActive = false;
+          if (state.wakeLockSentinel && typeof state.wakeLockSentinel.release === "function") {
+            try { await state.wakeLockSentinel.release(); } catch (e) {}
+          }
+          state.wakeLockSentinel = null;
+          if (btn) btn.classList.remove("is-active");
+          showToast("已關閉螢幕保持喚醒");
+        } else {
+          await requestWakeLock();
+        }
+      }
+
+      async function copyText(text, successMsg) {
+        const str = String(text || "");
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(str);
+            showToast(successMsg || "已複製");
+            return;
+          }
+        } catch (e) {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = str;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand && document.execCommand("copy");
+          ta.remove();
+          showToast(successMsg || "已複製");
+        } catch (e) {
+          showToast("複製失敗，請手動選取複製");
+        }
+      }
+
+      function buildInviteUrl() {
+        const api = sanitizeGasUrl(state.config.apiUrl);
+        if (!api) return "";
+        return location.origin + location.pathname + "?api=" + encodeURIComponent(api);
+      }
+
+      function handleCopyInvite() {
+        const url = buildInviteUrl();
+        if (!url) {
+          showToast("請先在設定中填寫 GAS 網址");
+          return;
+        }
+        copyText(url, "已複製邀請連結");
+      }
+
+      function setDockMode(mode) {
+        state.dockMode = mode;
+        const dock = $("memberDock");
+        const btn = $("toggleDockBtn");
+        if (dock) {
+          dock.classList.toggle("is-strip", mode === "strip");
+          dock.classList.toggle("is-expanded", mode === "expanded");
+          dock.classList.toggle("is-collapsed", mode === "collapsed");
+        }
+        if (btn) {
+          if (mode === "strip") {
+            btn.textContent = "清單 ▴";
+            btn.setAttribute("aria-expanded", "true");
+          } else if (mode === "expanded") {
+            btn.textContent = "收合 ▾";
+            btn.setAttribute("aria-expanded", "true");
+          } else {
+            btn.textContent = "展開 ▴";
+            btn.setAttribute("aria-expanded", "false");
+          }
+        }
+      }
+
+      function cycleDockMode() {
+        if (state.dockMode === "strip") setDockMode("expanded");
+        else if (state.dockMode === "expanded") setDockMode("collapsed");
+        else setDockMode("strip");
+      }
+
+      function renderPaletteButtons() {
+        const colorWrap = $("colorPalette");
+        if (colorWrap) {
+          colorWrap.innerHTML = COLOR_CHOICES.map(function (c) {
+            const sel = c === state.draftColor ? " is-selected" : "";
+            return '<button type="button" class="color-swatch' + sel + '" data-color="' + esc(c) + '" style="background:' + esc(c) + '" aria-label="選擇顏色 ' + esc(c) + '"></button>';
+          }).join("");
+        }
+        const emojiWrap = $("emojiPalette");
+        if (emojiWrap) {
+          emojiWrap.innerHTML = EMOJI_CHOICES.map(function (em) {
+            const sel = em === state.draftEmoji ? " is-selected" : "";
+            return '<button type="button" class="emoji-btn' + sel + '" data-emoji="' + esc(em) + '" aria-label="選擇圖示 ' + esc(em) + '">' + esc(em) + '</button>';
+          }).join("");
+        }
+      }
+
+      function openSettings() {
+        state.draftColor = sanitizeColor(state.config.color);
+        state.draftEmoji = state.config.emoji;
+        $("settingName").value = state.config.name;
+        $("settingDeviceId").textContent = state.config.deviceId;
+        $("settingApiUrl").value = state.config.apiUrl;
+        $("settingToken").value = state.config.token;
+        $("settingInterval").value = String(state.config.intervalSec);
+        $("settingHideOffline").checked = Boolean(state.config.hideOffline);
+        $("settingAdminToken").value = state.adminToken || "";
+        if (state.adminVerified || state.setupMode) {
+          const gasTa = $("gasTemplateArea");
+          if (gasTa && !gasTa.value) gasTa.value = getLiveGasTemplateCode();
+        }
+        renderPaletteButtons();
+        updateAdminUI();
+        const refreshBtn = $("manualRefreshBtn");
+        if (refreshBtn) refreshBtn.classList.remove("is-spin");
+        $("settingsModal").classList.remove("hidden");
+        syncBodyModalOpenClass();
+      }
+
+      function closeSettings() {
+        $("settingsModal").classList.add("hidden");
+        syncBodyModalOpenClass();
+        updateStatusUI();
+        if (state.needsRenderAfterModal) {
+          renderMembers(true);
+        }
+      }
+
+      function saveSettingsFromForm() {
+        const rawUrl = $("settingApiUrl").value.trim();
+        let nextApiUrl = "";
+        if (rawUrl) {
+          nextApiUrl = sanitizeGasUrl(rawUrl);
+          if (!nextApiUrl) {
+            showToast("網址格式錯誤，必須為 https://script.google.com/macros/s/.../exec");
+            return;
+          }
+        }
+        const nextName = $("settingName").value.trim().slice(0, 20) || defaultNickname(state.config.deviceId);
+        const nextToken = $("settingToken").value.trim().slice(0, 120);
+        const nextInterval = INTERVAL_CHOICES.includes(Number($("settingInterval").value))
+          ? Number($("settingInterval").value)
+          : 15;
+        const nextHideOffline = Boolean($("settingHideOffline").checked);
+
+        const apiChanged = nextApiUrl !== state.config.apiUrl;
+        state.config.name = nextName;
+        state.config.color = sanitizeColor(state.draftColor || state.config.color);
+        state.config.emoji = EMOJI_CHOICES.includes(state.draftEmoji) ? state.draftEmoji : EMOJI_CHOICES[0];
+        state.config.apiUrl = nextApiUrl;
+        state.config.token = nextToken;
+        state.config.intervalSec = nextInterval;
+        state.config.hideOffline = nextHideOffline;
+        saveConfig();
+
+        if (apiChanged) {
+          state.members = [];
+          state.hasUploadedOnce = false;
+          state.hasAutoFitted = false;
+          state.adminVerified = false;
+          state.historySheets = [];
+          updateAdminUI();
+        }
+        closeSettings();
+        updateBanners();
+        restartSyncTimer();
+        renderMembers(true);
+        if (state.config.apiUrl && !state.paused) {
+          syncNow(false);
+          showToast("設定已儲存，開始同步位置");
+        } else {
+          updateStatusUI();
+          showToast("設定已儲存");
+        }
+      }
+
+      function checkQueryApiParam() {
+        let apiParam = "";
+        try {
+          const sp = new URLSearchParams(location.search || "");
+          apiParam = sp.get("api") || "";
+          if (sp.get("setup") === "1") {
+            state.setupMode = true;
+            state.advancedOpen = true;
+          }
+        } catch (e) {
+          apiParam = "";
+        }
+        const safeApi = sanitizeGasUrl(apiParam);
+        if (!safeApi) return;
+        if (safeApi === state.config.apiUrl) {
+          try {
+            if (history && history.replaceState) history.replaceState(null, "", location.pathname);
+          } catch (e) {}
+          return;
+        }
+        state.pendingQueryApi = safeApi;
+        $("queryApiUrlPreview").textContent = safeApi;
+        $("queryApiConfirmBanner").classList.remove("hidden");
+      }
+
+      function clearQueryApiBanner() {
+        state.pendingQueryApi = "";
+        $("queryApiConfirmBanner").classList.add("hidden");
+        try {
+          if (history && history.replaceState) history.replaceState(null, "", location.pathname);
+        } catch (e) {}
+        updateBanners();
+      }
+
+      function bindEvents() {
+        $("togglePauseBtn").addEventListener("click", function () { setPaused(!state.paused); });
+        $("wakeLockBtn").addEventListener("click", toggleWakeLock);
+        $("manualRefreshBtn").addEventListener("click", function () { syncNow(true); });
+        $("openSettingsBtn").addEventListener("click", openSettings);
+        $("setupBannerOpenBtn").addEventListener("click", openSettings);
+        $("closeSettingsBtn").addEventListener("click", closeSettings);
+        $("cancelSettingsBtn").addEventListener("click", closeSettings);
+        $("saveSettingsBtn").addEventListener("click", saveSettingsFromForm);
+
+        $("settingsModal").addEventListener("click", function (ev) {
+          if (ev.target === $("settingsModal")) closeSettings();
+        });
+
+        $("colorPalette").addEventListener("click", function (ev) {
+          const btn = ev.target && ev.target.closest ? ev.target.closest("[data-color]") : null;
+          if (!btn) return;
+          state.draftColor = sanitizeColor(btn.getAttribute("data-color"));
+          renderPaletteButtons();
+        });
+
+        $("emojiPalette").addEventListener("click", function (ev) {
+          const btn = ev.target && ev.target.closest ? ev.target.closest("[data-emoji]") : null;
+          if (!btn) return;
+          state.draftEmoji = btn.getAttribute("data-emoji") || EMOJI_CHOICES[0];
+          renderPaletteButtons();
+        });
+
+        $("copyGasTemplateBtn").addEventListener("click", function () {
+          copyText(getLiveGasTemplateCode(), "已複製 v1.4 GAS 程式碼");
+        });
+        $("copyInviteBtn").addEventListener("click", handleCopyInvite);
+        $("copyInviteQuickBtn").addEventListener("click", handleCopyInvite);
+
+        // 進階區塊切換與管理事件
+        $("toggleAdvancedBtn").addEventListener("click", function () {
+          state.advancedOpen = !state.advancedOpen;
+          updateAdminUI();
+        });
+        $("verifyAdminBtn").addEventListener("click", function () {
+          verifyAdminToken($("settingAdminToken").value, false);
+        });
+        $("logoutAdminBtn").addEventListener("click", logoutAdmin);
+        $("openHistoryBtn").addEventListener("click", function () {
+          if (!state.adminVerified) return;
+          populateHistoryFilters();
+          $("historyPanel").classList.toggle("hidden");
+        });
+        $("closeHistoryBtn").addEventListener("click", function () {
+          $("historyPanel").classList.add("hidden");
+        });
+        $("loadHistoryBtn").addEventListener("click", loadHistoryTrail);
+        $("clearTrailBtn").addEventListener("click", clearTrailLayer);
+
+        $("adminMemberManager").addEventListener("click", function (ev) {
+          const t = ev.target;
+          if (!t || !t.closest) return;
+          const saveBtn = t.closest("[data-admin-save-label]");
+          if (saveBtn) {
+            const devId = saveBtn.getAttribute("data-admin-save-label");
+            const input = $("adminMemberManager").querySelector('[data-admin-label-input="' + devId + '"]');
+            saveAdminLabelFor(devId, input ? input.value : "");
+            return;
+          }
+          const remBtn = t.closest("[data-admin-remove]");
+          if (remBtn) {
+            adminRemoveLiveRow(remBtn.getAttribute("data-admin-remove"));
+          }
+        });
+
+        $("baseLayerSelect").addEventListener("change", function (ev) {
+          applyBaseLayer(ev.target.value);
+        });
+        $("fitAllBtn").addEventListener("click", fitAllMembers);
+        $("centerMeBtn").addEventListener("click", centerOnMe);
+        $("toggleDockBtn").addEventListener("click", cycleDockMode);
+
+        $("memberList").addEventListener("click", function (ev) {
+          const target = ev.target;
+          if (!target) return;
+          const copyBtn = target.closest ? target.closest("[data-copy-coord]") : null;
+          if (copyBtn) {
+            ev.stopPropagation();
+            copyText(copyBtn.getAttribute("data-copy-coord"), "已複製座標");
+            return;
+          }
+          const navLink = target.closest ? target.closest("a.is-nav") : null;
+          if (navLink) {
+            ev.stopPropagation();
+            return;
+          }
+          const card = target.closest ? target.closest("[data-device-id]") : null;
+          if (card) focusMember(card.getAttribute("data-device-id"));
+        });
+
+        document.addEventListener("click", function (ev) {
+          const t = ev.target;
+          if (!t || !t.closest) return;
+          const popCopy = t.closest(".leaflet-popup [data-copy-coord]");
+          if (popCopy) copyText(popCopy.getAttribute("data-copy-coord"), "已複製座標");
+        });
+
+        $("queryApiAcceptBtn").addEventListener("click", function () {
+          const api = state.pendingQueryApi;
+          clearQueryApiBanner();
+          if (!api) return;
+          state.config.apiUrl = api;
+          state.members = [];
+          state.hasUploadedOnce = false;
+          state.hasAutoFitted = false;
+          state.adminVerified = false;
+          saveConfig();
+          updateAdminUI();
+          updateBanners();
+          restartSyncTimer();
+          if (!state.paused) syncNow(false);
+          showToast("已套用邀請連結，立即開始共享");
+        });
+        $("queryApiRejectBtn").addEventListener("click", clearQueryApiBanner);
+
+        $("confirmCloseBtn").addEventListener("click", function () { closeConfirm(false); });
+        $("confirmCancelBtn").addEventListener("click", function () { closeConfirm(false); });
+        $("confirmOkBtn").addEventListener("click", function () { closeConfirm(true); });
+        $("confirmModal").addEventListener("click", function (ev) {
+          if (ev.target === $("confirmModal")) closeConfirm(false);
+        });
+
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && !state.paused) {
+            if (state.wakeLockActive && !state.wakeLockSentinel) requestWakeLock();
+            syncNow(false);
+          }
+        });
+
+        window.addEventListener && window.addEventListener("beforeunload", function () {
+          stopWatch();
+        });
+      }
+
+      function boot() {
+        $("appVersionBadge").textContent = APP_VERSION;
+        initMap();
+        setDockMode("strip");
+        bindEvents();
+        checkQueryApiParam();
+        updateAdminUI();
+        updateBanners();
+        updateStatusUI();
+        renderMembers();
+
+        startWatch();
+        restartSyncTimer();
+        if (state.config.apiUrl) {
+          if (state.adminToken) {
+            verifyAdminToken(state.adminToken, true).then(function () {
+              syncNow(false);
+            });
+          } else {
+            syncNow(false);
+          }
+        }
+
+        state.clockTimerId = setInterval(function () {
+          renderMembers();
+        }, 15000);
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
