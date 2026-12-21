@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.07｜更新日期：2026-12-20｜由 v8.06 升級：清除舊版單行歷史版本註解（JS/CSS/HTML）以瘦身提升可讀性，並抽離共用 buildGoogleMapsSearchUrl()／buildGoogleMapsDirUrl() 集中管理全站 Google 地圖連結組裝（保留所有既有功能、資料欄位、儲存鍵名與 URL 格式） -->
+<!-- 位置紀錄工作台 v8.08｜更新日期：2026-12-20｜由 v8.07 升級：修復 buildGoogleMapsSearchUrl 同名函式覆蓋造成無窮遞迴堆疊溢位（RangeError），導致「已儲存紀錄」無法渲染顯示卡片之重大 Bug；並將底層網址組裝函式更名為 buildGoogleMapsRawSearchUrl()，與既有台灣關鍵字補全版 buildGoogleMapsSearchUrl(queryText, cityHint) 明確區隔 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.07</title>
+  <title>位置紀錄工作台 v8.08</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.07" />
+  <meta property="og:title" content="位置紀錄工作台 v8.08" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -2228,7 +2228,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.07</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.08</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -3679,8 +3679,8 @@
       if (timer) clearTimeout(timer);
     }
   }
-  // v8.07：集中管理 Google 地圖搜尋／導航網址組裝，維持既有編碼與多點管線分隔規範
-  function buildGoogleMapsSearchUrl(rawQuery) {
+  // v8.08：底層集中式 Google 地圖搜尋網址組裝（更名避免覆蓋下方含台灣補全邏輯之 buildGoogleMapsSearchUrl）
+  function buildGoogleMapsRawSearchUrl(rawQuery) {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(rawQuery == null ? '' : rawQuery))}`;
   }
   function buildGoogleMapsDirUrl(opts) {
@@ -3707,7 +3707,7 @@
   };
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
-  const APP_VERSION = 'v8.07';
+  const APP_VERSION = 'v8.08';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -8514,7 +8514,7 @@
     const coordStr = valid ? `${item.lat},${item.lng}` : '';
     const cleanAddr = getCleanRecordAddress(item);
     const qFallback = encodeURIComponent(cleanAddr || item.note || '');
-    const mapHref = buildGoogleMapsSearchUrl(valid ? coordStr : (cleanAddr || item.note || ''));
+    const mapHref = buildGoogleMapsRawSearchUrl(valid ? coordStr : (cleanAddr || item.note || ''));
     const navHref = buildGoogleMapsDirUrl({ destination: valid ? coordStr : (cleanAddr || item.note || ''), travelmode: 'driving' });
     const googleSchemeHref = isIosDevice()
       ? (valid ? `comgooglemaps://?daddr=${coordStr}&directionsmode=driving` : `comgooglemaps://?daddr=${qFallback}&directionsmode=driving`)
@@ -9782,7 +9782,7 @@
     if (full && !isPureCoord && !/(?:台灣|taiwan)/i.test(full.replace(/臺/g, '台'))) {
       full = `台灣 ${full}`;
     }
-    return buildGoogleMapsSearchUrl(full || '台灣');
+    return buildGoogleMapsRawSearchUrl(full || '台灣');
   }
   function renderGeoFallbackAssist(boxEl, queryText, cityHint, msg, actionAttr, actionLabel, opts) {
     if (!boxEl) return;
@@ -19517,7 +19517,7 @@ ${incomingApiUrl}
     if (!item) return '';
     const dirty = isBatchTripItemDirtyForRescan(item);
     if (item.status === 'found' && hasValidCoords(item.lat, item.lng) && !dirty) {
-      return buildGoogleMapsSearchUrl(`${Number(item.lat).toFixed(6)},${Number(item.lng).toFixed(6)}`);
+      return buildGoogleMapsRawSearchUrl(`${Number(item.lat).toFixed(6)},${Number(item.lng).toFixed(6)}`);
     }
     const curAddr = String(item.address || '').trim();
     const curQuery = String(item.searchQuery || '').trim();
@@ -19528,7 +19528,7 @@ ${incomingApiUrl}
     if (!targetText) return '';
     const coordHit = extractCoordsFromText(targetText);
     if (coordHit) {
-      return buildGoogleMapsSearchUrl(`${Number(coordHit.lat).toFixed(6)},${Number(coordHit.lng).toFixed(6)}`);
+      return buildGoogleMapsRawSearchUrl(`${Number(coordHit.lat).toFixed(6)},${Number(coordHit.lng).toFixed(6)}`);
     }
     const globalRegionMode = ($('batchTripRegionSelect') && $('batchTripRegionSelect').value) || '__AUTO__';
     const effectiveRegion = item.regionOverride || globalRegionMode;
@@ -23974,7 +23974,7 @@ ${incomingApiUrl}
       let mapUrl = '';
       if (st.kind === 'cur' && state.currentRefCoords) {
         coordText = `${state.currentRefCoords.lat.toFixed(6)}, ${state.currentRefCoords.lng.toFixed(6)}`;
-        mapUrl = buildGoogleMapsSearchUrl(coordText);
+        mapUrl = buildGoogleMapsRawSearchUrl(coordText);
       } else {
         const cleanAddr = (st.address && !String(st.address).startsWith('（')) ? st.address : '';
         coordText = cleanAddr || (hasValidCoords(st.lat, st.lng) ? `${st.lat}, ${st.lng}` : '待定位');
@@ -26160,7 +26160,7 @@ ${incomingApiUrl}
     const latStr = validCoord ? Number(src.lat).toFixed(6) : '';
     const lngStr = validCoord ? Number(src.lng).toFixed(6) : '';
     const coordStr = validCoord ? `${latStr}, ${lngStr}` : '';
-    const googleMapUrl = buildGoogleMapsSearchUrl(validCoord ? `${latStr},${lngStr}` : (cleanAddr || title));
+    const googleMapUrl = buildGoogleMapsRawSearchUrl(validCoord ? `${latStr},${lngStr}` : (cleanAddr || title));
     const tag = normalizeLegacyTag(src.tag || '行程');
     const timestamp = String(src.timestamp || nowTimeStr()).trim();
     const planDate = normalizeDateKey(src.planDate) || normalizeDateKey(timestamp) || getTodayDateKey();
