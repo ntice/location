@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.08｜更新日期：2026-12-20｜由 v8.07 升級：修復 buildGoogleMapsSearchUrl 同名函式覆蓋造成無窮遞迴堆疊溢位（RangeError），導致「已儲存紀錄」無法渲染顯示卡片之重大 Bug；並將底層網址組裝函式更名為 buildGoogleMapsRawSearchUrl()，與既有台灣關鍵字補全版 buildGoogleMapsSearchUrl(queryText, cityHint) 明確區隔 -->
+<!-- 位置紀錄工作台 v8.10｜更新日期：2026-12-21｜由 v8.09 升級：收緊反查鄰近地標／店家半徑（一般 35m、重要地標 55m、同門牌上限 45m）與補門牌半徑（Overpass／ArcGIS／Nominatim 上限由 120m 縮至 50m，無路名回退縮至 25–30m），並於補得門牌距離超過 20m 時在介面標註「近似門牌」避免誤判（不影響原始地址與導航連結） -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.08</title>
+  <title>位置紀錄工作台 v8.10</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.08" />
+  <meta property="og:title" content="位置紀錄工作台 v8.10" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -2228,7 +2228,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.08</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.10</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -3707,7 +3707,8 @@
   };
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
-  const APP_VERSION = 'v8.08';
+  // v8.10：同步更新版號常數
+  const APP_VERSION = 'v8.10';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -5963,8 +5964,9 @@
         }
       }
     };
-    const freshRef = getValidLastKnownCoordsInfo(15000);
-    if (freshRef) {
+    // v8.09：僅在 5 秒內且精度 <=30m 才短路沿用，並補傳 accuracy
+    const freshRef = getValidLastKnownCoordsInfo(5000);
+    if (freshRef && freshRef.acc > 0 && freshRef.acc <= 30) {
       applyCoordsAndReverse({ lat: freshRef.lat, lng: freshRef.lng }, '');
       return;
     }
@@ -5978,8 +5980,8 @@
     task.geoHandle = getGeolocationWithFallback(
       pos => {
         if (task.cancelled || mySeq !== slotGeoSearchSeq || activeSlotGeoTask !== task) return;
-        setCurrentRefCoords(pos.coords.latitude, pos.coords.longitude);
-        applyCoordsAndReverse(state.currentRefCoords, '');
+        const c = setCurrentRefCoords(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, { force: true });
+        applyCoordsAndReverse(c || { lat: pos.coords.latitude, lng: pos.coords.longitude }, '');
       },
       err => {
         if (task.cancelled || mySeq !== slotGeoSearchSeq || activeSlotGeoTask !== task) return;
@@ -6002,16 +6004,23 @@
         }
       },
       {
-        highAccTimeout: 6500,
+        highAccTimeout: 12000,
         lowAccTimeout: 6000,
-        highAccMaxAge: 15000,
-        lowAccMaxAge: 30000,
+        highAccMaxAge: 0,
+        lowAccMaxAge: 10000,
+        targetAccuracy: 25,
+        onProgress: (p, meta) => {
+          if (task.cancelled || mySeq !== slotGeoSearchSeq || activeSlotGeoTask !== task) return;
+          if (meta && meta.acc > 0) {
+            setSlotGeoStatusMsg(`🎯 精準對焦中（目前 ±${meta.acc}m → 目標 ±${meta.targetAccuracy}m）...`, '');
+          }
+        },
         onStage: stage => {
           if (task.cancelled || mySeq !== slotGeoSearchSeq || activeSlotGeoTask !== task) return;
           if (stage === 'slow_gps') {
-            setSlotGeoStatusMsg('⏳ 室內定位較慢，可繼續等候或點「⏹ 停止」取消...', '');
+            setSlotGeoStatusMsg('⏳ 衛星定位收斂較慢，可繼續等候或點「⏹ 停止」取消...', '');
           } else if (stage === 'low_acc') {
-            setSlotGeoStatusMsg('📶 室內 GPS 較弱，已改用 Wi-Fi／基地台輔助定位...', '');
+            setSlotGeoStatusMsg('📶 GPS 訊號微弱，已改用 Wi-Fi／基地台輔助定位...', '');
           }
         }
       }
@@ -6588,14 +6597,35 @@
       });
     }
   }
-  function setCurrentRefCoords(latNum, lngNum, accuracyNum) {
+  // v8.09：強化精度追蹤，避免漏傳 accuracy 殘留舊值，並防止短期內低精度粗定位覆蓋剛取得的高精度 GPS
+  function setCurrentRefCoords(latNum, lngNum, accuracyNum, opts) {
     const lat = Number(latNum);
     const lng = Number(lngNum);
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || !hasValidCoords(lat, lng)) return null;
+    const now = Date.now();
+    const force = !!(opts && opts.force);
+    const hasAccInput = accuracyNum !== undefined && accuracyNum !== null && Number.isFinite(Number(accuracyNum)) && Number(accuracyNum) > 0;
+    const nextAcc = hasAccInput ? Math.round(Number(accuracyNum)) : 0;
+    const prev = state.currentRefCoords;
+    const prevAt = Number(state.currentRefCoordsAt) || 0;
+    const prevAcc = Number(state.currentRefAccuracy) || 0;
+    // v8.09：若 20 秒內已有高精度座標（<=50m），且新座標為明顯粗定位（>80m 且超過原誤差 2 倍），且仍在粗誤差合理範圍內，則保留原高精度解
+    if (!force && prev && prevAt > 0 && now - prevAt <= 20000 && prevAcc > 0 && prevAcc <= 50 && nextAcc > 80 && nextAcc > prevAcc * 2) {
+      let distM = 0;
+      try {
+        if (typeof calcDistanceMeters === 'function') distM = calcDistanceMeters(prev.lat, prev.lng, lat, lng);
+      } catch (e) {}
+      if (distM <= Math.max(nextAcc * 1.2, 200)) {
+        return prev;
+      }
+    }
     state.currentRefCoords = { lat, lng };
-    state.currentRefCoordsAt = Date.now();
-    if (accuracyNum !== undefined && accuracyNum !== null && Number.isFinite(Number(accuracyNum)) && Number(accuracyNum) > 0) {
-      state.currentRefAccuracy = Math.round(Number(accuracyNum));
+    state.currentRefCoordsAt = now;
+    if (hasAccInput) {
+      state.currentRefAccuracy = nextAcc;
+    } else if (!prev || Math.abs(prev.lat - lat) > 0.00005 || Math.abs(prev.lng - lng) > 0.00005) {
+      // v8.09：若未傳入精度且座標已移動超過約 5m，清除舊精度避免誤顯過期誤差數值
+      state.currentRefAccuracy = 0;
     }
     if (typeof renderCloudTabView === 'function') {
       const cloudPage = $('page-cloud');
@@ -6612,7 +6642,9 @@
     const ageMin = Math.floor(ageMs / 60000);
     const ageSec = Math.max(1, Math.floor(ageMs / 1000));
     const ageText = ageMin < 1 ? `${ageSec} 秒前` : `${ageMin} 分鐘前`;
-    return { lat: c.lat, lng: c.lng, ageMs, ageText };
+    // v8.09：保留最後已知座標的真實誤差值，避免救回舊座標時遺失精度資訊
+    const acc = Number(state.currentRefAccuracy) || 0;
+    return { lat: c.lat, lng: c.lng, acc, ageMs, ageText };
   }
   function isWeakNetworkHint() {
     if (typeof navigator === 'undefined') return false;
@@ -6696,47 +6728,85 @@
     const addr = String(item.address || '').trim();
     return !addr || addr.startsWith('（') || addr.includes('無法解析詳細地址');
   }
+  // v8.09：升級為 watchPosition 精度收斂機制，優先等待衛星 GPS 收斂至目標誤差內並保留最佳樣本，避免單次粗定位與 Stage 2 搶贏
   function getGeolocationWithFallback(onSuccess, onError, optsOrTimeout) {
     const opts = (optsOrTimeout && typeof optsOrTimeout === 'object')
       ? optsOrTimeout
-      : { highAccTimeout: typeof optsOrTimeout === 'number' ? optsOrTimeout : 6500 };
-    const highAccTimeout = Number.isFinite(opts.highAccTimeout) ? opts.highAccTimeout : 6500;
+      : { highAccTimeout: typeof optsOrTimeout === 'number' ? optsOrTimeout : 12000 };
+    const highAccTimeout = Number.isFinite(opts.highAccTimeout) ? opts.highAccTimeout : 12000;
     const lowAccTimeout = Number.isFinite(opts.lowAccTimeout) ? opts.lowAccTimeout : 6000;
-    const highAccMaxAge = Number.isFinite(opts.highAccMaxAge) ? opts.highAccMaxAge : 15000;
-    const lowAccMaxAge = Number.isFinite(opts.lowAccMaxAge) ? opts.lowAccMaxAge : 30000;
+    const highAccMaxAge = Number.isFinite(opts.highAccMaxAge) ? opts.highAccMaxAge : 5000;
+    const lowAccMaxAge = Number.isFinite(opts.lowAccMaxAge) ? opts.lowAccMaxAge : 15000;
+    const targetAccuracy = Number.isFinite(opts.targetAccuracy) && opts.targetAccuracy > 0 ? opts.targetAccuracy : 25;
+    const useConvergence = opts.converge !== false && typeof navigator !== 'undefined' && navigator.geolocation && typeof navigator.geolocation.watchPosition === 'function';
     const onStage = typeof opts.onStage === 'function' ? opts.onStage : null;
+    const onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : null;
     if (!navigator.geolocation) {
       if (onError) onError({ code: 0, message: 'Geolocation unavailable' });
       return { cancel: () => {} };
     }
+    const startedAt = Date.now();
     let settled = false;
     let cancelled = false;
     let stage = 1;
+    let watchId = null;
+    let bestPos = null;
+    let bestAcc = Infinity;
+    let sampleCount = 0;
     let slowTimer = null;
     let stage1Timer = null;
     let stage2Timer = null;
     let totalWatchdog = null;
+    const clearWatch = () => {
+      if (watchId !== null) {
+        try { navigator.geolocation.clearWatch(watchId); } catch (e) {}
+        watchId = null;
+      }
+    };
     const clearAllTimers = () => {
       if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
       if (stage1Timer) { clearTimeout(stage1Timer); stage1Timer = null; }
       if (stage2Timer) { clearTimeout(stage2Timer); stage2Timer = null; }
       if (totalWatchdog) { clearTimeout(totalWatchdog); totalWatchdog = null; }
     };
+    const getPosAccRank = pos => {
+      const a = pos && pos.coords ? Number(pos.coords.accuracy) : NaN;
+      return (Number.isFinite(a) && a > 0) ? a : Infinity;
+    };
     const finishSuccess = (pos, meta) => {
       if (settled || cancelled) return;
       settled = true;
+      clearWatch();
       clearAllTimers();
       if (onSuccess) onSuccess(pos, meta || { fallbackLowAcc: false });
     };
     const finishError = err => {
       if (settled || cancelled) return;
       settled = true;
+      clearWatch();
       clearAllTimers();
       if (onError) onError(err || { code: 3, message: '定位逾時' });
+    };
+    const finishWithBestOrFallback = triggerErr => {
+      if (settled || cancelled || stage !== 1) return;
+      clearWatch();
+      // v8.09：若 Stage 1 已收到至少一筆高精度模式座標，逾時後優先回傳最佳樣本，絕不降級覆蓋為 Wi-Fi 粗定位
+      if (bestPos) {
+        finishSuccess(bestPos, {
+          fallbackLowAcc: false,
+          converged: Number.isFinite(bestAcc) && bestAcc <= targetAccuracy,
+          sampleCount,
+          elapsedMs: Date.now() - startedAt,
+          usedBestOnTimeout: true
+        });
+        return;
+      }
+      startLowAccFallback(triggerErr);
     };
     const startLowAccFallback = triggerErr => {
       if (settled || cancelled || stage !== 1) return;
       stage = 2;
+      clearWatch();
       if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
       if (stage1Timer) { clearTimeout(stage1Timer); stage1Timer = null; }
       if (onStage) {
@@ -6747,7 +6817,7 @@
       }, lowAccTimeout + 1000);
       try {
         navigator.geolocation.getCurrentPosition(
-          pos => finishSuccess(pos, { fallbackLowAcc: true }),
+          pos => finishSuccess(pos, { fallbackLowAcc: true, converged: false, sampleCount: sampleCount + 1, elapsedMs: Date.now() - startedAt }),
           err => finishError(err),
           { enableHighAccuracy: false, timeout: lowAccTimeout, maximumAge: lowAccMaxAge }
         );
@@ -6759,30 +6829,83 @@
       if (!settled && !cancelled && stage === 1 && onStage) {
         try { onStage('slow_gps', null); } catch (e) {}
       }
-    }, Math.min(3200, Math.max(1500, Math.floor(highAccTimeout * 0.5))));
+    }, Math.min(4000, Math.max(2000, Math.floor(highAccTimeout * 0.4))));
     stage1Timer = setTimeout(() => {
-      startLowAccFallback({ code: 3, isWatchdogTimeout: true });
+      finishWithBestOrFallback({ code: 3, isWatchdogTimeout: true });
     }, highAccTimeout + 800);
     totalWatchdog = setTimeout(() => {
-      finishError({ code: 3, isWatchdogTimeout: true, message: '定位逾時' });
-    }, highAccTimeout + lowAccTimeout + 2200);
+      finishWithBestOrFallback({ code: 3, isWatchdogTimeout: true, message: '定位逾時' });
+    }, highAccTimeout + lowAccTimeout + 2500);
+
+    const handleStage1Pos = pos => {
+      if (settled || cancelled || stage !== 1) return;
+      const lat = pos && pos.coords ? Number(pos.coords.latitude) : NaN;
+      const lng = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      sampleCount += 1;
+      const accRank = getPosAccRank(pos);
+      const isBetter = !bestPos || accRank < bestAcc;
+      if (isBetter) {
+        bestPos = pos;
+        bestAcc = accRank;
+      }
+      if (useConvergence) {
+        if (Number.isFinite(accRank) && accRank <= targetAccuracy) {
+          finishSuccess(pos, {
+            fallbackLowAcc: false,
+            converged: true,
+            sampleCount,
+            elapsedMs: Date.now() - startedAt
+          });
+          return;
+        }
+        if (isBetter && onProgress) {
+          try {
+            onProgress(pos, {
+              acc: Number.isFinite(accRank) ? Math.round(accRank) : 0,
+              targetAccuracy,
+              sampleCount,
+              elapsedMs: Date.now() - startedAt
+            });
+          } catch (e) {}
+        }
+      } else {
+        finishSuccess(pos, {
+          fallbackLowAcc: false,
+          converged: Number.isFinite(accRank) && accRank <= targetAccuracy,
+          sampleCount,
+          elapsedMs: Date.now() - startedAt
+        });
+      }
+    };
+
+    const handleStage1Err = err => {
+      if (settled || cancelled || stage !== 1) return;
+      if (err && err.code === 1) {
+        finishError(err);
+        return;
+      }
+      if (err && (err.code === 3 || err.code === 2 || err.code === 0)) {
+        finishWithBestOrFallback(err);
+      } else {
+        finishError(err);
+      }
+    };
+
     try {
-      navigator.geolocation.getCurrentPosition(
-        pos => finishSuccess(pos, { fallbackLowAcc: false }),
-        err => {
-          if (settled || cancelled) return;
-          if (err && err.code === 1) {
-            finishError(err);
-            return;
-          }
-          if (stage === 1 && err && (err.code === 3 || err.code === 2 || err.code === 0)) {
-            startLowAccFallback(err);
-          } else {
-            finishError(err);
-          }
-        },
-        { enableHighAccuracy: true, timeout: highAccTimeout, maximumAge: highAccMaxAge }
-      );
+      if (useConvergence) {
+        watchId = navigator.geolocation.watchPosition(
+          handleStage1Pos,
+          handleStage1Err,
+          { enableHighAccuracy: true, timeout: highAccTimeout, maximumAge: highAccMaxAge }
+        );
+      } else {
+        navigator.geolocation.getCurrentPosition(
+          handleStage1Pos,
+          handleStage1Err,
+          { enableHighAccuracy: true, timeout: highAccTimeout, maximumAge: highAccMaxAge }
+        );
+      }
     } catch (e) {
       finishError(e);
     }
@@ -6791,6 +6914,7 @@
         if (settled || cancelled) return;
         cancelled = true;
         settled = true;
+        clearWatch();
         clearAllTimers();
         if (onStage) {
           try { onStage('cancelled', null); } catch (e) {}
@@ -6798,22 +6922,23 @@
       }
     };
   }
+  // v8.09：加入 5 分鐘時效檢查並補傳 accuracy，避免無限期沿用舊參考座標
   function ensureCurrentCoords(onReady, onFail) {
-    if (state.currentRefCoords) { onReady(state.currentRefCoords); return; }
+    if (getValidLastKnownCoordsInfo(300000)) { onReady(state.currentRefCoords); return; }
     if (!navigator.geolocation) { showToast('此瀏覽器不支援定位'); if (onFail) onFail(); return; }
     showToast('取得目前位置中...');
     getGeolocationWithFallback(
       pos => {
-        setCurrentRefCoords(pos.coords.latitude, pos.coords.longitude);
+        setCurrentRefCoords(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
         onReady(state.currentRefCoords);
       },
       () => { showToast('無法取得目前位置'); if (onFail) onFail(); },
-      6500
+      { highAccTimeout: 10000, lowAccTimeout: 6000, highAccMaxAge: 5000, lowAccMaxAge: 15000, targetAccuracy: 30 }
     );
   }
   function ensureCurrentCoordsAsync(timeoutMs) {
     return new Promise(resolve => {
-      if (state.currentRefCoords) { resolve(state.currentRefCoords); return; }
+      if (getValidLastKnownCoordsInfo(300000)) { resolve(state.currentRefCoords); return; }
       if (!navigator.geolocation) { resolve(null); return; }
       let settled = false;
       let geoHandle = null;
@@ -6823,13 +6948,13 @@
           if (geoHandle) geoHandle.cancel();
           resolve(null);
         }
-      }, timeoutMs || 9000);
+      }, timeoutMs || 12000);
       geoHandle = getGeolocationWithFallback(
         pos => {
           if (settled) return;
           settled = true;
           clearTimeout(timer);
-          setCurrentRefCoords(pos.coords.latitude, pos.coords.longitude);
+          setCurrentRefCoords(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
           resolve(state.currentRefCoords);
         },
         () => {
@@ -6838,7 +6963,7 @@
           clearTimeout(timer);
           resolve(null);
         },
-        6000
+        { highAccTimeout: Math.min(timeoutMs || 10000, 10000), lowAccTimeout: 5000, highAccMaxAge: 5000, lowAccMaxAge: 15000, targetAccuracy: 30 }
       );
     });
   }
@@ -8733,16 +8858,20 @@
     const item = state.locations.find(x => x.id === id);
     if (!item) return;
     if (!navigator.geolocation) { showToast('此瀏覽器不支援定位'); return; }
+    // v8.09：重定位依紀錄類型套用嚴格精度門檻（停車位 ±15m 目標 / 25m 警戒；一般 ±25m 目標 / 50m 警戒）
+    const isParkItem = item.tag === '停車';
+    const targetAcc = isParkItem ? 15 : 25;
+    const warnAcc = isParkItem ? 25 : 50;
     isRelocatingRecord = true;
-    showToast('🎯 重新定位中...');
+    showToast(isParkItem ? '🎯 停車位精準重定位中（目標 ±15m）...' : '🎯 重新精準定位中...');
     getGeolocationWithFallback(
       (pos, geoMeta) => {
         isRelocatingRecord = false;
         const lat = pos.coords.latitude.toFixed(6);
         const lng = pos.coords.longitude.toFixed(6);
         const acc = Math.round(pos.coords.accuracy || 0);
-        const isLowAcc = !!(geoMeta && geoMeta.fallbackLowAcc) || acc > 120;
-        setCurrentRefCoords(lat, lng);
+        const isLowAcc = !!(geoMeta && geoMeta.fallbackLowAcc) || (acc > 0 && acc > warnAcc);
+        setCurrentRefCoords(lat, lng, acc, { force: true });
         const snap = snapshotForUndo();
         item.lat = lat;
         item.lng = lng;
@@ -8787,7 +8916,7 @@
           showToast('❌ 重新定位失敗（訊號較弱或逾時）', '🔄 重試定位', () => relocateRecordInPlace(id), 5500);
         }
       },
-      { highAccTimeout: 7500, lowAccTimeout: 6500, highAccMaxAge: 0, lowAccMaxAge: 10000 }
+      { highAccTimeout: isParkItem ? 15000 : 12000, lowAccTimeout: 6500, highAccMaxAge: 0, lowAccMaxAge: 10000, targetAccuracy: targetAcc }
     );
   }
   function formatShareLocationText(item) {
@@ -11023,14 +11152,15 @@
     const cLon = parseFloat(rawItem.lon);
     if (!Number.isFinite(cLat) || !Number.isFinite(cLon)) return null;
     const dist = calcDistanceMeters(refLat, refLng, cLat, cLon);
-    const maxRadius = (Number.isFinite(radiusMeters) && radiusMeters > 0) ? radiusMeters : 50;
+    // v8.10：收緊反查鄰近地標／店家半徑（一般 35m、重要地標 55m、同門牌上限 45m），降低誤抓對街或隔壁門牌機率
+    const maxRadius = (Number.isFinite(radiusMeters) && radiusMeters > 0) ? radiusMeters : 35;
     const majorRadius = (Number.isFinite(majorRadiusMeters) && majorRadiusMeters > 0)
       ? Math.max(maxRadius, majorRadiusMeters)
-      : Math.max(maxRadius, 80);
+      : Math.max(maxRadius, 55);
     const targetHouse = normalizeHouseNumberText(targetAddrObj && targetAddrObj.house_number);
     const candHouse = normalizeHouseNumberText(rawItem.address && rawItem.address.house_number);
     const sameHouseNo = !!(targetHouse && candHouse && isSameHouseNumberMatch(candHouse, targetHouse));
-    const houseRadius = maxRadius <= 35 ? Math.max(maxRadius, 40) : 75;
+    const houseRadius = maxRadius <= 35 ? Math.max(maxRadius, 35) : 45;
     if (isAuxFacilityCandidate(rawItem)) return null;
     const cls = String(rawItem.class || '').toLowerCase();
     const typ = String(rawItem.type || '').toLowerCase();
@@ -11091,10 +11221,11 @@
     if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) return null;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
     if (parentSignal && parentSignal.aborted) return null;
-    const radiusMeters = (opts && Number.isFinite(opts.radiusMeters) && opts.radiusMeters > 0) ? Math.round(opts.radiusMeters) : 50;
+    // v8.10：預設收緊為一般 35m、重要地標 55m（避免抓到過遠地標）
+    const radiusMeters = (opts && Number.isFinite(opts.radiusMeters) && opts.radiusMeters > 0) ? Math.round(opts.radiusMeters) : 35;
     const majorRadiusMeters = (opts && Number.isFinite(opts.majorRadius) && opts.majorRadius > 0)
       ? Math.round(opts.majorRadius)
-      : Math.max(radiusMeters, 80);
+      : Math.max(radiusMeters, 55);
     const cacheKey = `${latNum.toFixed(5)},${lngNum.toFixed(5)}|r${radiusMeters}|m${majorRadiusMeters}`;
     if (nearbyPoiCache.has(cacheKey)) {
       const hit = nearbyPoiCache.get(cacheKey);
@@ -11351,7 +11482,8 @@
     let arcgisOk = false;
     let nomOk = false;
     const fetchOverpassHouseHits = async () => {
-      const overpassQl = `[out:json][timeout:3];(node(around:120,${latStr},${lngStr})["addr:housenumber"];way(around:120,${latStr},${lngStr})["addr:housenumber"];relation(around:120,${latStr},${lngStr})["addr:housenumber"];);out center tags 24;`;
+      // v8.10：補門牌搜尋半徑由 120m 收緊至 50m，避免補上百公尺外的門牌
+      const overpassQl = `[out:json][timeout:3];(node(around:50,${latStr},${lngStr})["addr:housenumber"];way(around:50,${latStr},${lngStr})["addr:housenumber"];relation(around:50,${latStr},${lngStr})["addr:housenumber"];);out center tags 24;`;
       const encodedQl = encodeURIComponent(overpassQl);
       for (let i = 0; i < OVERPASS_INTERPRETER_ENDPOINTS.length; i++) {
         if (sig && sig.aborted) return [];
@@ -11374,7 +11506,7 @@
             const houseStr = normalizeHouseDisplayText(tags['addr:housenumber'] || '');
             if (!houseStr) return;
             const dist = calcDistanceMeters(latNum, lngNum, eLat, eLon);
-            if (dist > 120) return;
+            if (dist > 50) return;
             const elCity = toTraditionalZhTw(translateEnTwAdminText(tags['addr:city'] || '', true));
             const elTown = toTraditionalZhTw(translateEnTwAdminText(tags['addr:district'] || tags['addr:suburb'] || '', true));
             const elRoad = stripTrailingTwPostcode(toTraditionalZhTw(translateEnTwRoadFragment(tags['addr:street'] || '')));
@@ -11386,10 +11518,10 @@
             let sc = -1;
             if (nameMatched) {
               sc = 220 - dist * 0.4 + (roadMatched ? 25 : 0);
-            } else if (roadMatched && dist <= 65) {
+            } else if (roadMatched && dist <= 40) {
               const hasDistinctPoi = !!(nameCandidates.length && (tags.amenity || tags.shop || tags.tourism || tags.office || tags.leisure));
               sc = (hasDistinctPoi ? 95 : 135) - dist * 0.6;
-            } else if (!candRoadKey && allowNearestFallback && dist <= 35) {
+            } else if (!candRoadKey && allowNearestFallback && dist <= 25) {
               sc = 75 - dist * 0.8;
             }
             if (sc >= 0) {
@@ -11400,6 +11532,7 @@
                 town: elTown || candTown,
                 postcode: String(tags['addr:postcode'] || '').trim(),
                 dist,
+                isApproxHouse: dist > 20,
                 score: sc,
                 source: 'overpass'
               });
@@ -11455,11 +11588,12 @@
           : 20;
         const revRoadKey = normalizeRoadCompareKey(revRoad, revCity, revTown);
         const roadMatched = !!(candRoadKey && revRoadKey && isCompatibleTwRoad(candRoad, revRoad, candCity, candTown, revCity, revTown));
+        // v8.10：ArcGIS 補門牌半徑同步收緊（同路 50m、無路名 25–30m）並標記近似門牌
         if (candRoadKey) {
           if (revRoadKey && !roadMatched) return [];
-          if (roadMatched && revDist > 120) return [];
-          if (!revRoadKey && revDist > 35) return [];
-        } else if (!allowNearestFallback || revDist > 45) {
+          if (roadMatched && revDist > 50) return [];
+          if (!revRoadKey && revDist > 25) return [];
+        } else if (!allowNearestFallback || revDist > 30) {
           return [];
         }
         const sc = roadMatched ? (150 - revDist * 0.5) : (85 - revDist * 0.7);
@@ -11470,6 +11604,7 @@
           town: revTown || candTown,
           postcode: String(a.Postal || '').trim(),
           dist: revDist,
+          isApproxHouse: revDist > 20,
           score: sc,
           source: 'arcgis_rev'
         }];
@@ -11503,15 +11638,16 @@
         const nomNameMatch = isSameNamedPoiTextMatch(candName, pickPreferredTraditionalName(data, ''));
         const nomRoadKey = normalizeRoadCompareKey(nomRoad, nomCity, nomTown);
         const roadMatched = !!(candRoadKey && nomRoadKey && isCompatibleTwRoad(candRoad, nomRoad, candCity, candTown, nomCity, nomTown));
+        // v8.10：Nominatim 補門牌半徑同步收緊（同路/同名 50m、無路名 25–30m）並標記近似門牌
         if (!nomNameMatch) {
           if (candRoadKey) {
             if (nomRoadKey && !roadMatched) return [];
-            if (roadMatched && nomDist > 120) return [];
-            if (!nomRoadKey && nomDist > 35) return [];
-          } else if (!allowNearestFallback || nomDist > 45) {
+            if (roadMatched && nomDist > 50) return [];
+            if (!nomRoadKey && nomDist > 25) return [];
+          } else if (!allowNearestFallback || nomDist > 30) {
             return [];
           }
-        } else if (nomDist > 120) {
+        } else if (nomDist > 50) {
           return [];
         }
         const sc = nomNameMatch ? (185 - nomDist * 0.4) : (roadMatched ? (140 - nomDist * 0.5) : (80 - nomDist * 0.7));
@@ -11522,6 +11658,7 @@
           town: nomTown || candTown,
           postcode: String(a.postcode || '').trim(),
           dist: nomDist,
+          isApproxHouse: nomDist > 20,
           score: sc,
           source: 'nominatim_rev'
         }];
@@ -12981,7 +13118,7 @@
           : '🔍 已定位地標，正在自動補齊缺漏的門牌號碼...';
         await Promise.race([
           Promise.all([
-            needsNearbyPoiEnrich ? enrichBareAddressCandidatesWithNearbyPoi(rankedItems, sig, { radiusMeters: 30, majorRadius: 80 }) : Promise.resolve(),
+            needsNearbyPoiEnrich ? enrichBareAddressCandidatesWithNearbyPoi(rankedItems, sig, { radiusMeters: 30, majorRadius: 55 }) : Promise.resolve(),
             needsHouseBackfillEnrich ? enrichNamedPoisMissingHouseNumber(rankedItems, sig, { maxCount: 3 }) : Promise.resolve()
           ]).catch(() => {}),
           new Promise(r => setTimeout(r, 3800))
@@ -13342,6 +13479,8 @@
         }
       }
       let finalAddress = address;
+      let isApproxHouse = false;
+      let houseDistMeters = 0;
       const hasRevHouse = /\d+(?:[-之]\d+)?\s*號/.test(finalAddress) || !!(mergedAddrObj && mergedAddrObj.house_number);
       if (!skipSecondaryEnrich && !budgetTimedOut && !hasRevHouse && placeName) {
         try {
@@ -13374,6 +13513,9 @@
             const patchedAddr = formatTwAddress(mergedAddrObj, finalAddress);
             if (patchedAddr && patchedAddr !== '無法解析詳細地址') {
               finalAddress = patchedAddr;
+              // v8.10：記錄補門牌是否為 20m–50m 近似值（僅作 UI 標示，不改動 address 本體以免影響導航與搜尋）
+              houseDistMeters = Math.round(Number(houseHit.dist) || 0);
+              isApproxHouse = !!(houseHit.isApproxHouse || houseDistMeters > 20);
             }
           }
         } catch (e) {}
@@ -13387,7 +13529,9 @@
         placeName,
         poiDisplayName,
         rawAddressObj: mergedAddrObj,
-        poiChecked: !skipSecondaryEnrich
+        poiChecked: !skipSecondaryEnrich,
+        isApproxHouse,
+        houseDistMeters
       };
       setBoundedCache(revGeoCache, cacheKey, result);
       return result;
@@ -13718,8 +13862,9 @@
           const lngNum = pos.coords.longitude;
           const lat = latNum.toFixed(6);
           const lng = lngNum.toFixed(6);
+          // v8.09：補傳真實定位誤差 accuracy，避免診斷面板與地圖誤差圈殘留舊數值
           const acc = Math.round(pos.coords.accuracy || 0);
-          setCurrentRefCoords(latNum, lngNum);
+          setCurrentRefCoords(latNum, lngNum, acc, { force: true });
           if (textEl) textEl.textContent = `已取得座標，反查地址中...`;
           if (metaEl) metaEl.textContent = `座標：${lat}, ${lng}${acc ? ` · ±${acc}m` : ''}，正在反查街道...`;
           let bestBaseGeo = null;
@@ -13782,9 +13927,13 @@
             textEl.classList.remove('is-placeholder');
             textEl.textContent = displayAddr;
           }
+          // v8.10：若門牌係由 20m–50m 內近似補得，於輔助說明欄提醒使用者
+          const approxHouseNote = (hasCleanAddr && geo && geo.isApproxHouse)
+            ? ` · 近似門牌（約 ${geo.houseDistMeters || 20}m）`
+            : '';
           if (metaEl) {
             metaEl.textContent = hasCleanAddr
-              ? `${geo.placeName ? `關聯地標：${geo.placeName} · ` : ''}座標：${lat}, ${lng}${acc ? ` · 精準度 ±${acc}m` : ''}`
+              ? `${geo.placeName ? `關聯地標：${geo.placeName} · ` : ''}座標：${lat}, ${lng}${acc ? ` · 精準度 ±${acc}m` : ''}${approxHouseNote}`
               : (isRateLimited
                 ? `圖資查詢伺服器忙碌中，暫緩約 ${cooldownSec} 秒後自動恢復，已保留座標${acc ? `（±${acc}m）` : ''}`
                 : `離線或網路較慢無法反查街道，改顯示經緯度座標${acc ? `（±${acc}m）` : ''}`);
@@ -13806,7 +13955,7 @@
             if ($('simpleAddrText')) $('simpleAddrText').textContent = displayAddr;
             if ($('simpleAddrMeta')) $('simpleAddrMeta').textContent = isRateLimited
               ? `圖資查詢忙碌中，約 ${cooldownSec} 秒後自動恢復${acc ? ` · 精準度約 ±${acc} 公尺` : ''}`
-              : (acc ? `定位精準度約 ±${acc} 公尺` : '');
+              : (`${acc ? `定位精準度約 ±${acc} 公尺` : ''}${approxHouseNote}`.replace(/^ · /, ''));
             if ($('simpleCopyAddrBtn')) {
               $('simpleCopyAddrBtn').style.display = hasCleanAddr ? 'inline-flex' : 'none';
               $('simpleCopyAddrBtn').disabled = !hasCleanAddr;
@@ -13886,16 +14035,26 @@
         showToast(`❌ ${isPermDenied ? reason : '定位逾時或訊號不足，可稍後重試'}`);
       },
       {
-        highAccTimeout: 6500,
+        highAccTimeout: 12000,
         lowAccTimeout: 6000,
-        highAccMaxAge: 15000,
-        lowAccMaxAge: 30000,
+        highAccMaxAge: 0,
+        lowAccMaxAge: 10000,
+        targetAccuracy: 25,
+        onProgress: (p, meta) => {
+          if (task.cancelled || activeCurrentAddrTask !== task) return;
+          if (meta && meta.acc > 0) {
+            const progMsg = `🎯 精準對焦中（目前 ±${meta.acc}m → 目標 ±${meta.targetAccuracy}m）...`;
+            if (textEl) textEl.textContent = progMsg;
+            if (metaEl) metaEl.textContent = `📡 正在收斂衛星訊號（可點「停止」取消）`;
+            if ($('simpleAddrMeta')) $('simpleAddrMeta').textContent = progMsg;
+          }
+        },
         onStage: stage => {
           if (task.cancelled || activeCurrentAddrTask !== task) return;
           if (stage === 'slow_gps') {
-            if (textEl) textEl.textContent = '室內訊號較弱，加速定位中...';
-            if (metaEl) metaEl.textContent = '📡 室內 GPS 訊號微弱，正在自動嘗試輔助定位（可點「停止」取消）';
-            if ($('simpleAddrMeta')) $('simpleAddrMeta').textContent = '📡 室內 GPS 訊號較弱，正在自動輔助定位...';
+            if (textEl) textEl.textContent = '衛星定位收斂中，請稍候...';
+            if (metaEl) metaEl.textContent = '📡 GPS 訊號較弱或正在冷啟動，繼續收斂中（可點「停止」取消）';
+            if ($('simpleAddrMeta')) $('simpleAddrMeta').textContent = '📡 正在等待衛星精準訊號...';
           } else if (stage === 'low_acc') {
             if (textEl) textEl.textContent = '改用網路輔助定位中...';
             if (metaEl) metaEl.textContent = '📶 已改用 Wi-Fi／基地台輔助定位（可點「停止」取消）';
@@ -14010,10 +14169,16 @@
     const lngNum = Number(coordPayload.lngNum);
     const lat = latNum.toFixed(6);
     const lng = lngNum.toFixed(6);
+    // v8.09：依紀錄類型收緊低精度警戒門檻（停車位 >25m、一般 >50m），並修正套用舊座標時不覆寫目前定位時間與精度
     const acc = Math.round(coordPayload.acc || 0);
-    const isLowAcc = !!(coordPayload.fallbackLowAcc) || acc > 120;
+    const warnThreshold = Number.isFinite(coordPayload.lowAccWarnThreshold)
+      ? coordPayload.lowAccWarnThreshold
+      : (ctx.chosenTag === '停車' ? 25 : 50);
     const isLastKnownFallback = !!coordPayload.lastKnownAgeText;
-    setCurrentRefCoords(latNum, lngNum);
+    const isLowAcc = !!(coordPayload.fallbackLowAcc) || (acc > 0 && acc > warnThreshold);
+    if (!isLastKnownFallback) {
+      setCurrentRefCoords(latNum, lngNum, acc, { force: true });
+    }
     const rawCustom = '';
     const normCustom = '';
     const rawParkSlot = '';
@@ -14045,14 +14210,15 @@
     const shortNow = extractClockTime(record.timestamp).slice(0, 5);
     let bgStatusMsg = '';
     if (isLastKnownFallback) {
-      bgStatusMsg = `📍 已套用${coordPayload.lastKnownAgeText}定位儲存「${record.note}」，正補查地址...${archNote}`;
+      const accLabel = acc > 0 ? ` · ±${acc}m` : '';
+      bgStatusMsg = `⚠️ 已套用${coordPayload.lastKnownAgeText}舊定位儲存「${record.note}」（${accLabel.replace(/^ · /, '') || '未含精度'}），正補查地址...${archNote}`;
       setRecordStatusMsg(bgStatusMsg, 0);
-      showToast(`📍 已使用${coordPayload.lastKnownAgeText}位置儲存「${record.note}」`);
+      showToast(`⚠️ 已使用${coordPayload.lastKnownAgeText}舊位置儲存「${record.note}」${accLabel}`, '🎯 重新定位', () => relocateRecordInPlace(record.id), 6500);
     } else if (isLowAcc) {
       bgStatusMsg = `⚠️ 已儲存「${record.note}」座標（±${acc}m 精度較低，正背景補查地址...）${archNote}`;
       setRecordStatusMsg(bgStatusMsg, 0);
       showToast(
-        `⚠️ 定位精度僅 ±${acc}m（可能受室內遮蔽影響）`,
+        `⚠️ ${ctx.chosenTag === '停車' ? '停車位' : ''}定位精度僅 ±${acc}m（建議高於 ±${warnThreshold}m）`,
         '🎯 高精度重試',
         () => relocateRecordInPlace(record.id),
         6500
@@ -14124,7 +14290,9 @@
       if (revFailed || !hasValidAddr) {
         setRecordStatusMsg(`⚠️ 已儲存「${liveRec.note}」座標（網路較慢未取得地址，已保留座標）${archNote}`, 5500);
       } else {
-        setRecordStatusMsg(`${isLowAcc ? '⚠️' : '✅'} 已紀錄「${liveRec.note}」（${shortNow}${acc ? ` · ±${acc}m` : ''}${isLowAcc ? ' 精度較低' : ''}）${archNote}`, 4500);
+        // v8.10：若補門牌屬 20m–50m 近似門牌，於狀態列一併提示
+        const approxTag = (geo && geo.isApproxHouse) ? ' · 近似門牌' : '';
+        setRecordStatusMsg(`${isLowAcc ? '⚠️' : '✅'} 已紀錄「${liveRec.note}」（${shortNow}${acc ? ` · ±${acc}m` : ''}${isLowAcc ? ' 精度較低' : ''}${approxTag}）${archNote}`, 4500);
       }
     });
   }
@@ -14180,10 +14348,11 @@
       }
       const ctx = (activeRecordGeoTask && activeRecordGeoTask.ctx) || buildRecordContextFromOpts(lastRecordRescueOpts || { isOneTap: true, tag: '行程', prefixLabel: '' });
       cancelActiveRecordGeo(true);
+      // v8.09：保留快取座標的真實誤差值，避免寫死 0 遺失精度資訊
       finalizeRecordWithCoords({
         latNum: recentInfo.lat,
         lngNum: recentInfo.lng,
-        acc: 0,
+        acc: recentInfo.acc || 0,
         fallbackLowAcc: true,
         lastKnownAgeText: recentInfo.ageText
       }, ctx);
@@ -14217,17 +14386,22 @@
     };
     lastRecordRescueOpts = opts || { isOneTap: false };
     clearRecordRescueBar();
+    // v8.09：依「記停車位」與一般紀錄套用不同衛星收斂目標與逾時，並強制取得最新座標（maximumAge: 0）
+    const isParkRecord = ctx.chosenTag === '停車' || ctx.prefixLabel === '停車';
+    const targetAcc = isParkRecord ? 15 : 25;
+    const warnAcc = isParkRecord ? 25 : 50;
+    const highTimeout = isParkRecord ? 15000 : 12000;
     isRecordingLocation = true;
     setRecordButtonsDisabled(true, '⏳ 定位中...');
-    setRecordStatusMsg(`⏳ 正在定位${ctx.prefixLabel ? `「${ctx.prefixLabel}」` : ''}...`, 0);
+    setRecordStatusMsg(`⏳ 正在精準定位${ctx.prefixLabel ? `「${ctx.prefixLabel}」` : ''}（目標 ±${targetAcc}m）...`, 0);
     const task = { cancelled: false, geoHandle: null, rescueShowTimer: null, ctx };
     activeRecordGeoTask = task;
     const showSlowRescue = stage => {
       if (task.cancelled || activeRecordGeoTask !== task) return;
       const recentInfo = getValidLastKnownCoordsInfo(1800000);
       const msg = stage === 'low_acc'
-        ? '📶 室內 GPS 訊號微弱，已自動改用 Wi-Fi／基地台輔助定位...'
-        : '⏳ 室內定位較慢，可繼續等候或選擇下方方式：';
+        ? '📶 GPS 訊號微弱，已自動改用 Wi-Fi／基地台輔助定位...'
+        : '⏳ 衛星訊號收斂較慢，可稍候更準確結果或選擇下方方式：';
       const lastBtn = recentInfo
         ? `<button type="button" class="btn-outline btn-xs" data-rescue-act="use-last-coords">📍 用上次位置（${esc(recentInfo.ageText)}）</button>`
         : '';
@@ -14236,7 +14410,7 @@
         false
       );
     };
-    task.rescueShowTimer = setTimeout(() => showSlowRescue('slow_gps'), 2200);
+    task.rescueShowTimer = setTimeout(() => showSlowRescue('slow_gps'), 3500);
     task.geoHandle = getGeolocationWithFallback(
       (pos, geoMeta) => {
         if (task.rescueShowTimer) { clearTimeout(task.rescueShowTimer); task.rescueShowTimer = null; }
@@ -14246,7 +14420,8 @@
           latNum: pos.coords.latitude,
           lngNum: pos.coords.longitude,
           acc: pos.coords.accuracy || 0,
-          fallbackLowAcc: !!(geoMeta && geoMeta.fallbackLowAcc)
+          fallbackLowAcc: !!(geoMeta && geoMeta.fallbackLowAcc),
+          lowAccWarnThreshold: warnAcc
         }, ctx);
       },
       err => {
@@ -14285,10 +14460,17 @@
         }
       },
       {
-        highAccTimeout: 6500,
+        highAccTimeout: highTimeout,
         lowAccTimeout: 6000,
-        highAccMaxAge: 15000,
-        lowAccMaxAge: 30000,
+        highAccMaxAge: 0,
+        lowAccMaxAge: 10000,
+        targetAccuracy: targetAcc,
+        onProgress: (p, meta) => {
+          if (task.cancelled || activeRecordGeoTask !== task) return;
+          if (meta && meta.acc > 0) {
+            setRecordStatusMsg(`🎯 精準對焦中（目前 ±${meta.acc}m → 目標 ±${meta.targetAccuracy}m）...`, 0);
+          }
+        },
         onStage: stage => {
           if (task.cancelled || activeRecordGeoTask !== task) return;
           if (stage === 'slow_gps' || stage === 'low_acc') {
@@ -16969,7 +17151,7 @@
           : '🔍 已定位地標，正在自動補齊缺漏的門牌號碼...';
         await Promise.race([
           Promise.all([
-            editNeedsNearbyPoi ? enrichBareAddressCandidatesWithNearbyPoi(ranked.items, sig, { radiusMeters: 30, majorRadius: 80 }) : Promise.resolve(),
+            editNeedsNearbyPoi ? enrichBareAddressCandidatesWithNearbyPoi(ranked.items, sig, { radiusMeters: 30, majorRadius: 55 }) : Promise.resolve(),
             editNeedsHouseBackfill ? enrichNamedPoisMissingHouseNumber(ranked.items, sig, { maxCount: 3 }) : Promise.resolve()
           ]).catch(() => {}),
           new Promise(r => setTimeout(r, 3600))
@@ -19930,7 +20112,7 @@ ${incomingApiUrl}
         const needHouse = topSlice.some(needsHouseNumberBackfillForNamedPoi);
         if (needPoi || needHouse) {
           await Promise.all([
-            needPoi ? enrichBareAddressCandidatesWithNearbyPoi(topSlice, sig, { radiusMeters: 30, majorRadius: 80 }) : Promise.resolve(),
+            needPoi ? enrichBareAddressCandidatesWithNearbyPoi(topSlice, sig, { radiusMeters: 30, majorRadius: 55 }) : Promise.resolve(),
             needHouse ? enrichNamedPoisMissingHouseNumber(topSlice, sig, { maxCount: 1 }) : Promise.resolve()
           ]).catch(() => {});
           if (batchSignal && batchSignal.aborted) return { aborted: true, usedNetwork: true, timedOut: false, netError: false, elapsedMs: Date.now() - startedAt };
@@ -21264,7 +21446,7 @@ ${incomingApiUrl}
         const lat = Number(pos.coords.latitude);
         const lng = Number(pos.coords.longitude);
         const acc = Math.round(pos.coords.accuracy || 0);
-        setCurrentRefCoords(lat, lng, acc);
+        setCurrentRefCoords(lat, lng, acc, { force: true });
         state.mapShowUserLoc = true;
         updateMapMarkers({ preserveViewport: true, openUserLocPopup: true });
         if (leafletMap) {
@@ -21277,7 +21459,7 @@ ${incomingApiUrl}
         setBusy(false);
         showToast('⚠️ 無法取得目前位置，請確認已開啟定位權限');
       },
-      10000
+      { highAccTimeout: 12000, lowAccTimeout: 6000, highAccMaxAge: 0, lowAccMaxAge: 10000, targetAccuracy: 25 }
     );
   }
   onEl('mapLocateMeBtn', 'click', locateUserOnMap);
