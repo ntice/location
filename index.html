@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.28｜更新日期：2026-12-21｜由 v8.27 升級：全站介面正式化與流暢度優化（6 項全數完成）：1) #page-map 頁首精簡只留標題與返回鈕，定位與底圖收斂為單行控制條釋放地圖高度；2) #routeOrderModal 統一新版路線工具列、導航主按鈕與右上關閉鍵；3) #page-tools 主卡聚焦匯出／匯入雙主鍵，其餘進階工具與完整性檢查收進折疊區並潤飾正式文案；4) 全站子頁返回文案統一為「← 返回」；5) #page-trash 摘要精簡為單行、搜尋欄改為 ≥3 筆才顯示；6) 補齊 6 個彈窗 aria-labelledby 並放大清除小叉鈕觸控範圍至 30px -->
+<!-- 位置紀錄工作台 v8.29｜更新日期：2026-12-22｜由 v8.28 升級：新增 GPS 定位誤差（item.accuracy）介面顯示與分色提醒：1) 已儲存紀錄展開詳情顯示 📡 ±Xm（精簡收合模式保持隱藏）；2) 地圖彈窗同步顯示誤差標籤；3) 依誤差自動分色（≤10m 綠／11–30m 灰／>30m 淡橘提示可微調）；4) 編輯視窗座標欄下方新增唯讀「當時 GPS 誤差」參考提示（若手動拖曳微調則顯示已手動微調） -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.28</title>
+  <title>位置紀錄工作台 v8.29</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.28" />
+  <meta property="og:title" content="位置紀錄工作台 v8.29" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -830,6 +830,17 @@
   .missing-coord-badge.is-static { cursor: default; }
   /* v8.14：「已手動微調」標籤（紀錄卡片） */
   .manual-adjusted-badge { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; line-height: 1.25; vertical-align: middle; }
+  /* v8.29：GPS 紀錄當下誤差標籤（≤10m 綠／11-30m 中性灰／>30m 淡橘提醒） */
+  .gps-acc-badge, .map-popup-acc-tag { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 5px; font-size: 0.69rem; font-weight: 700; line-height: 1.32; border: 1px solid transparent; white-space: nowrap; }
+  .gps-acc-badge.is-good, .map-popup-acc-tag.is-good { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+  .gps-acc-badge.is-mid, .map-popup-acc-tag.is-mid { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+  .gps-acc-badge.is-weak, .map-popup-acc-tag.is-weak { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+  .map-popup-acc-tag { margin-top: 2px; width: fit-content; }
+  .edit-acc-meta-hint { margin-top: 5px; font-size: 0.74rem; font-weight: 700; padding: 4px 8px; border-radius: 7px; border: 1px solid transparent; line-height: 1.35; }
+  .edit-acc-meta-hint.is-good { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+  .edit-acc-meta-hint.is-mid { background: #f8fafc; color: #475569; border-color: #cbd5e1; }
+  .edit-acc-meta-hint.is-weak { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+  .edit-acc-meta-hint.is-manual { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
   /* v8.15：精簡收合列表標題後方的迷你微調圖示（僅收合精簡模式顯示，避免與展開後標籤重複） */
   .manual-adjusted-mini-ico { display: none; margin-left: 4px; font-size: 0.85em; vertical-align: baseline; }
   #recordList.compact-record-view .record-item:not(.is-expanded) .manual-adjusted-mini-ico { display: inline; }
@@ -1538,7 +1549,8 @@
   #recordList.compact-record-view .record-item:not(.is-expanded) .record-bottom-acts,
   #recordList.compact-record-view .record-item:not(.is-expanded) .anchor-meta-line,
   #recordList.compact-record-view .record-item:not(.is-expanded) .missing-coord-badge,
-  #recordList.compact-record-view .record-item:not(.is-expanded) .manual-adjusted-badge { display: none !important; }
+  #recordList.compact-record-view .record-item:not(.is-expanded) .manual-adjusted-badge,
+  #recordList.compact-record-view .record-item:not(.is-expanded) .gps-acc-badge { display: none !important; }
   #recordList.compact-record-view .record-item:not(.is-expanded) .anchor-card-body { gap: 8px !important; align-items: center !important; }
   #recordList.compact-record-view .record-item:not(.is-expanded) .anchor-card-main { gap: 2px !important; }
   #recordList.compact-record-view .record-item:not(.is-expanded) .record-title { white-space: normal !important; overflow: visible !important; line-height: 1.32 !important; cursor: pointer; }
@@ -2488,7 +2500,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.28</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.29</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -3540,6 +3552,7 @@
             <button id="editDragMapCoordBtn" class="btn-outline btn-xs" type="button" title="前往內建地圖拖曳圖釘微調座標">🎯 拖曳微調</button>
             <button id="editSearchCoordBtn" class="btn-primary btn-xs" type="button">🔍 查座標</button>
           </div>
+          <div id="editAccuracyMetaHint" class="edit-acc-meta-hint" style="display:none;" aria-live="polite"></div>
         </div>
         <div id="editStopGeoSearchRow" style="display:none; margin-bottom:6px;">
           <button id="editStopGeoSearchBtn" class="btn-danger btn-xs w-full" type="button">⏹ 停止搜尋座標</button>
@@ -4100,7 +4113,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.28';
+  const APP_VERSION = 'v8.29';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -17092,15 +17105,19 @@
       const icon = L.divIcon({ className: '', html: pinHtml, iconSize: [28, 28], iconAnchor: [14, 14] });
       const { preferredHref, preferredSchemeHref } = getItemNavAndMapLinks(item);
       const slotLine = item.parkSlot ? `<span class="map-popup-slot">🅿️ 車格：${esc(item.parkSlot)}</span>` : '';
-      // v8.14：手動拖曳微調後的座標於地圖彈窗顯示識別標籤
+      // v8.14／v8.29：手動拖曳微調或 GPS 定位誤差於地圖彈窗顯示識別標籤
       const manualLine = (item.manualAdjusted && !item.cloudSynced) ? '<span class="map-popup-manual-tag">🎯 已手動微調</span>' : '';
+      const popupAccMeta = (!manualLine && typeof formatRecordAccuracyMeta === 'function') ? formatRecordAccuracyMeta(item) : null;
+      const accLine = (popupAccMeta && popupAccMeta.type === 'gps')
+        ? `<span class="map-popup-acc-tag ${popupAccMeta.cls}" title="${esc(popupAccMeta.title)}">${esc(popupAccMeta.label)}</span>`
+        : '';
       const overlapLine = grp.count > 1
         ? `<span class="map-popup-overlap"><span>📍 此座標共 ${grp.count} 筆重疊${bothSources ? '（含已儲存與共編）' : ''}（${grp.slotIdx + 1}/${grp.count}）</span><button type="button" class="map-overlap-next-btn" data-map-act="next-overlap" data-overlap-key="${esc(grp.groupKey || '')}" data-overlap-idx="${grp.slotIdx}">下一筆 ▸</button></span>`
         : '';
       const popupHtml = `
         <div class="map-popup-box">
           <b class="map-popup-title">${useSelectionScope ? `${orderIdx + 1}. ` : `${esc(st.icon)} `}${esc(item.note)}${item.cloudSynced ? '<span class="map-popup-cloud-tag">☁️ 共編</span>' : ''}</b>
-          ${slotLine}${manualLine}
+          ${slotLine}${manualLine}${accLine}
           <span class="map-popup-addr">${esc(getCleanRecordAddress(item) || `${lat.toFixed(5)}, ${lng.toFixed(5)}`)}</span>
           ${overlapLine}
           <div class="map-popup-actions">
@@ -17583,6 +17600,13 @@
     const manualAdjustedMiniIco = isManualAdjustedVisual
       ? '<span class="manual-adjusted-mini-ico" title="已手動微調座標" aria-label="已手動微調座標">🎯</span>'
       : '';
+    // v8.29：展開卡片顯示當時 GPS 誤差標籤（手動微調或無座標時隱藏）
+    const cardAccMeta = (!isMissingCoord && !isManualAdjustedVisual && typeof formatRecordAccuracyMeta === 'function')
+      ? formatRecordAccuracyMeta(item)
+      : null;
+    const gpsAccBadge = (cardAccMeta && cardAccMeta.type === 'gps')
+      ? `<span class="gps-acc-badge ${cardAccMeta.cls}" title="${esc(cardAccMeta.title)}">${esc(cardAccMeta.label)}</span>`
+      : '';
     const fullMetaTail = [
       fullTimeSpan,
       anchorSlotHtml,
@@ -17590,6 +17614,7 @@
       missingCoordBadge,
       approxCoordBadge,
       manualAdjustedBadge,
+      gpsAccBadge,
       anchorDistHtml
     ].filter(Boolean).join('');
     const bottomInfoHtml = `
@@ -18355,6 +18380,24 @@
     state.editingOverwriteConfirmed = false;
     syncEditCrossTabWarnBar(null);
   }
+  // v8.29：統一計算並格式化紀錄之定位精準度分級資訊（供列表展開、地圖彈窗、編輯視窗共用）
+  function formatRecordAccuracyMeta(item) {
+    if (!item || typeof item !== 'object') return null;
+    if (item.manualAdjusted && !item.cloudSynced) {
+      return { type: 'manual', cls: 'is-manual', label: '🎯 已手動微調', desc: '已手動拖曳微調', title: '此紀錄座標已經過手動拖曳微調校正' };
+    }
+    const rawAcc = Number(item.accuracy);
+    if (!Number.isFinite(rawAcc) || rawAcc <= 0) return null;
+    const acc = Math.round(rawAcc);
+    if (acc <= 0) return null;
+    if (acc <= 10) {
+      return { type: 'gps', acc, tier: 'good', cls: 'is-good', label: `📡 ±${acc}m`, desc: '精準', title: `當時 GPS 定位精準（誤差 ±${acc}m）` };
+    }
+    if (acc <= 30) {
+      return { type: 'gps', acc, tier: 'mid', cls: 'is-mid', label: `📡 ±${acc}m`, desc: '一般', title: `當時 GPS 一般定位（誤差 ±${acc}m）` };
+    }
+    return { type: 'gps', acc, tier: 'weak', cls: 'is-weak', label: `📡 ±${acc}m`, desc: '誤差較大，建議可至地圖微調', title: `當時 GPS 誤差較大（±${acc}m），建議可至地圖微調座標` };
+  }
   function openEditModal(id, opts) {
     const item = state.locations.find(x => x.id === id);
     if (!item) return;
@@ -18389,6 +18432,22 @@
     $('editAddress').value = item.address;
     $('editSlot').value = item.parkSlot || '';
     $('editCoords').value = hasValidCoords(item.lat, item.lng) ? `${item.lat}, ${item.lng}` : '';
+    const editAccHint = $('editAccuracyMetaHint');
+    if (editAccHint) {
+      const editAccMeta = formatRecordAccuracyMeta(item);
+      if (editAccMeta && editAccMeta.type === 'manual') {
+        editAccHint.className = 'edit-acc-meta-hint is-manual';
+        editAccHint.textContent = '🎯 座標已手動拖曳微調校正';
+        editAccHint.style.display = 'block';
+      } else if (editAccMeta && editAccMeta.type === 'gps') {
+        editAccHint.className = `edit-acc-meta-hint ${editAccMeta.cls}`;
+        editAccHint.textContent = `📡 當時 GPS 誤差：±${editAccMeta.acc}m（${editAccMeta.desc}）`;
+        editAccHint.style.display = 'block';
+      } else {
+        editAccHint.style.display = 'none';
+        editAccHint.textContent = '';
+      }
+    }
     if ($('editPinnedChk')) $('editPinnedChk').checked = !!item.pinned;
     if ($('editArchivedChk')) $('editArchivedChk').checked = !!item.archived;
     renderEditActionsPane(item);
