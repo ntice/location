@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.19｜更新日期：2026-12-21｜由 v8.18 升級：緊急修復啟動時因垃圾桶彈窗過早呼叫 bindModalDismiss() 觸發 modalCleanupHandlers 初始化前存取例外（TDZ ReferenceError），導致後半段按鈕事件全部未綁定之問題；將垃圾桶事件綁定移至 modalCleanupHandlers 初始化之後 -->
+<!-- 位置紀錄工作台 v8.21｜更新日期：2026-12-21｜由 v8.20 升級：垃圾桶多選操作列（#trashBatchBar）改為黏性置頂（position: sticky），往下捲動長清單時仍可隨時操作「全選／還原所選／刪除所選」 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.19</title>
+  <title>位置紀錄工作台 v8.21</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.19" />
+  <meta property="og:title" content="位置紀錄工作台 v8.21" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -1201,6 +1201,7 @@
   html.ui-simple #page-record { display: none !important; }
   html.ui-simple #mobileThumbDock { display: none !important; }
   html.ui-simple:not(.ui-simple-subpage) #page-list,
+  html.ui-simple:not(.ui-simple-subpage) #page-trash,
   html.ui-simple:not(.ui-simple-subpage) #page-cloud,
   html.ui-simple:not(.ui-simple-subpage) #page-map,
   html.ui-simple:not(.ui-simple-subpage) #page-tools { display: none !important; }
@@ -1701,21 +1702,43 @@
   @media (max-width: 430px) {
     html.ui-simple #page-list .trash-header-btn { min-height: 34px; height: 34px; min-width: 34px; padding: 0 6px; font-size: 0.88rem; }
   }
+  /* v8.20：獨立垃圾桶頁面（緊湊橫向列表＋多選工具列） */
+  .trash-page-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .trash-page-head-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
   .trash-search-wrap { position: relative; margin-bottom: 8px; }
   .trash-search-wrap input { width: 100%; padding: 7px 10px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 0.88rem; background: #f8fafc; }
-  .trash-list-box { max-height: min(52vh, 380px); overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px; }
-  .trash-empty-state { text-align: center; padding: 24px 12px; color: #64748b; font-size: 0.88rem; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; }
-  .trash-item-card { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 4px; }
-  .trash-item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .trash-item-title { font-weight: 800; font-size: 0.93rem; color: #0f172a; word-break: break-word; flex: 1; min-width: 0; }
-  .trash-item-tag { display: inline-block; flex-shrink: 0; padding: 1px 6px; border-radius: 999px; background: #e2e8f0; color: #334155; font-size: 0.72rem; font-weight: 700; }
-  .trash-item-addr { font-size: 0.8rem; color: #475569; word-break: break-word; line-height: 1.32; }
-  .trash-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.74rem; color: #64748b; }
-  .trash-item-days { padding: 1px 6px; border-radius: 5px; background: #e0f2fe; color: #0369a1; font-weight: 700; }
+  /* v8.21：垃圾桶多選操作列改為黏性置頂（避開頂部 .top-bar 與瀏海安全區），長清單捲動時仍可隨時操作 */
+  .trash-batch-bar { position: sticky; top: calc(56px + env(safe-area-inset-top, 0px)); z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 7px 9px; margin-bottom: 8px; border-radius: 10px; background: rgba(241, 245, 249, 0.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid #cbd5e1; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+  .trash-batch-left { display: inline-flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; color: #1e293b; }
+  .trash-sel-all-lbl { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+  .trash-sel-all-lbl input, .trash-sel-chk { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; margin: 0; flex-shrink: 0; }
+  .trash-sel-count { color: #0369a1; font-size: 0.8rem; font-weight: 800; }
+  .trash-batch-acts { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .trash-list-box { display: flex; flex-direction: column; gap: 5px; }
+  .trash-empty-state { text-align: center; padding: 28px 12px; color: #64748b; font-size: 0.9rem; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; }
+  .trash-item-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; border: 1px solid #e2e8f0; background: #fff; border-radius: 10px; padding: 7px 8px; transition: background 0.12s ease, border-color 0.12s ease; }
+  .trash-item-card.is-selected { background: #eff6ff; border-color: #93c5fd; }
+  .trash-item-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+  .trash-item-row1 { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .trash-item-title { font-weight: 800; font-size: 0.9rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+  .trash-item-card.is-expanded .trash-item-title { white-space: normal; word-break: break-word; }
+  .trash-item-tag { display: inline-block; flex-shrink: 0; padding: 0 5px; border-radius: 999px; background: #e2e8f0; color: #334155; font-size: 0.68rem; font-weight: 700; line-height: 1.4; }
+  .trash-item-days { flex-shrink: 0; padding: 0 5px; border-radius: 5px; background: #e0f2fe; color: #0369a1; font-size: 0.68rem; font-weight: 700; line-height: 1.4; }
   .trash-item-days.is-expiring { background: #fef3c7; color: #b45309; }
-  .trash-item-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 2px; }
+  .trash-item-addr { font-size: 0.78rem; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.28; }
+  .trash-item-card.is-expanded .trash-item-addr { white-space: normal; word-break: break-word; }
+  .trash-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 0.7rem; color: #64748b; line-height: 1.2; }
+  .trash-item-acts { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .trash-ico-btn { width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.88rem; cursor: pointer; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; }
+  .trash-ico-btn:hover { background: #e2e8f0; }
+  .trash-ico-btn.is-danger { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+  .trash-ico-btn.is-danger:hover { background: #fee2e2; }
   .trash-footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #e2e8f0; }
   .trash-footer-acts { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  @media (max-width: 400px) {
+    .trash-item-card { gap: 6px; padding: 6px 7px; }
+    .trash-ico-btn { width: 30px; height: 30px; min-height: 30px; font-size: 0.82rem; }
+  }
 
   #searchAndDetailForm .current-addr-box { margin-top: 0; margin-bottom: 9px; }
   #simpleQuickNavSection.is-empty-compact { padding: 10px 13px; }
@@ -2316,7 +2339,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.19</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.21</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -2698,6 +2721,39 @@
       <div id="loadMoreBox"></div>
     </div>
     </div>
+    </div>
+  </section>
+  <!-- v8.20：獨立垃圾桶頁面（取代浮動彈窗，緊湊列表＋多選批次還原／刪除） -->
+  <section id="page-trash" class="page" aria-label="垃圾桶（已刪除紀錄）">
+    <div class="card">
+      <div class="trash-page-head">
+        <div class="trash-page-head-left">
+          <button id="trashBackToListBtn" class="btn-outline btn-xs" type="button">← 返回紀錄</button>
+          <span class="section-title">🗑️ 垃圾桶</span>
+          <span id="trashPageCountBadge" class="record-list-count-badge">0 筆</span>
+        </div>
+      </div>
+      <div id="trashSummaryHint" class="help-text" style="margin:0 0 8px;">刪除的本機紀錄將保留 30 天（上限 200 筆），逾期自動清除。點列可展開完整地址，還原不覆蓋「我的最愛」。</div>
+      <div id="trashSearchWrap" class="trash-search-wrap" style="display:none;">
+        <input type="text" id="trashSearchInput" placeholder="搜尋垃圾桶中的名稱、地址、分類或刪除來源..." autocomplete="off">
+      </div>
+      <div id="trashBatchBar" class="trash-batch-bar" style="display:none;">
+        <div class="trash-batch-left">
+          <label class="trash-sel-all-lbl"><input type="checkbox" id="trashSelectAllChk"> 全選</label>
+          <span id="trashSelectedCountText" class="trash-sel-count">已選 0 筆</span>
+        </div>
+        <div class="trash-batch-acts">
+          <button id="trashRestoreSelectedBtn" class="btn-primary btn-xs" type="button" disabled>↩️ 還原所選</button>
+          <button id="trashPurgeSelectedBtn" class="btn-danger-solid btn-xs" type="button" disabled>🗑️ 刪除所選</button>
+        </div>
+      </div>
+      <div id="trashListBox" class="trash-list-box"></div>
+      <div class="trash-footer-row">
+        <button id="trashRestoreAllBtn" class="btn-outline btn-xs" type="button" disabled>↩️ 全部還原</button>
+        <div class="trash-footer-acts">
+          <button id="trashEmptyAllBtn" class="btn-danger-solid btn-xs" type="button" disabled>🔥 清空垃圾桶</button>
+        </div>
+      </div>
     </div>
   </section>
   <section id="page-cloud" class="page">
@@ -3725,26 +3781,6 @@
     </div>
   </div>
 </div>
-<!-- v8.18：垃圾桶（已刪除紀錄）彈窗 -->
-<div id="trashModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle">
-  <div class="modal-card" style="max-width:480px;">
-    <div class="section-head" style="margin-bottom:6px;">
-      <div id="trashModalTitle" class="modal-title m-0">🗑️ 垃圾桶（已刪除紀錄）</div>
-      <button id="closeTrashModalBtn" class="btn-outline btn-xs" type="button">✕ 關閉</button>
-    </div>
-    <div id="trashSummaryHint" class="help-text" style="margin:0 0 8px;">刪除的本機紀錄將保留 30 天（上限 200 筆），逾期自動清除。還原時僅還原紀錄本體，不會覆蓋目前「我的最愛」。</div>
-    <div id="trashSearchWrap" class="trash-search-wrap" style="display:none;">
-      <input type="text" id="trashSearchInput" placeholder="搜尋垃圾桶中的名稱、地址或刪除來源..." autocomplete="off">
-    </div>
-    <div id="trashListBox" class="trash-list-box"></div>
-    <div class="trash-footer-row">
-      <button id="trashRestoreAllBtn" class="btn-primary btn-xs" type="button" disabled>↩️ 全部還原</button>
-      <div class="trash-footer-acts">
-        <button id="trashEmptyAllBtn" class="btn-danger-solid btn-xs" type="button" disabled>🔥 清空垃圾桶</button>
-      </div>
-    </div>
-  </div>
-</div>
 <div id="confirmActionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmActionTitle">
   <div class="modal-card" style="max-width:390px;">
     <div id="confirmActionTitle" class="modal-title" style="color:var(--danger);">⚠️ 確認執行操作</div>
@@ -3838,8 +3874,8 @@
   };
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
-  // v8.19：同步更新版號常數
-  const APP_VERSION = 'v8.19';
+  // v8.21：同步更新版號常數
+  const APP_VERSION = 'v8.21';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -4871,7 +4907,7 @@
       opts = { ...(opts || {}), toolsTab: 'prefs' };
     }
     if (settings && settings.simpleMode) {
-      state.simpleSubPage = (pageId === 'page-list' || pageId === 'page-cloud' || pageId === 'page-map' || pageId === 'page-tools') ? pageId : 'home';
+      state.simpleSubPage = (pageId === 'page-list' || pageId === 'page-trash' || pageId === 'page-cloud' || pageId === 'page-map' || pageId === 'page-tools') ? pageId : 'home';
       if (document.documentElement) {
         document.documentElement.classList.toggle('ui-simple-subpage', state.simpleSubPage !== 'home');
       }
@@ -4921,7 +4957,7 @@
     }
     const onListWithSelect = pageId === 'page-list' && state.selectMode;
     const onCloudWithSelect = pageId === 'page-cloud' && typeof cloudSelectMode !== 'undefined' && cloudSelectMode;
-    document.querySelectorAll('.tab-btn[data-page]').forEach(b => b.classList.toggle('active', b.getAttribute('data-page') === pageId));
+    document.querySelectorAll('.tab-btn[data-page]').forEach(b => b.classList.toggle('active', b.getAttribute('data-page') === (pageId === 'page-trash' ? 'page-list' : pageId)));
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
     if (pageId === 'page-tools') {
       const isSimple = !!(settings && settings.simpleMode);
@@ -4932,6 +4968,11 @@
       if (typeof syncImportTradNormPrompt === 'function') syncImportTradNormPrompt();
       if (typeof switchToolsTab === 'function') switchToolsTab((opts && opts.toolsTab) || 'backup');
       if (typeof setToolsMaintExpanded === 'function') setToolsMaintExpanded(false);
+    }
+    if (pageId === 'page-trash' && typeof renderTrashPage === 'function') {
+      renderTrashPage();
+    } else if (pageId !== 'page-trash' && typeof clearTrashSelection === 'function') {
+      clearTrashSelection();
     }
     if (pageId === 'page-cloud' && typeof renderCloudTabView === 'function') {
       renderCloudTabView();
@@ -17875,7 +17916,16 @@
       copyTextSafe(item.note || '未命名地點', `📋 無地址與座標，已複製名稱：${item.note || '未命名地點'}`);
     }
   }
-  // v8.18：垃圾桶（已刪除本機紀錄）載入、逾期自動清理、入桶與還原邏輯
+  // v8.20：垃圾桶（獨立頁面・緊湊列表・多選批次還原／永久刪除）狀態與輔助函式
+  const trashSelectedIds = new Set();
+  const trashExpandedIds = new Set();
+  function isTrashPageActive() {
+    const el = $('page-trash');
+    return !!(el && el.classList.contains('active'));
+  }
+  function clearTrashSelection() {
+    trashSelectedIds.clear();
+  }
   function purgeExpiredTrashItems(list) {
     const now = Date.now();
     const maxAgeMs = TRASH_RETENTION_DAYS * 86400 * 1000;
@@ -17917,16 +17967,20 @@
   function syncTrashBtnBadge() {
     const btn = $('openTrashModalBtn');
     const badge = $('trashBtnCountBadge');
+    const pageBadge = $('trashPageCountBadge');
     const cnt = Array.isArray(state.trash) ? state.trash.length : 0;
     if (btn) {
       btn.classList.toggle('is-empty', cnt === 0);
       btn.title = cnt > 0
-        ? `查看垃圾桶（目前 ${cnt} 筆已刪除紀錄，保留 ${TRASH_RETENTION_DAYS} 天）`
-        : `查看垃圾桶（目前是空的，刪除紀錄會保留 ${TRASH_RETENTION_DAYS} 天）`;
+        ? `開啟垃圾桶（目前 ${cnt} 筆已刪除紀錄，保留 ${TRASH_RETENTION_DAYS} 天）`
+        : `開啟垃圾桶（目前是空的，刪除紀錄會保留 ${TRASH_RETENTION_DAYS} 天）`;
     }
     if (badge) {
       badge.style.display = cnt > 0 ? 'inline-flex' : 'none';
       badge.textContent = cnt > 99 ? '99+' : String(cnt);
+    }
+    if (pageBadge) {
+      pageBadge.textContent = `${cnt} 筆`;
     }
   }
   function moveRecordsToTrash(items, reasonLabel) {
@@ -17949,12 +18003,13 @@
   function removeIdsFromTrash(ids) {
     if (!ids || !ids.length || !Array.isArray(state.trash) || !state.trash.length) return;
     const idSet = new Set(ids);
+    idSet.forEach(id => { trashSelectedIds.delete(id); trashExpandedIds.delete(id); });
     const next = state.trash.filter(it => it && !idSet.has(it.id));
     if (next.length !== state.trash.length) {
       state.trash = next;
       persistTrash();
       syncTrashBtnBadge();
-      if ($('trashModal') && $('trashModal').classList.contains('show')) renderTrashModal();
+      if (isTrashPageActive()) renderTrashPage();
     }
   }
   function restoreTrashItemToLocations(trashItem) {
@@ -17972,11 +18027,45 @@
     if (days <= 0) return { text: '今天到期', expiring: true };
     return { text: `剩 ${days} 天`, expiring: days <= 3 };
   }
-  function renderTrashModal() {
+  function getFilteredTrashItems() {
+    const list = Array.isArray(state.trash) ? state.trash : [];
+    const searchInput = $('trashSearchInput');
+    const q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(it => {
+      const hay = [it.note, it.address, it.tag, it.deletedReason, it.lat, it.lng].filter(Boolean).join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  function syncTrashSelectionUI(filteredItems) {
+    const filtered = Array.isArray(filteredItems) ? filteredItems : getFilteredTrashItems();
+    const validIds = new Set((state.trash || []).map(it => it && it.id).filter(Boolean));
+    Array.from(trashSelectedIds).forEach(id => { if (!validIds.has(id)) trashSelectedIds.delete(id); });
+    const selCount = trashSelectedIds.size;
+    const allChk = $('trashSelectAllChk');
+    const countEl = $('trashSelectedCountText');
+    const restoreSelBtn = $('trashRestoreSelectedBtn');
+    const purgeSelBtn = $('trashPurgeSelectedBtn');
+    if (allChk) {
+      const visibleAllSelected = filtered.length > 0 && filtered.every(it => trashSelectedIds.has(it.id));
+      allChk.checked = visibleAllSelected;
+      allChk.indeterminate = !visibleAllSelected && filtered.some(it => trashSelectedIds.has(it.id));
+    }
+    if (countEl) countEl.textContent = `已選 ${selCount} 筆`;
+    if (restoreSelBtn) {
+      restoreSelBtn.disabled = selCount === 0;
+      restoreSelBtn.textContent = selCount > 0 ? `↩️ 還原所選(${selCount})` : '↩️ 還原所選';
+    }
+    if (purgeSelBtn) {
+      purgeSelBtn.disabled = selCount === 0;
+      purgeSelBtn.textContent = selCount > 0 ? `🗑️ 刪除所選(${selCount})` : '🗑️ 刪除所選';
+    }
+  }
+  function renderTrashPage() {
     const box = $('trashListBox');
     const hint = $('trashSummaryHint');
     const searchWrap = $('trashSearchWrap');
-    const searchInput = $('trashSearchInput');
+    const batchBar = $('trashBatchBar');
     const restoreAllBtn = $('trashRestoreAllBtn');
     const emptyAllBtn = $('trashEmptyAllBtn');
     if (!box) return;
@@ -17989,28 +18078,29 @@
     const total = state.trash.length;
     if (hint) {
       hint.textContent = total > 0
-        ? `目前共 ${total} 筆已刪除紀錄（保留 ${TRASH_RETENTION_DAYS} 天／上限 ${TRASH_MAX_ITEMS} 筆）。還原僅救回紀錄本體，不會覆蓋目前「我的最愛」。`
-        : `刪除的本機紀錄將保留 ${TRASH_RETENTION_DAYS} 天（上限 ${TRASH_MAX_ITEMS} 筆），逾期自動清除。還原時僅還原紀錄本體，不會覆蓋目前「我的最愛」。`;
+        ? `共 ${total} 筆（保留 ${TRASH_RETENTION_DAYS} 天／上限 ${TRASH_MAX_ITEMS} 筆）。點列可展開完整地址，還原不覆蓋「我的最愛」。`
+        : `刪除的本機紀錄將保留 ${TRASH_RETENTION_DAYS} 天（上限 ${TRASH_MAX_ITEMS} 筆），逾期自動清除。`;
     }
     if (searchWrap) searchWrap.style.display = total > 0 ? 'block' : 'none';
+    if (batchBar) batchBar.style.display = total > 0 ? 'flex' : 'none';
     if (restoreAllBtn) restoreAllBtn.disabled = total === 0;
     if (emptyAllBtn) emptyAllBtn.disabled = total === 0;
     if (total === 0) {
+      trashSelectedIds.clear();
+      trashExpandedIds.clear();
+      syncTrashSelectionUI([]);
       box.innerHTML = '<div class="trash-empty-state">🗑️ 垃圾桶目前是空的</div>';
       return;
     }
-    const q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
-    const filtered = q
-      ? state.trash.filter(it => {
-          const hay = [it.note, it.address, it.tag, it.deletedReason, it.lat, it.lng].filter(Boolean).join(' ').toLowerCase();
-          return hay.includes(q);
-        })
-      : state.trash;
+    const filtered = getFilteredTrashItems();
+    syncTrashSelectionUI(filtered);
     if (!filtered.length) {
       box.innerHTML = '<div class="trash-empty-state">找不到符合搜尋關鍵字的已刪除紀錄</div>';
       return;
     }
     box.innerHTML = filtered.map(it => {
+      const isSel = trashSelectedIds.has(it.id);
+      const isExp = trashExpandedIds.has(it.id);
       const remain = formatTrashRemainDays(it.deletedAt);
       const delTimeStr = (typeof formatDiagTime === 'function')
         ? formatDiagTime(it.deletedAt)
@@ -18019,35 +18109,31 @@
         ? String(it.address).trim()
         : ((it.lat && it.lng) ? `${it.lat}, ${it.lng}` : '無地址與座標');
       return `
-        <div class="trash-item-card" data-trash-id="${esc(it.id)}">
-          <div class="trash-item-head">
-            <span class="trash-item-title">${esc(it.note || '未命名地點')}</span>
-            ${it.tag ? `<span class="trash-item-tag">${esc(it.tag)}</span>` : ''}
-          </div>
-          <div class="trash-item-addr">${esc(addrLine)}</div>
-          <div class="trash-item-meta">
-            <span>🕒 ${esc(delTimeStr)}</span>
-            <span>來源：${esc(it.deletedReason || '刪除')}</span>
-            <span class="trash-item-days${remain.expiring ? ' is-expiring' : ''}">${esc(remain.text)}</span>
+        <div class="trash-item-card${isSel ? ' is-selected' : ''}${isExp ? ' is-expanded' : ''}" data-trash-id="${esc(it.id)}">
+          <input type="checkbox" class="trash-sel-chk" data-trash-chk="${esc(it.id)}"${isSel ? ' checked' : ''} aria-label="選取 ${esc(it.note || '未命名地點')}">
+          <div class="trash-item-main" data-trash-toggle-exp="${esc(it.id)}" title="點此展開或收合完整資訊">
+            <div class="trash-item-row1">
+              <span class="trash-item-title">${esc(it.note || '未命名地點')}</span>
+              ${it.tag ? `<span class="trash-item-tag">${esc(it.tag)}</span>` : ''}
+              <span class="trash-item-days${remain.expiring ? ' is-expiring' : ''}">${esc(remain.text)}</span>
+            </div>
+            <div class="trash-item-addr">${esc(addrLine)}</div>
+            <div class="trash-item-meta">
+              <span>🕒 ${esc(delTimeStr)}</span>
+              <span>· ${esc(it.deletedReason || '刪除')}</span>
+            </div>
           </div>
           <div class="trash-item-acts">
-            <button type="button" class="btn-outline btn-xs" data-trash-act="restore" data-trash-id="${esc(it.id)}">↩️ 還原</button>
-            <button type="button" class="btn-danger btn-xs" data-trash-act="purge" data-trash-id="${esc(it.id)}">🗑️ 永久刪除</button>
+            <button type="button" class="trash-ico-btn" data-trash-act="restore" data-trash-id="${esc(it.id)}" title="還原至已儲存紀錄" aria-label="還原">↩️</button>
+            <button type="button" class="trash-ico-btn is-danger" data-trash-act="purge" data-trash-id="${esc(it.id)}" title="永久刪除" aria-label="永久刪除">🗑️</button>
           </div>
         </div>
       `;
     }).join('');
   }
-  function openTrashModal() {
-    const modal = $('trashModal');
-    if (!modal) return;
+  function openTrashPage() {
     if ($('trashSearchInput')) $('trashSearchInput').value = '';
-    renderTrashModal();
-    modal.classList.add('show');
-  }
-  function closeTrashModal() {
-    const modal = $('trashModal');
-    if (modal) modal.classList.remove('show');
+    switchMainPage('page-trash');
   }
   function deleteRecord(id, opts) {
     if (guardIdbHydrating('刪除紀錄')) return;
@@ -25903,45 +25989,122 @@ ${incomingApiUrl}
   }
   onEl('openArchiveCleanupBtn', 'click', openArchiveCleanupModal);
   bindModalDismiss('archiveCleanupModal', 'closeArchiveCleanupBtn', 'cancelArchiveCleanupBtn', closeArchiveCleanupModal);
-  // v8.19：垃圾桶彈窗事件綁定移至 modalCleanupHandlers 初始化之後，避免 TDZ 例外中斷後續所有按鈕綁定
-  onEl('openTrashModalBtn', 'click', openTrashModal);
-  bindModalDismiss('trashModal', 'closeTrashModalBtn', closeTrashModal);
-  onEl('trashSearchInput', 'input', renderTrashModal);
+  // v8.20：獨立垃圾桶頁面與多選操作事件綁定（置於所有初始化之後，避免 TDZ）
+  onEl('openTrashModalBtn', 'click', openTrashPage);
+  onEl('trashBackToListBtn', 'click', () => switchMainPage('page-list'));
+  onEl('trashSearchInput', 'input', renderTrashPage);
+  onEl('trashSelectAllChk', 'change', e => {
+    const checked = !!(e && e.target && e.target.checked);
+    const filtered = getFilteredTrashItems();
+    filtered.forEach(it => {
+      if (!it || !it.id) return;
+      if (checked) trashSelectedIds.add(it.id);
+      else trashSelectedIds.delete(it.id);
+    });
+    renderTrashPage();
+  });
+  onEl('trashListBox', 'change', e => {
+    const chk = e.target && e.target.closest ? e.target.closest('input[data-trash-chk]') : null;
+    if (!chk) return;
+    const id = chk.getAttribute('data-trash-chk');
+    if (!id) return;
+    if (chk.checked) trashSelectedIds.add(id);
+    else trashSelectedIds.delete(id);
+    const card = chk.closest('.trash-item-card');
+    if (card) card.classList.toggle('is-selected', !!chk.checked);
+    syncTrashSelectionUI();
+  });
   onEl('trashListBox', 'click', e => {
     const btn = e.target && e.target.closest ? e.target.closest('button[data-trash-act]') : null;
-    if (!btn) return;
-    const act = btn.getAttribute('data-trash-act');
-    const id = btn.getAttribute('data-trash-id');
-    const item = (state.trash || []).find(it => it && it.id === id);
-    if (!item) return;
-    if (act === 'restore') {
-      if (guardIdbHydrating('還原紀錄')) return;
-      const ok = restoreTrashItemToLocations(item);
-      state.trash = state.trash.filter(it => it && it.id !== id);
-      persistTrash();
-      if (ok) {
-        saveData({ trackChange: true });
-        refreshViews();
-        showToast(`↩️ 已還原「${item.note || '未命名地點'}」`);
-      } else {
-        syncTrashBtnBadge();
-        showToast('ℹ️ 已存在相同紀錄，已自垃圾桶移除重複項目');
-      }
-      renderTrashModal();
-    } else if (act === 'purge') {
-      openConfirmModal({
-        title: '🗑️ 確認永久刪除',
-        msg: `確定要永久刪除「${item.note || '未命名地點'}」嗎？刪除後將無法再復原。`,
-        confirmLabel: '永久刪除',
-        onConfirm: () => {
-          state.trash = (state.trash || []).filter(it => it && it.id !== id);
-          persistTrash();
+    if (btn) {
+      const act = btn.getAttribute('data-trash-act');
+      const id = btn.getAttribute('data-trash-id');
+      const item = (state.trash || []).find(it => it && it.id === id);
+      if (!item) return;
+      if (act === 'restore') {
+        if (guardIdbHydrating('還原紀錄')) return;
+        const ok = restoreTrashItemToLocations(item);
+        trashSelectedIds.delete(id);
+        trashExpandedIds.delete(id);
+        state.trash = state.trash.filter(it => it && it.id !== id);
+        persistTrash();
+        if (ok) {
+          saveData({ trackChange: true });
+          refreshViews();
+          showToast(`↩️ 已還原「${item.note || '未命名地點'}」`);
+        } else {
           syncTrashBtnBadge();
-          renderTrashModal();
-          showToast(`🗑️ 已永久刪除「${item.note || '未命名地點'}」`);
+          showToast('ℹ️ 已存在相同紀錄，已自垃圾桶移除重複項目');
         }
-      });
+        renderTrashPage();
+      } else if (act === 'purge') {
+        openConfirmModal({
+          title: '🗑️ 確認永久刪除',
+          msg: `確定要永久刪除「${item.note || '未命名地點'}」嗎？刪除後將無法再復原。`,
+          confirmLabel: '永久刪除',
+          onConfirm: () => {
+            trashSelectedIds.delete(id);
+            trashExpandedIds.delete(id);
+            state.trash = (state.trash || []).filter(it => it && it.id !== id);
+            persistTrash();
+            syncTrashBtnBadge();
+            renderTrashPage();
+            showToast(`🗑️ 已永久刪除「${item.note || '未命名地點'}」`);
+          }
+        });
+      }
+      return;
     }
+    const toggle = e.target && e.target.closest ? e.target.closest('[data-trash-toggle-exp]') : null;
+    if (toggle) {
+      const id = toggle.getAttribute('data-trash-toggle-exp');
+      if (!id) return;
+      if (trashExpandedIds.has(id)) trashExpandedIds.delete(id);
+      else trashExpandedIds.add(id);
+      const card = toggle.closest('.trash-item-card');
+      if (card) card.classList.toggle('is-expanded', trashExpandedIds.has(id));
+    }
+  });
+  onEl('trashRestoreSelectedBtn', 'click', () => {
+    if (guardIdbHydrating('還原所選')) return;
+    const ids = Array.from(trashSelectedIds);
+    if (!ids.length) return;
+    openConfirmModal({
+      title: `↩️ 確認還原所選（${ids.length} 筆）`,
+      msg: `確定要將勾選的 ${ids.length} 筆紀錄還原到「已儲存紀錄」嗎？（重複項目會自動略過，不會覆蓋目前「我的最愛」。）`,
+      confirmLabel: `還原 ${ids.length} 筆`,
+      onConfirm: () => {
+        const idSet = new Set(ids);
+        const targets = (state.trash || []).filter(it => it && idSet.has(it.id)).slice().reverse();
+        let restored = 0;
+        targets.forEach(it => { if (restoreTrashItemToLocations(it)) restored += 1; });
+        state.trash = (state.trash || []).filter(it => it && !idSet.has(it.id));
+        ids.forEach(id => { trashSelectedIds.delete(id); trashExpandedIds.delete(id); });
+        persistTrash();
+        saveData({ trackChange: restored > 0 });
+        refreshViews();
+        renderTrashPage();
+        showToast(`↩️ 已還原 ${restored} 筆紀錄${ids.length > restored ? `（略過 ${ids.length - restored} 筆重複）` : ''}`);
+      }
+    });
+  });
+  onEl('trashPurgeSelectedBtn', 'click', () => {
+    const ids = Array.from(trashSelectedIds);
+    if (!ids.length) return;
+    openConfirmModal({
+      title: `🗑️ 確認永久刪除所選（${ids.length} 筆）`,
+      msg: `確定要永久刪除勾選的 ${ids.length} 筆紀錄嗎？刪除後將無法再復原。`,
+      confirmLabel: `永久刪除 ${ids.length} 筆`,
+      onConfirm: () => {
+        const idSet = new Set(ids);
+        state.trash = (state.trash || []).filter(it => it && !idSet.has(it.id));
+        ids.forEach(id => { trashSelectedIds.delete(id); trashExpandedIds.delete(id); });
+        persistTrash();
+        syncTrashBtnBadge();
+        renderTrashPage();
+        showToast(`🗑️ 已永久刪除 ${ids.length} 筆紀錄`);
+      }
+    });
   });
   onEl('trashRestoreAllBtn', 'click', () => {
     if (guardIdbHydrating('全部還原')) return;
@@ -25958,10 +26121,12 @@ ${incomingApiUrl}
           if (restoreTrashItemToLocations(it)) restored += 1;
         });
         state.trash = [];
+        trashSelectedIds.clear();
+        trashExpandedIds.clear();
         persistTrash();
         saveData({ trackChange: restored > 0 });
         refreshViews();
-        renderTrashModal();
+        renderTrashPage();
         showToast(`↩️ 已還原 ${restored} 筆紀錄${cnt > restored ? `（略過 ${cnt - restored} 筆重複）` : ''}`);
       }
     });
@@ -25975,9 +26140,11 @@ ${incomingApiUrl}
       confirmLabel: '確定清空',
       onConfirm: () => {
         state.trash = [];
+        trashSelectedIds.clear();
+        trashExpandedIds.clear();
         persistTrash();
         syncTrashBtnBadge();
-        renderTrashModal();
+        renderTrashPage();
         showToast('🔥 已清空垃圾桶');
       }
     });
@@ -26208,7 +26375,7 @@ ${incomingApiUrl}
     if (kind === 'custom_tags') { state.customTags = loadCustomTags(); syncAllTagSelects(); refreshViews(); return; }
     if (kind === 'quick_nav_slots') { state.quickNavSlots = loadQuickNavSlots(); renderQuickNavSlots(); renderSimpleModeDynamicViews(); return; }
     if (kind === 'search_history') { state.searchHistory = loadSearchHistory(); renderSearchHistoryBar(); return; }
-    if (kind === 'trash') { state.trash = loadTrash(); syncTrashBtnBadge(); if ($('trashModal') && $('trashModal').classList.contains('show')) renderTrashModal(); return; }
+    if (kind === 'trash') { state.trash = loadTrash(); syncTrashBtnBadge(); if (isTrashPageActive()) renderTrashPage(); return; }
     if (kind === 'cloud_notice') { loadCloudNoticeLocal(); }
     if (kind === 'cloud_sort') {
       cloudSyncState.viewSort = (safeJsonStorageGet(CLOUD_SORT_STORAGE_KEY, null) === 'near') ? 'near' : 'default';
@@ -28728,6 +28895,9 @@ ${incomingApiUrl}
     const accMeta = getGpsAccuracyMeta(state.currentRefAccuracy);
     const gpsTimeStr = state.currentRefCoordsAt ? formatDiagTime(state.currentRefCoordsAt) : '尚未定位';
     const locBytes = idbState.lastLocBytes || utf8BytesOf(JSON.stringify(state.locations || []));
+    // v8.20：於診斷面板顯示垃圾桶筆數與估算大小
+    const trashList = Array.isArray(state.trash) ? state.trash : [];
+    const trashBytes = trashList.length ? utf8BytesOf(JSON.stringify(trashList)) : 0;
     const lsBytes = estimateLocalStorageUsageBytes();
     const lsPct = Math.min(100, Math.round((lsBytes / (5 * 1024 * 1024)) * 100));
     const quotaText = diagState.quotaBytes > 0
@@ -28757,6 +28927,10 @@ ${incomingApiUrl}
       <div class="diag-metric">
         <div class="diag-metric-label">紀錄數／資料量</div>
         <div class="diag-metric-val">${(state.locations || []).length} 筆（${esc(formatByteSize(locBytes))}）</div>
+      </div>
+      <div class="diag-metric">
+        <div class="diag-metric-label">垃圾桶保留</div>
+        <div class="diag-metric-val">${trashList.length} 筆（${esc(formatByteSize(trashBytes))}）</div>
       </div>
       <div class="diag-metric">
         <div class="diag-metric-label">最後寫入／備份</div>
