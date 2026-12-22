@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.14｜更新日期：2026-12-21｜由 v8.13 升級：1) 新增「🎯 已手動微調」視覺標記（紀錄卡片與地圖彈窗，並於 GPS 重定位成功時清除標記）；2) 手機窄螢幕（≤380px）開啟 5 欄導覽列時自動切換簡短標籤與間距，避免文字截斷或擁擠 -->
+<!-- 位置紀錄工作台 v8.17｜更新日期：2026-12-21｜由 v8.16 升級：1) 同步更新「加入我的最愛」彈窗、匯入提示與卡片提示文案（首頁 → 已儲存紀錄）；2) 進入批次選取模式（body.selecting）時暫時隱藏「我的最愛」卡片以騰出瀏覽空間 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.14</title>
+  <title>位置紀錄工作台 v8.17</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.14" />
+  <meta property="og:title" content="位置紀錄工作台 v8.17" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -128,7 +128,8 @@
   html:not(.cloud-enabled) #simpleSaveCloudAddrBtn,
   html:not(.cloud-enabled) .cloud-save-btn,
   html:not(.cloud-enabled) [data-edit-act="save-cloud"],
-  html:not(.cloud-enabled) #toolsCloudApiConfigCard { display: none !important; }
+  html:not(.cloud-enabled) #toolsCloudApiConfigCard,
+  html:not(.cloud-enabled) .diag-metric-cloud { display: none !important; }
   html.ui-simple .nav-tabs { background: #dfe7e2; border: 1.5px solid #cdd8d1; border-radius: 15px; padding: 5px; gap: 4px; }
   .tab-btn { border: none; background: transparent; color: #1e293b; padding: 9px 5px; border-radius: 9px; font-size: 0.9rem; font-weight: 800; cursor: pointer; white-space: nowrap; position: relative; transition: background 0.15s ease, color 0.15s ease; min-height: 46px; min-width: 0; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
   .tab-ico { line-height: 1; flex-shrink: 0; }
@@ -814,6 +815,9 @@
   .missing-coord-badge.is-static { cursor: default; }
   /* v8.14：「已手動微調」標籤（紀錄卡片） */
   .manual-adjusted-badge { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; line-height: 1.25; vertical-align: middle; }
+  /* v8.15：精簡收合列表標題後方的迷你微調圖示（僅收合精簡模式顯示，避免與展開後標籤重複） */
+  .manual-adjusted-mini-ico { display: none; margin-left: 4px; font-size: 0.85em; vertical-align: baseline; }
+  #recordList.compact-record-view .record-item:not(.is-expanded) .manual-adjusted-mini-ico { display: inline; }
   .edit-geo-results { display: none; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; margin-bottom: 8px; max-height: 175px; overflow-y: auto; }
   .edit-geo-results.show { display: block; }
   .edit-geo-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px dashed var(--border); }
@@ -1680,6 +1684,13 @@
   .simple-favorites-card.is-empty-compact { padding: 9px 13px; }
   .simple-favorites-card .simple-subhead { margin: 0 0 8px; padding-top: 0; border-top: none; }
   .simple-favorites-card.is-empty-compact .simple-subhead { margin-bottom: 0; }
+  /* v8.16：我的最愛移至「已儲存紀錄」最上方，依簡易版／專業版切換顯示對應卡片 */
+  html.ui-simple #page-list #quickNavPanelCard { display: none !important; }
+  html:not(.ui-simple) #page-list #simpleFavoritesCard { display: none !important; }
+  #page-list #simpleFavoritesCard { margin-bottom: 11px; }
+  /* v8.17：進入批次選取模式時暫時隱藏最愛區，騰出更多紀錄清單瀏覽空間 */
+  body.selecting #page-list #quickNavPanelCard,
+  body.selecting #page-list #simpleFavoritesCard { display: none !important; }
   #searchAndDetailForm .current-addr-box { margin-top: 0; margin-bottom: 9px; }
   #simpleQuickNavSection.is-empty-compact { padding: 10px 13px; }
   .simple-smart-empty-note { font-size: 0.86rem; color: #64748b; padding: 4px 2px 0; line-height: 1.4; }
@@ -2279,7 +2290,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.14</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.17</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -2311,7 +2322,7 @@
   </div>
   <section id="page-record" class="page active">
     <div class="workspace-grid">
-    <!-- v8.12：調整介面順序：1. 搜尋位置 → 2. 目前位置＋一鍵快速紀錄（合併） → 3. 一鍵導航（停車位在上、最新紀錄點在下） → 4. 我的最愛 -->
+    <!-- v8.16：調整介面順序：1. 搜尋位置 → 2. 目前位置＋一鍵快速紀錄（合併） → 3. 一鍵導航（停車位在上、最新紀錄點在下）；我的最愛已移至「已儲存紀錄」最上方 -->
     <div class="workspace-col-side">
     <form id="searchAndDetailForm" class="card search-card-collapsible" autocomplete="off">
       <div id="searchCardCollapsedRow" class="search-card-collapsed-row">
@@ -2501,40 +2512,48 @@
       <span id="proSmartSubhead" class="smart-latest-subhead" style="display:none;">📍 最新紀錄點</span>
       <div id="proSmartLatestWrap" class="simple-slots-grid"></div>
     </div>
-      <div id="quickNavPanelCard" class="card quick-nav-card pro-favorites-card">
-        <div class="quick-nav-head">
-          <div class="quick-nav-title-wrap">
-            <span class="section-title">⭐ 我的最愛</span>
-            <span id="quickNavCountText" class="quick-nav-count">0/9</span>
-          </div>
-          <div class="quick-nav-head-acts">
-            <button type="button" id="addQuickNavSlotBtn" class="btn-outline btn-xs" title="新增我的最愛（自動往前遞補順序）">＋ 新增最愛</button>
-            <button type="button" id="toggleSlotBatchModeBtn" class="btn-outline btn-xs" style="display:none;">🗑️ 清理</button>
-            <button type="button" id="toggleQuickNavBtn" class="btn-outline btn-xs" style="display:none;" aria-expanded="false" aria-controls="quickNavExtraWrap" title="展開第 4～9 格更多最愛">展開 ▾</button>
-          </div>
-        </div>
-        <div id="quickNavPanelBody">
-          <div id="quickNavSlotsGrid">
-            <div id="quickNavPrimaryGrid" class="quick-nav-grid"></div>
-            <div id="quickNavExtraWrap" class="quick-nav-extra-wrap">
-              <div class="quick-nav-extra-divider"><span>更多最愛 · 第 4～9 格</span></div>
-              <div id="quickNavExtraGrid" class="quick-nav-grid"></div>
-            </div>
-          </div>
-          <div id="slotBatchManageBar" class="slot-manage-bar" style="display:none;">
-            <span id="slotBatchCountText" class="slot-batch-hint">點選上方我的最愛勾選要移除的項目</span>
-            <div class="row-acts">
-              <button type="button" id="selectAllFilledSlotsBtn" class="btn-outline btn-xs">全選已設</button>
-              <button type="button" id="deleteSelectedSlotsBtn" class="btn-danger-solid btn-xs" disabled>刪除(0)</button>
-              <button type="button" id="exitSlotBatchModeBtn" class="btn-outline btn-xs">完成</button>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
     </div>
   </section>
   <section id="page-list" class="page">
+    <!-- v8.16：我的最愛移至「已儲存紀錄」最上方（依簡易版／專業版切換顯示） -->
+    <div id="quickNavPanelCard" class="card quick-nav-card pro-favorites-card">
+      <div class="quick-nav-head">
+        <div class="quick-nav-title-wrap">
+          <span class="section-title">⭐ 我的最愛</span>
+          <span id="quickNavCountText" class="quick-nav-count">0/9</span>
+        </div>
+        <div class="quick-nav-head-acts">
+          <button type="button" id="addQuickNavSlotBtn" class="btn-outline btn-xs" title="新增我的最愛（自動往前遞補順序）">＋ 新增最愛</button>
+          <button type="button" id="toggleSlotBatchModeBtn" class="btn-outline btn-xs" style="display:none;">🗑️ 清理</button>
+          <button type="button" id="toggleQuickNavBtn" class="btn-outline btn-xs" style="display:none;" aria-expanded="false" aria-controls="quickNavExtraWrap" title="展開第 4～9 格更多最愛">展開 ▾</button>
+        </div>
+      </div>
+      <div id="quickNavPanelBody">
+        <div id="quickNavSlotsGrid">
+          <div id="quickNavPrimaryGrid" class="quick-nav-grid"></div>
+          <div id="quickNavExtraWrap" class="quick-nav-extra-wrap">
+            <div class="quick-nav-extra-divider"><span>更多最愛 · 第 4～9 格</span></div>
+            <div id="quickNavExtraGrid" class="quick-nav-grid"></div>
+          </div>
+        </div>
+        <div id="slotBatchManageBar" class="slot-manage-bar" style="display:none;">
+          <span id="slotBatchCountText" class="slot-batch-hint">點選上方我的最愛勾選要移除的項目</span>
+          <div class="row-acts">
+            <button type="button" id="selectAllFilledSlotsBtn" class="btn-outline btn-xs">全選已設</button>
+            <button type="button" id="deleteSelectedSlotsBtn" class="btn-danger-solid btn-xs" disabled>刪除(0)</button>
+            <button type="button" id="exitSlotBatchModeBtn" class="btn-outline btn-xs">完成</button>
+          </div>
+        </div>
+      </div>
+    </div>
+<div id="simpleFavoritesCard" class="card simple-card simple-favorites-card">
+      <div id="simpleSlotsSubhead" class="simple-subhead">
+        <span class="simple-subhead-title" style="display:inline-flex; align-items:center; gap:6px;">⭐ 我的最愛 <span id="simpleQuickNavCountText" class="quick-nav-count">0/9</span></span>
+        <button id="simpleAddQuickSlotBtn" class="btn-outline btn-xs" type="button" style="min-height:36px; padding:4px 11px; font-size:0.86rem;">＋ 新增最愛</button>
+      </div>
+      <div id="simpleQuickSlotsGrid" class="simple-slots-grid"></div>
+    </div>
     <div class="list-desktop-layout">
     <div class="list-col-side">
     <div id="listFilterCard" class="card search-card-collapsible list-filter-card">
@@ -3000,7 +3019,7 @@
   </section>
   <section id="simpleModePanel" aria-label="簡易版大按鍵工作台">
     <div class="workspace-grid simple-workspace-grid">
-    <!-- v8.12：簡易版同步調整介面順序：1. 搜尋位置 → 2. 目前位置＋一鍵快速紀錄（合併） → 3. 一鍵導航（停車位在上、最新紀錄點在下） → 4. 我的最愛 -->
+    <!-- v8.16：簡易版同步調整介面順序：1. 搜尋位置 → 2. 目前位置＋一鍵快速紀錄（合併） → 3. 一鍵導航（停車位在上、最新紀錄點在下）；我的最愛已移至「已儲存紀錄」最上方 -->
     <div class="workspace-col-side">
     <div class="card simple-card">
       <div class="simple-card-title">
@@ -3073,13 +3092,6 @@
       <div id="simpleSmartReturnWrap" class="simple-slots-grid"></div>
     </div>
 
-    <div id="simpleFavoritesCard" class="card simple-card simple-favorites-card mb-0">
-      <div id="simpleSlotsSubhead" class="simple-subhead">
-        <span class="simple-subhead-title" style="display:inline-flex; align-items:center; gap:6px;">⭐ 我的最愛 <span id="simpleQuickNavCountText" class="quick-nav-count">0/9</span></span>
-        <button id="simpleAddQuickSlotBtn" class="btn-outline btn-xs" type="button" style="min-height:36px; padding:4px 11px; font-size:0.86rem;">＋ 新增最愛</button>
-      </div>
-      <div id="simpleQuickSlotsGrid" class="simple-slots-grid"></div>
-    </div>
     </div>
     </div>
   </section>
@@ -3489,7 +3501,7 @@
     </div>
 
     <div id="slotPickPane" class="slot-modal-pane">
-      <div class="help-text m-0-8">點選下方已儲存紀錄即可直接加入首頁「我的最愛」。</div>
+      <div class="help-text m-0-8">點選下方已儲存紀錄即可直接加入「已儲存紀錄」我的最愛。</div>
       <div class="inline-clear-wrap mb-6">
         <input type="text" id="slotSearchSavedInput" placeholder="搜尋已記地點名稱或地址...">
         <button type="button" id="clearSlotSearchSavedBtn" class="inline-clear-x" title="清除篩選" aria-label="清除篩選">✕</button>
@@ -3778,8 +3790,8 @@
   };
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
-  // v8.14：同步更新版號常數
-  const APP_VERSION = 'v8.14';
+  // v8.17：同步更新版號常數
+  const APP_VERSION = 'v8.17';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -5197,7 +5209,7 @@
     $('dayImportSlotsTitle').textContent = titleText || '⭐ 一鍵加入「我的最愛」';
     $('dayImportSlotsDesc').textContent = extraCount > 0
       ? `${sourceDesc}共有 ${validItems.length} 個可導航地點，將依順序加入「我的最愛」前 ${QUICK_NAV_SLOT_COUNT} 格（略過後 ${extraCount} 站）：`
-      : `${sourceDesc}共有 ${capped.length} 個可導航地點，將依順序填入首頁「我的最愛」：`;
+      : `${sourceDesc}共有 ${capped.length} 個可導航地點，將依順序填入「已儲存紀錄」我的最愛：`;
     $('dayImportPreviewBox').innerHTML = capped.map((it, idx) => {
       const st = getTagStyle(it.tag);
       const addr = it.address && !it.address.startsWith('（') ? it.address : `${it.lat}, ${it.lng}`;
@@ -5296,7 +5308,7 @@
     renderQuickNavSlots();
     renderMainList();
     $('dayImportSlotsModal').classList.remove('show');
-    showToast(`⭐ 已將${labelPrefix}共 ${importedCount} 站加入首頁「我的最愛」`);
+    showToast(`⭐ 已將${labelPrefix}共 ${importedCount} 站加入「已儲存紀錄」我的最愛`);
   }
   function persistQuickNavSlots() {
     safeSetStorage(QUICK_NAV_SLOTS_KEY, JSON.stringify(state.quickNavSlots));
@@ -16724,7 +16736,7 @@
       : `<button type="button" class="anchor-cat-btn" data-act="quick-tag" aria-label="更換分類圖示：${esc(tagTitle)}" title="點此更換分類圖示（目前：${esc(tagTitle)}）" style="color:${esc(st.fg)}; background:${esc(st.bg)};">${esc(st.icon)}${simpleEditBadgeHtml}</button>`;
     const inlinePinHtml = item.pinned ? '<span class="anchor-inline-pin" title="已置頂">📌</span>' : '';
     const anchorSlotHtml = (!isSimple && assignedSlotIndices.length)
-      ? `<span class="anchor-inline-slot anchor-clean-plain" ${isSelecting ? '' : `role="button" tabindex="0" data-open-fav-slot="${assignedSlotIndices[0] - 1}" style="cursor:pointer;"`} title="已加入首頁「我的最愛」第 ${assignedSlotIndices.join('、')} 格，點擊直接設定或調整排序">⭐ 最愛${assignedSlotIndices.join(',')}</span>`
+      ? `<span class="anchor-inline-slot anchor-clean-plain" ${isSelecting ? '' : `role="button" tabindex="0" data-open-fav-slot="${assignedSlotIndices[0] - 1}" style="cursor:pointer;"`} title="已加入「已儲存紀錄」我的最愛第 ${assignedSlotIndices.join('、')} 格，點擊直接設定或調整排序">⭐ 最愛${assignedSlotIndices.join(',')}</span>`
       : '';
     const anchorDistHtml = Number.isFinite(dist)
       ? `<span class="anchor-inline-dist" title="與目前參考位置之直線距離">距 ${esc(formatDist(dist))}</span>`
@@ -16745,8 +16757,13 @@
         : `<button type="button" class="missing-coord-badge" data-act="adjust-coord" title="門牌係由鄰近約 ${approxDistVal || 20}m 內近似補得，外部導航仍以原始座標為準；${isSimple ? '點此重新精準定位' : '點此微調座標'}">${isSimple ? '≈ 重定位' : '≈ 近似門牌 · 微調座標'}</button>`)
       : '';
     // v8.14：經拖曳微調校正之紀錄顯示「已手動微調」標籤（與 GPS 實測及近似門牌區分）
-    const manualAdjustedBadge = (item.manualAdjusted && !isMissingCoord && !item.isApproxHouse)
+    const isManualAdjustedVisual = !!(item.manualAdjusted && !isMissingCoord && !item.isApproxHouse);
+    const manualAdjustedBadge = isManualAdjustedVisual
       ? '<span class="manual-adjusted-badge" title="此紀錄座標已經過手動拖曳微調校正">🎯 已手動微調</span>'
+      : '';
+    // v8.15：精簡收合狀態下於標題後方顯示迷你 🎯 圖示
+    const manualAdjustedMiniIco = isManualAdjustedVisual
+      ? '<span class="manual-adjusted-mini-ico" title="已手動微調座標" aria-label="已手動微調座標">🎯</span>'
       : '';
     const fullMetaTail = [
       fullTimeSpan,
@@ -16771,7 +16788,7 @@
           <div class="record-row-top">
             <div class="record-title-row">
               ${inlinePinHtml}
-              <span class="record-title" ${isSelecting ? '' : 'data-act="toggle-expand" title="點擊展開或收合完整資訊"'}>${esc(item.note)}</span>
+              <span class="record-title" ${isSelecting ? '' : 'data-act="toggle-expand" title="點擊展開或收合完整資訊"'}>${esc(item.note)}${manualAdjustedMiniIco}</span>
             </div>
             <div class="record-top-acts">
               ${!isSelecting ? '<button class="record-cloud-btn" type="button" data-act="save-cloud" aria-label="分享共編" title="複製獨立副本分享至外部共編資料表（不與本機連動）">☁️ 分享共編</button>' : ''}
@@ -28426,7 +28443,8 @@ ${incomingApiUrl}
         <div class="diag-metric-label">最後寫入／備份</div>
         <div class="diag-metric-val">${esc(saveTimeStr)}<br><span style="font-weight:700; color:var(--text-subtle); font-size:0.78rem;">備份：${esc(backupTimeStr)}</span></div>
       </div>
-      <div class="diag-metric">
+      <!-- v8.15：共編關閉時由 html:not(.cloud-enabled) 隱藏 -->
+      <div class="diag-metric diag-metric-cloud">
         <div class="diag-metric-label">雲端共編同步</div>
         <div class="diag-metric-val">${esc(cloudTimeStr)}</div>
       </div>
@@ -28457,7 +28475,10 @@ ${incomingApiUrl}
       `最後定位時間：${state.currentRefCoordsAt ? formatDiagTime(state.currentRefCoordsAt) : '尚未定位'}`,
       `最後寫入時間：${diagState.lastSaveAt ? formatDiagTime(diagState.lastSaveAt) : '開頁尚無寫入'}`,
       `最後備份時間：${(settings && settings.lastBackupMs > 0) ? formatDiagTime(settings.lastBackupMs) : '尚未備份'}`,
-      `最後雲端同步：${(typeof cloudSyncState !== 'undefined' && cloudSyncState.lastLoadedAt) ? formatDiagTime(cloudSyncState.lastLoadedAt) : '尚未同步'}`,
+      // v8.16：共編關閉時，匯出診斷報告同步略過雲端同步狀態
+      ...(settings && settings.cloudEnabled === true
+        ? [`最後雲端同步：${(typeof cloudSyncState !== 'undefined' && cloudSyncState.lastLoadedAt) ? formatDiagTime(cloudSyncState.lastLoadedAt) : '尚未同步'}`]
+        : []),
       `介面模式：${settings && settings.simpleMode ? '簡易版' : '專業版'}｜字級：${settings && settings.uiTextScale === 'large' ? '加大' : '標準'}｜開頁自動定位：${settings && settings.autoFetchGpsOnBoot === false ? '關閉' : '開啟'}`,
       `裝置 UA：${navigator.userAgent}`,
       `--- 近期錯誤紀錄（${diagState.errors.length} 筆）---`
