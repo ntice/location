@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.29｜更新日期：2026-12-22｜由 v8.28 升級：新增 GPS 定位誤差（item.accuracy）介面顯示與分色提醒：1) 已儲存紀錄展開詳情顯示 📡 ±Xm（精簡收合模式保持隱藏）；2) 地圖彈窗同步顯示誤差標籤；3) 依誤差自動分色（≤10m 綠／11–30m 灰／>30m 淡橘提示可微調）；4) 編輯視窗座標欄下方新增唯讀「當時 GPS 誤差」參考提示（若手動拖曳微調則顯示已手動微調） -->
+<!-- 位置紀錄工作台 v8.30｜更新日期：2026-12-22｜由 v8.29 升級：收藏路線整合進「地圖總覽」(#page-map)：1) #mapSourceSwitchBar 常駐顯示「🔖 路線」分頁（共編關閉時呈現 已儲存／路線 2 欄，開啟時呈現 4 欄）；2) 新增路線切換列 (#mapRoutePickerBar) 與出發／返程導航鍵，於地圖繪製圓形編號站點、起終點分色、雙層連線軌跡與自動縮放視野；3) 站點彈窗含距上站距離、GPS 誤差標籤與單站導航；4) 收藏路線展開區底部新增「🗺️ 地圖」捷徑直達路線地圖並支援原路返回 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.29</title>
+  <title>位置紀錄工作台 v8.30</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.29" />
+  <meta property="og:title" content="位置紀錄工作台 v8.30" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -119,7 +119,8 @@
   html:not(.cloud-enabled) .nav-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   html:not(.cloud-enabled) #cloudTabBtn,
   html:not(.cloud-enabled) #page-cloud,
-  html:not(.cloud-enabled) #mapSourceSwitchBar,
+  html:not(.cloud-enabled) #mapSourceSwitchBar button[data-map-src="cloud"],
+  html:not(.cloud-enabled) #mapSourceSwitchBar button[data-map-src="all"],
   html:not(.cloud-enabled) #jumpBackToCloudFromMapBtn,
   html:not(.cloud-enabled) .record-cloud-btn,
   html:not(.cloud-enabled) .current-addr-cloud-btn,
@@ -631,7 +632,21 @@
       100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
     }
     .user-loc-pin { background: #2563eb; border-radius: 50%; width: 18px; height: 18px; border: 3px solid #fff; box-sizing: border-box; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28); animation: userLocPulse 2s ease-out infinite; }
-    .map-source-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0 0 8px; padding: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; }
+    /* v8.30：地圖來源切換支援「收藏路線」（共編關閉顯示 2 欄，開啟顯示 4 欄） */
+    .map-source-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0 0 8px; padding: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; }
+    html.cloud-enabled .map-source-switch { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 400px) {
+      html.cloud-enabled .map-source-switch .map-source-btn { font-size: 0.72rem; padding: 5px 2px; }
+    }
+    .map-route-picker-bar { display: none; margin: 0 0 8px; padding: 7px 8px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .map-route-picker-bar.show { display: flex; }
+    .map-route-picker-bar select { flex: 1 1 160px; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid #93c5fd; background: #fff; font-size: 0.84rem; font-weight: 700; color: #0f172a; }
+    .map-route-picker-acts { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .map-route-picker-empty { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; font-weight: 700; color: #1e40af; }
+    .rt-map-pin { width: 28px; height: 28px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 0.8rem; background: #2563eb; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35); }
+    .rt-map-pin.is-start { background: #15803d; }
+    .rt-map-pin.is-end { background: #e11d48; }
+    .rt-map-pin.is-cur { background: #0284c7; font-size: 0.88rem; }
     .map-source-btn { min-height: 36px; padding: 5px 6px; border: none; border-radius: 7px; background: transparent; color: #475569; font-size: 0.78rem; font-weight: 800; line-height: 1.2; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .map-source-btn.active { background: #2563eb; color: #ffffff; box-shadow: 0 1px 3px rgba(37, 99, 235, 0.28); }
     html.ui-simple .map-source-switch { background: #eef6f0; border-color: #bbf7d0; border-radius: 12px; padding: 5px; }
@@ -1811,8 +1826,8 @@
   .rt-stop-bottom-acts .nav-link { min-height: 32px; height: 32px; padding: 0 9px; font-size: 0.79rem; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; text-decoration: none; white-space: nowrap; }
   .rt-stop-extra-acts { display: none; gap: 6px; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed #e2e8f0; margin-top: 3px; }
   .rt-stop-card.is-expanded .rt-stop-extra-acts { display: flex; }
-  .rt-detail-cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
-  .rt-detail-cta-grid button { min-height: 38px; border-radius: 9px; font-size: 0.84rem; font-weight: 700; justify-content: center; }
+  .rt-detail-cta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+  .rt-detail-cta-grid button { min-height: 38px; border-radius: 9px; font-size: 0.8rem; font-weight: 700; justify-content: center; padding: 0 6px; white-space: nowrap; }
   @media (max-width: 400px) {
     .rt-stop-card { padding: 8px; gap: 8px; }
     .rt-stop-card:not(:last-child)::after { left: 20px; top: 35px; }
@@ -2500,7 +2515,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.29</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.30</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -2970,7 +2985,8 @@
           </div>
           <div id="rtDetailStopsList" class="rt-detail-list"></div>
           <div class="rt-detail-cta-grid">
-            <button id="rtDetailCopyItineraryBtn" class="btn-outline btn-xs" type="button">📋 複製行程表</button>
+            <button id="rtDetailViewOnMapBtn" class="btn-outline btn-xs" type="button">🗺️ 地圖</button>
+            <button id="rtDetailCopyItineraryBtn" class="btn-outline btn-xs" type="button">📋 複製</button>
             <button id="rtDetailCollapseBtn" class="btn-outline btn-xs" type="button">▲ 收合</button>
           </div>
         </div>
@@ -3071,6 +3087,18 @@
         <button type="button" class="map-source-btn active" data-map-src="local" role="tab" aria-selected="true">📋 已儲存 (0)</button>
         <button type="button" class="map-source-btn" data-map-src="cloud" role="tab" aria-selected="false">☁️ 共編 (0)</button>
         <button type="button" class="map-source-btn" data-map-src="all" role="tab" aria-selected="false">🌐 全部</button>
+        <button type="button" class="map-source-btn" data-map-src="routes" role="tab" aria-selected="false">🔖 路線 (0)</button>
+      </div>
+      <div id="mapRoutePickerBar" class="map-route-picker-bar" aria-live="polite">
+        <select id="mapRouteSelect" aria-label="選擇要預覽的收藏路線"></select>
+        <div id="mapRoutePickerActs" class="map-route-picker-acts">
+          <button id="mapRouteLaunchBtn" class="btn-success btn-xs" type="button" title="以 Google 地圖開啟出發路線">🧭 出發</button>
+          <button id="mapRouteLaunchRevBtn" class="btn-outline btn-xs" type="button" title="保留即時起點並反轉順序開啟返程路線">🔄 返程</button>
+        </div>
+        <div id="mapRoutePickerEmpty" class="map-route-picker-empty" style="display:none;">
+          <span>尚未收藏任何路線</span>
+          <button id="mapRouteGoCreateBtn" class="btn-primary btn-xs" type="button">前往建立</button>
+        </div>
       </div>
       <div id="mapFilterActiveBanner" class="map-filter-banner" style="display:none;" hidden aria-live="polite">
         <span id="mapFilterActiveText"></span>
@@ -4113,7 +4141,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.29';
+  const APP_VERSION = 'v8.30';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -4602,6 +4630,8 @@
     lastBatchTripSavedMeta: null,
     simpleSubPage: 'home',
     mapOpenedFromCloud: false,
+    mapOpenedFromRoutes: false,
+    mapSelectedRouteId: '',
     mapDataSource: 'local'
   };
   const PRO_PAGE_SIZE = 20;
@@ -5132,7 +5162,7 @@
     const chk = $('toolsCloudEnabledChk');
     if (chk) chk.checked = on;
     if (!on) {
-      if (state.mapDataSource !== 'local' || state.mapOpenedFromCloud) {
+      if (state.mapDataSource === 'cloud' || state.mapDataSource === 'all' || state.mapOpenedFromCloud) {
         state.mapDataSource = 'local';
         state.mapOpenedFromCloud = false;
         if (typeof isMapTabActive === 'function' && isMapTabActive() && typeof leafletMap !== 'undefined' && leafletMap) {
@@ -5250,6 +5280,7 @@
     refreshViews();
     if (pageId !== 'page-map') {
       state.mapOpenedFromCloud = false;
+      state.mapOpenedFromRoutes = false;
       if (typeof stopMapFollowMode === 'function' && isMapFollowMode) stopMapFollowMode(false);
     }
     if (typeof syncMapBackButtonUI === 'function') syncMapBackButtonUI();
@@ -16961,6 +16992,125 @@
     }
     return res;
   }
+  // v8.30：在地圖總覽繪製所選收藏路線（圓形編號站點＋雙層連線＋彈窗詳情）
+  function renderSavedRouteOnMap(ctx) {
+    const { preserveViewport, applyMapViewport, helpEl, selBanner, capBanner } = ctx || {};
+    if (selBanner) selBanner.style.display = 'none';
+    if (capBanner) capBanner.style.display = 'none';
+    if (!leafletMap || !mapLayerGroup || typeof L === 'undefined') return;
+    const routes = Array.isArray(state.savedRoutes) ? state.savedRoutes : [];
+    if (!routes.length) {
+      if (helpEl) helpEl.textContent = '尚未收藏任何路線，請先至「🔖 收藏路線」建立路線後即可於地圖總覽預覽。';
+      return;
+    }
+    let rt = routes.find(r => r && r.id === state.mapSelectedRouteId) || routes[0];
+    if (rt && state.mapSelectedRouteId !== rt.id) {
+      state.mapSelectedRouteId = rt.id;
+      if (typeof syncMapRoutePickerUI === 'function') syncMapRoutePickerUI();
+    }
+    const stops = Array.isArray(rt.stops) ? rt.stops : [];
+    const locMap = buildLocationIdMap();
+    const stats = typeof computeStopsStatsText === 'function' ? computeStopsStatsText(stops) : { totalMeters: 0, legMetersArr: [] };
+    const bounds = [];
+    const polyCoords = [];
+    let skippedNoCoord = 0;
+    let curAwaitingGps = false;
+    let hasDrawnCurStop = false;
+    stops.forEach((st, idx) => {
+      const isCur = st.kind === 'cur';
+      let lat = NaN, lng = NaN;
+      if (isCur) {
+        if (state.currentRefCoords && Number.isFinite(Number(state.currentRefCoords.lat)) && Number.isFinite(Number(state.currentRefCoords.lng))) {
+          lat = Number(state.currentRefCoords.lat);
+          lng = Number(state.currentRefCoords.lng);
+          hasDrawnCurStop = true;
+        } else {
+          curAwaitingGps = true;
+          return;
+        }
+      } else if (hasValidCoords(st.lat, st.lng)) {
+        lat = parseFloat(st.lat);
+        lng = parseFloat(st.lng);
+      } else {
+        skippedNoCoord++;
+        return;
+      }
+      polyCoords.push([lat, lng]);
+      bounds.push([lat, lng]);
+      const isStart = idx === 0;
+      const isEnd = idx === stops.length - 1 && stops.length > 1;
+      const roleCls = isCur ? 'is-cur' : (isStart ? 'is-start' : (isEnd ? 'is-end' : ''));
+      const roleText = isCur ? '現況起點' : (isStart ? '起點' : (isEnd ? '終點' : `第 ${idx + 1} 站`));
+      const symbol = isCur ? '📍' : String(idx + 1);
+      const pinHtml = `<div class="rt-map-pin ${roleCls}">${symbol}</div>`;
+      const icon = L.divIcon({ className: '', html: pinHtml, iconSize: [28, 28], iconAnchor: [14, 14] });
+      const linkedRec = (!isCur && st.refId) ? locMap.get(st.refId) : null;
+      const titleText = isCur ? '目前位置（即時參考）' : (st.note || '未命名地點');
+      const cleanAddr = (!isCur && st.address && !String(st.address).startsWith('（')) ? String(st.address).trim() : '';
+      const addrLine = isCur
+        ? `即時座標：${lat.toFixed(5)}, ${lng.toFixed(5)}`
+        : (cleanAddr || `${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+      const legVal = stats.legMetersArr ? stats.legMetersArr[idx] : null;
+      const legHtml = (Number.isFinite(legVal) && legVal >= 0) ? `<span class="rt-stop-leg">距上站 ${esc(formatDist(legVal))}</span>` : '';
+      const accMeta = (!isCur && linkedRec && typeof formatRecordAccuracyMeta === 'function') ? formatRecordAccuracyMeta(linkedRec) : null;
+      const accHtml = (accMeta && accMeta.type === 'gps')
+        ? `<span class="map-popup-acc-tag ${accMeta.cls}" title="${esc(accMeta.title)}">${esc(accMeta.label)}</span>`
+        : ((accMeta && accMeta.type === 'manual') ? '<span class="map-popup-manual-tag">🎯 已手動微調</span>' : '');
+      const navLinks = !isCur ? getItemNavAndMapLinks({ note: titleText, address: cleanAddr, lat: String(lat), lng: String(lng) }) : null;
+      const navBtn = navLinks
+        ? `<a class="map-popup-btn is-primary" href="${navLinks.preferredHref}" data-scheme="${esc(navLinks.preferredSchemeHref)}" target="_blank" rel="noopener noreferrer">🧭 導航此站</a>`
+        : '';
+      const editBtn = linkedRec
+        ? `<button type="button" class="map-popup-btn" data-map-act="edit" data-id="${esc(linkedRec.id)}">✏️ 編輯</button>`
+        : '';
+      const popupHtml = `
+        <div class="map-popup-box">
+          <b class="map-popup-title"><span class="rt-stop-role ${roleCls}" style="margin-right:4px;">${esc(roleText)}</span>${esc(titleText)}</b>
+          ${accHtml}
+          <span class="map-popup-addr">${esc(addrLine)}${legHtml ? ` · ${legHtml}` : ''}</span>
+          <div class="map-popup-actions">${navBtn}${editBtn}</div>
+        </div>
+      `;
+      L.marker([lat, lng], { icon, zIndexOffset: isStart || isEnd ? 600 : 400 })
+        .bindPopup(popupHtml)
+        .addTo(mapLayerGroup);
+    });
+    if (polyCoords.length >= 2) {
+      L.polyline(polyCoords, { color: '#ffffff', weight: 7, opacity: 0.75, lineJoin: 'round', lineCap: 'round', interactive: false }).addTo(mapLayerGroup);
+      L.polyline(polyCoords, { color: '#0284c7', weight: 4, opacity: 0.92, lineJoin: 'round', lineCap: 'round', dashArray: '8, 6', interactive: false }).addTo(mapLayerGroup);
+    }
+    if (!hasDrawnCurStop && state.mapShowUserLoc && state.currentRefCoords) {
+      const uLat = state.currentRefCoords.lat;
+      const uLng = state.currentRefCoords.lng;
+      const uIcon = L.divIcon({ className: '', html: '<div class="user-loc-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+      mapUserLocMarkerRef = L.marker([uLat, uLng], { icon: uIcon, zIndexOffset: 900 }).addTo(mapLayerGroup);
+      if (!bounds.length) bounds.push([uLat, uLng]);
+    }
+    if (!preserveViewport && typeof applyMapViewport === 'function') {
+      applyMapViewport(() => {
+        if (bounds.length === 1) leafletMap.setView(bounds[0], 16);
+        else if (bounds.length > 1) leafletMap.fitBounds(bounds, { padding: [38, 38], maxZoom: 16 });
+      });
+    }
+    if (helpEl) {
+      const notes = [];
+      if (stats.totalMeters > 0) notes.push(`直線約 ${formatDist(stats.totalMeters)}`);
+      if (curAwaitingGps) notes.push('現況起點將於取得定位後標示');
+      if (skippedNoCoord > 0) notes.push(`${skippedNoCoord} 站無座標未繪製`);
+      helpEl.textContent = `已繪製路線「${rt.name}」（${polyCoords.length}/${stops.length} 站）${notes.length ? ` · ${notes.join('，')}` : ''}`;
+    }
+  }
+  function openSavedRouteOnMap(routeId) {
+    const rt = (state.savedRoutes || []).find(r => r && r.id === routeId);
+    if (!rt) { showToast('找不到此收藏路線'); return; }
+    state.selectedIds.clear();
+    state.mapForceAllMode = false;
+    state.mapDataSource = 'routes';
+    state.mapSelectedRouteId = rt.id;
+    state.mapOpenedFromRoutes = true;
+    state.mapOpenedFromCloud = false;
+    switchMainPage('page-map');
+  }
   async function updateMapMarkers(opts) {
     clearTimeout(mapTimer);
     if (!isMapTabActive()) return;
@@ -17035,7 +17185,11 @@
       }
     }
     if (typeof syncMapSourceSwitchUI === 'function') syncMapSourceSwitchUI();
-    const mapSrc = (state.mapDataSource === 'cloud' || state.mapDataSource === 'all') ? state.mapDataSource : 'local';
+    const mapSrc = (state.mapDataSource === 'cloud' || state.mapDataSource === 'all' || state.mapDataSource === 'routes') ? state.mapDataSource : 'local';
+    if (mapSrc === 'routes' && !useSelectionScope) {
+      renderSavedRouteOnMap({ preserveViewport, applyMapViewport, helpEl, selBanner, capBanner: $('mapRenderCapBanner') });
+      return;
+    }
     const cloudOnlyList = (typeof getCloudSyncedRecords === 'function') ? getCloudSyncedRecords() : state.locations.filter(r => r && r.cloudSynced);
     const localFilteredList = getFilteredRecords().map(x => x.item);
     const sourceItems = useSelectionScope
@@ -22648,16 +22802,20 @@ ${incomingApiUrl}
       legacyCloudBtn.hidden = true;
     }
     if (!backBtn) return;
-    const goCloud = !!(state.mapOpenedFromCloud || state.mapDataSource === 'cloud');
+    const goRoutes = !!(state.mapOpenedFromRoutes && state.mapDataSource === 'routes');
+    const goCloud = !goRoutes && !!(state.mapOpenedFromCloud || state.mapDataSource === 'cloud');
+    const backTarget = goRoutes ? 'page-routes' : (goCloud ? 'page-cloud' : 'page-list');
     backBtn.textContent = '← 返回';
-    backBtn.title = goCloud ? '返回共編資料' : '返回已儲存紀錄';
-    backBtn.setAttribute('data-back-target', goCloud ? 'page-cloud' : 'page-list');
+    backBtn.title = goRoutes ? '返回收藏路線' : (goCloud ? '返回共編資料' : '返回已儲存紀錄');
+    backBtn.setAttribute('data-back-target', backTarget);
   }
   $('jumpBackToListFromMapBtn').addEventListener('click', () => {
-    const goCloud = !!(state.mapOpenedFromCloud || state.mapDataSource === 'cloud');
+    const goRoutes = !!(state.mapOpenedFromRoutes && state.mapDataSource === 'routes');
+    const goCloud = !goRoutes && !!(state.mapOpenedFromCloud || state.mapDataSource === 'cloud');
     state.returnToSelectMode = false;
     state.mapOpenedFromCloud = false;
-    switchMainPage(goCloud ? 'page-cloud' : 'page-list');
+    state.mapOpenedFromRoutes = false;
+    switchMainPage(goRoutes ? 'page-routes' : (goCloud ? 'page-cloud' : 'page-list'));
   });
   onEl('jumpBackToCloudFromMapBtn', 'click', () => { state.returnToSelectMode = false; state.mapOpenedFromCloud = false; switchMainPage('page-cloud'); });
   onEl('mapOfflinePanel', 'click', e => {
@@ -23124,7 +23282,8 @@ ${incomingApiUrl}
     const localFilteredCnt = (typeof getFilteredRecords === 'function') ? getFilteredRecords().length : localTotalCnt;
     const hasFilterDiff = isLocalMapFilterActive() || (localFilteredCnt !== localTotalCnt);
     const cloudCnt = state.locations.filter(r => r && r.cloudSynced).length;
-    const activeSrc = (state.mapDataSource === 'cloud' || state.mapDataSource === 'all') ? state.mapDataSource : 'local';
+    const routesCnt = Array.isArray(state.savedRoutes) ? state.savedRoutes.length : 0;
+    const activeSrc = (state.mapDataSource === 'cloud' || state.mapDataSource === 'all' || state.mapDataSource === 'routes') ? state.mapDataSource : 'local';
     bar.querySelectorAll('button[data-map-src]').forEach(btn => {
       const src = btn.getAttribute('data-map-src');
       const isAct = src === activeSrc;
@@ -23145,8 +23304,12 @@ ${incomingApiUrl}
         btn.title = hasFilterDiff
           ? `顯示已篩選的已儲存 ${localFilteredCnt} 筆 + 共編 ${cloudCnt} 筆`
           : `同時顯示已儲存與共編資料（共 ${localFilteredCnt + cloudCnt} 筆）`;
+      } else if (src === 'routes') {
+        btn.textContent = `🔖 路線 (${routesCnt})`;
+        btn.title = `在地圖總覽預覽收藏路線（共 ${routesCnt} 條）`;
       }
     });
+    if (typeof syncMapRoutePickerUI === 'function') syncMapRoutePickerUI();
     const filterBanner = $('mapFilterActiveBanner');
     const filterBannerTxt = $('mapFilterActiveText');
     if (filterBanner) {
@@ -23166,15 +23329,53 @@ ${incomingApiUrl}
     updateMapMarkers({ preserveViewport: false });
     showToast('已清除篩選條件，顯示全部已儲存紀錄');
   });
+  function syncMapRoutePickerUI() {
+    const bar = $('mapRoutePickerBar');
+    const sel = $('mapRouteSelect');
+    const acts = $('mapRoutePickerActs');
+    const emptyEl = $('mapRoutePickerEmpty');
+    const goBtn = $('mapRouteLaunchBtn');
+    const revBtn = $('mapRouteLaunchRevBtn');
+    if (!bar) return;
+    const isRoutesMode = state.mapDataSource === 'routes';
+    bar.classList.toggle('show', isRoutesMode);
+    if (!isRoutesMode) return;
+    const routes = Array.isArray(state.savedRoutes) ? state.savedRoutes : [];
+    if (!routes.length) {
+      if (sel) sel.style.display = 'none';
+      if (acts) acts.style.display = 'none';
+      if (emptyEl) emptyEl.style.display = 'flex';
+      return;
+    }
+    if (sel) sel.style.display = '';
+    if (acts) acts.style.display = 'inline-flex';
+    if (emptyEl) emptyEl.style.display = 'none';
+    if (!state.mapSelectedRouteId || !routes.some(r => r && r.id === state.mapSelectedRouteId)) {
+      state.mapSelectedRouteId = routes[0].id;
+    }
+    if (sel) {
+      sel.innerHTML = routes.map(rt => {
+        const stopCnt = Array.isArray(rt.stops) ? rt.stops.length : 0;
+        const selectedAttr = rt.id === state.mapSelectedRouteId ? ' selected' : '';
+        return `<option value="${esc(rt.id)}"${selectedAttr}>${esc(rt.name)}（${stopCnt} 站）</option>`;
+      }).join('');
+      sel.value = state.mapSelectedRouteId;
+    }
+    const activeRt = routes.find(r => r && r.id === state.mapSelectedRouteId);
+    const canNav = !!(activeRt && Array.isArray(activeRt.stops) && activeRt.stops.length >= 2);
+    if (goBtn) goBtn.disabled = !canNav;
+    if (revBtn) revBtn.disabled = !canNav;
+  }
   onEl('mapSourceSwitchBar', 'click', e => {
     const btn = e.target.closest('button[data-map-src]');
     if (!btn) return;
     const nextSrc = btn.getAttribute('data-map-src');
-    if (nextSrc !== 'local' && nextSrc !== 'cloud' && nextSrc !== 'all') return;
+    if (nextSrc !== 'local' && nextSrc !== 'cloud' && nextSrc !== 'all' && nextSrc !== 'routes') return;
     state.mapDataSource = nextSrc;
     state.selectedIds.clear();
     state.mapForceAllMode = false;
     state.mapOpenedFromCloud = nextSrc === 'cloud';
+    if (nextSrc !== 'routes') state.mapOpenedFromRoutes = false;
     syncMapSourceSwitchUI();
     updateMapMarkers({ preserveViewport: false });
   });
@@ -27142,6 +27343,33 @@ ${incomingApiUrl}
     touchSavedRouteUsed(rt.id);
     launchRouteStopsDirectly(normalizeSavedRouteStops(rt.stops));
   });
+  onEl('rtDetailViewOnMapBtn', 'click', () => {
+    const rt = getActiveSavedRouteObj();
+    if (!rt) return;
+    openSavedRouteOnMap(rt.id);
+  });
+  onEl('mapRouteSelect', 'change', e => {
+    const nextId = (e && e.target && e.target.value) ? String(e.target.value) : '';
+    state.mapSelectedRouteId = nextId;
+    syncMapRoutePickerUI();
+    updateMapMarkers({ preserveViewport: false });
+  });
+  onEl('mapRouteLaunchBtn', 'click', () => {
+    const rt = (state.savedRoutes || []).find(r => r && r.id === state.mapSelectedRouteId);
+    if (!rt || (rt.stops || []).length < 2) { showToast('需要至少 2 個站點才能開啟多點路線'); return; }
+    touchSavedRouteUsed(rt.id);
+    launchRouteStopsDirectly(normalizeSavedRouteStops(rt.stops));
+  });
+  onEl('mapRouteLaunchRevBtn', 'click', () => {
+    const rt = (state.savedRoutes || []).find(r => r && r.id === state.mapSelectedRouteId);
+    if (!rt || (rt.stops || []).length < 2) { showToast('需要至少 2 個站點才能開啟返程路線'); return; }
+    touchSavedRouteUsed(rt.id);
+    launchRouteStopsDirectly(reverseCurrentRouteStopsArray(normalizeSavedRouteStops(rt.stops)));
+  });
+  onEl('mapRouteGoCreateBtn', 'click', () => {
+    state.mapOpenedFromRoutes = false;
+    switchMainPage('page-routes');
+  });
   onEl('rtDetailLaunchReverseBtn', 'click', () => {
     const rt = getActiveSavedRouteObj();
     if (!rt || (rt.stops || []).length < 2) {
@@ -27581,7 +27809,7 @@ ${incomingApiUrl}
     if (kind === 'quick_nav_slots') { state.quickNavSlots = loadQuickNavSlots(); renderQuickNavSlots(); renderSimpleModeDynamicViews(); return; }
     if (kind === 'search_history') { state.searchHistory = loadSearchHistory(); renderSearchHistoryBar(); return; }
     if (kind === 'trash') { state.trash = loadTrash(); syncTrashBtnBadge(); if (isTrashPageActive()) renderTrashPage(); return; }
-    if (kind === 'saved_routes') { state.savedRoutes = loadSavedRoutes(); syncSavedRoutesBtnBadge(); if (isSavedRoutesPageActive()) renderSavedRoutesPage(); return; }
+    if (kind === 'saved_routes') { state.savedRoutes = loadSavedRoutes(); syncSavedRoutesBtnBadge(); if (isSavedRoutesPageActive()) renderSavedRoutesPage(); if (typeof isMapTabActive === 'function' && isMapTabActive()) { syncMapSourceSwitchUI(); if (state.mapDataSource === 'routes') updateMapMarkers({ preserveViewport: true }); } return; }
     if (kind === 'cloud_notice') { loadCloudNoticeLocal(); }
     if (kind === 'cloud_sort') {
       cloudSyncState.viewSort = (safeJsonStorageGet(CLOUD_SORT_STORAGE_KEY, null) === 'near') ? 'near' : 'default';
