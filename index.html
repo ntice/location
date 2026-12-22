@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.18｜更新日期：2026-12-21｜由 v8.17 升級：新增「🗑️ 垃圾桶（已刪除紀錄）」功能（獨立本機鍵值 ntice_trash_v1，保留 30 天／上限 200 筆自動清理；單筆／批次／清理刪除自動入桶，提供簡易搜尋、單筆／全部還原、單筆永久刪除與清空垃圾桶，並與 Undo 復原提示連動防重複） -->
+<!-- 位置紀錄工作台 v8.19｜更新日期：2026-12-21｜由 v8.18 升級：緊急修復啟動時因垃圾桶彈窗過早呼叫 bindModalDismiss() 觸發 modalCleanupHandlers 初始化前存取例外（TDZ ReferenceError），導致後半段按鈕事件全部未綁定之問題；將垃圾桶事件綁定移至 modalCleanupHandlers 初始化之後 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.18</title>
+  <title>位置紀錄工作台 v8.19</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.18" />
+  <meta property="og:title" content="位置紀錄工作台 v8.19" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -2316,7 +2316,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.18</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.19</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -3838,8 +3838,8 @@
   };
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
-  // v8.18：同步更新版號常數
-  const APP_VERSION = 'v8.18';
+  // v8.19：同步更新版號常數
+  const APP_VERSION = 'v8.19';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -18049,84 +18049,6 @@
     const modal = $('trashModal');
     if (modal) modal.classList.remove('show');
   }
-  onEl('openTrashModalBtn', 'click', openTrashModal);
-  bindModalDismiss('trashModal', 'closeTrashModalBtn', closeTrashModal);
-  onEl('trashSearchInput', 'input', renderTrashModal);
-  onEl('trashListBox', 'click', e => {
-    const btn = e.target && e.target.closest ? e.target.closest('button[data-trash-act]') : null;
-    if (!btn) return;
-    const act = btn.getAttribute('data-trash-act');
-    const id = btn.getAttribute('data-trash-id');
-    const item = (state.trash || []).find(it => it && it.id === id);
-    if (!item) return;
-    if (act === 'restore') {
-      if (guardIdbHydrating('還原紀錄')) return;
-      const ok = restoreTrashItemToLocations(item);
-      state.trash = state.trash.filter(it => it && it.id !== id);
-      persistTrash();
-      if (ok) {
-        saveData({ trackChange: true });
-        refreshViews();
-        showToast(`↩️ 已還原「${item.note || '未命名地點'}」`);
-      } else {
-        syncTrashBtnBadge();
-        showToast('ℹ️ 已存在相同紀錄，已自垃圾桶移除重複項目');
-      }
-      renderTrashModal();
-    } else if (act === 'purge') {
-      openConfirmModal({
-        title: '🗑️ 確認永久刪除',
-        msg: `確定要永久刪除「${item.note || '未命名地點'}」嗎？刪除後將無法再復原。`,
-        confirmLabel: '永久刪除',
-        onConfirm: () => {
-          state.trash = (state.trash || []).filter(it => it && it.id !== id);
-          persistTrash();
-          syncTrashBtnBadge();
-          renderTrashModal();
-          showToast(`🗑️ 已永久刪除「${item.note || '未命名地點'}」`);
-        }
-      });
-    }
-  });
-  onEl('trashRestoreAllBtn', 'click', () => {
-    if (guardIdbHydrating('全部還原')) return;
-    const cnt = (state.trash || []).length;
-    if (!cnt) return;
-    openConfirmModal({
-      title: `↩️ 確認全部還原（${cnt} 筆）`,
-      msg: `確定要將垃圾桶中的 ${cnt} 筆紀錄全部還原到「已儲存紀錄」嗎？（重複項目會自動略過，不會覆蓋目前「我的最愛」。）`,
-      confirmLabel: `還原 ${cnt} 筆`,
-      onConfirm: () => {
-        let restored = 0;
-        const itemsToRestore = (state.trash || []).slice().reverse();
-        itemsToRestore.forEach(it => {
-          if (restoreTrashItemToLocations(it)) restored += 1;
-        });
-        state.trash = [];
-        persistTrash();
-        saveData({ trackChange: restored > 0 });
-        refreshViews();
-        renderTrashModal();
-        showToast(`↩️ 已還原 ${restored} 筆紀錄${cnt > restored ? `（略過 ${cnt - restored} 筆重複）` : ''}`);
-      }
-    });
-  });
-  onEl('trashEmptyAllBtn', 'click', () => {
-    const cnt = (state.trash || []).length;
-    if (!cnt) return;
-    openConfirmModal({
-      title: `🔥 確認清空垃圾桶（${cnt} 筆）`,
-      msg: `確定要永久清空垃圾桶內的全部 ${cnt} 筆紀錄嗎？清空後將無法再復原。`,
-      confirmLabel: '確定清空',
-      onConfirm: () => {
-        state.trash = [];
-        persistTrash();
-        syncTrashBtnBadge();
-        renderTrashModal();
-        showToast('🔥 已清空垃圾桶');
-      }
-    });
-  });
   function deleteRecord(id, opts) {
     if (guardIdbHydrating('刪除紀錄')) return;
     const target = state.locations.find(x => x.id === id);
@@ -25981,6 +25903,85 @@ ${incomingApiUrl}
   }
   onEl('openArchiveCleanupBtn', 'click', openArchiveCleanupModal);
   bindModalDismiss('archiveCleanupModal', 'closeArchiveCleanupBtn', 'cancelArchiveCleanupBtn', closeArchiveCleanupModal);
+  // v8.19：垃圾桶彈窗事件綁定移至 modalCleanupHandlers 初始化之後，避免 TDZ 例外中斷後續所有按鈕綁定
+  onEl('openTrashModalBtn', 'click', openTrashModal);
+  bindModalDismiss('trashModal', 'closeTrashModalBtn', closeTrashModal);
+  onEl('trashSearchInput', 'input', renderTrashModal);
+  onEl('trashListBox', 'click', e => {
+    const btn = e.target && e.target.closest ? e.target.closest('button[data-trash-act]') : null;
+    if (!btn) return;
+    const act = btn.getAttribute('data-trash-act');
+    const id = btn.getAttribute('data-trash-id');
+    const item = (state.trash || []).find(it => it && it.id === id);
+    if (!item) return;
+    if (act === 'restore') {
+      if (guardIdbHydrating('還原紀錄')) return;
+      const ok = restoreTrashItemToLocations(item);
+      state.trash = state.trash.filter(it => it && it.id !== id);
+      persistTrash();
+      if (ok) {
+        saveData({ trackChange: true });
+        refreshViews();
+        showToast(`↩️ 已還原「${item.note || '未命名地點'}」`);
+      } else {
+        syncTrashBtnBadge();
+        showToast('ℹ️ 已存在相同紀錄，已自垃圾桶移除重複項目');
+      }
+      renderTrashModal();
+    } else if (act === 'purge') {
+      openConfirmModal({
+        title: '🗑️ 確認永久刪除',
+        msg: `確定要永久刪除「${item.note || '未命名地點'}」嗎？刪除後將無法再復原。`,
+        confirmLabel: '永久刪除',
+        onConfirm: () => {
+          state.trash = (state.trash || []).filter(it => it && it.id !== id);
+          persistTrash();
+          syncTrashBtnBadge();
+          renderTrashModal();
+          showToast(`🗑️ 已永久刪除「${item.note || '未命名地點'}」`);
+        }
+      });
+    }
+  });
+  onEl('trashRestoreAllBtn', 'click', () => {
+    if (guardIdbHydrating('全部還原')) return;
+    const cnt = (state.trash || []).length;
+    if (!cnt) return;
+    openConfirmModal({
+      title: `↩️ 確認全部還原（${cnt} 筆）`,
+      msg: `確定要將垃圾桶中的 ${cnt} 筆紀錄全部還原到「已儲存紀錄」嗎？（重複項目會自動略過，不會覆蓋目前「我的最愛」。）`,
+      confirmLabel: `還原 ${cnt} 筆`,
+      onConfirm: () => {
+        let restored = 0;
+        const itemsToRestore = (state.trash || []).slice().reverse();
+        itemsToRestore.forEach(it => {
+          if (restoreTrashItemToLocations(it)) restored += 1;
+        });
+        state.trash = [];
+        persistTrash();
+        saveData({ trackChange: restored > 0 });
+        refreshViews();
+        renderTrashModal();
+        showToast(`↩️ 已還原 ${restored} 筆紀錄${cnt > restored ? `（略過 ${cnt - restored} 筆重複）` : ''}`);
+      }
+    });
+  });
+  onEl('trashEmptyAllBtn', 'click', () => {
+    const cnt = (state.trash || []).length;
+    if (!cnt) return;
+    openConfirmModal({
+      title: `🔥 確認清空垃圾桶（${cnt} 筆）`,
+      msg: `確定要永久清空垃圾桶內的全部 ${cnt} 筆紀錄嗎？清空後將無法再復原。`,
+      confirmLabel: '確定清空',
+      onConfirm: () => {
+        state.trash = [];
+        persistTrash();
+        syncTrashBtnBadge();
+        renderTrashModal();
+        showToast('🔥 已清空垃圾桶');
+      }
+    });
+  });
   ['cleanupModeSelect', 'cleanupYearSelect', 'cleanupTagSelect', 'cleanupCutoffDateInput', 'cleanupExcludePinnedChk', 'cleanupExcludeSlotsChk', 'cleanupOnlyArchivedChk'].forEach(id => {
     const el = $(id);
     if (el) el.addEventListener('change', syncCleanupWizardUI);
