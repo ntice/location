@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.11｜更新日期：2026-12-21｜由 v8.10 升級：停車位收斂逾 10 秒且已有穩定樣本（≤25m）時提供「可提前鎖定」按鈕；近似門牌（>20m）持久化標記並於卡片提供「微調座標／重定位」捷徑（導航維持原始座標優先）；補齊 watchPosition 於 visibilitychange／pagehide 切背景自動 clearWatch，並強化反查例外捕捉確保不阻斷本機存檔 -->
+<!-- 位置紀錄工作台 v8.14｜更新日期：2026-12-21｜由 v8.13 升級：1) 新增「🎯 已手動微調」視覺標記（紀錄卡片與地圖彈窗，並於 GPS 重定位成功時清除標記）；2) 手機窄螢幕（≤380px）開啟 5 欄導覽列時自動切換簡短標籤與間距，避免文字截斷或擁擠 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.11</title>
+  <title>位置紀錄工作台 v8.14</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.11" />
+  <meta property="og:title" content="位置紀錄工作台 v8.14" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -17,6 +17,10 @@
       }
       if (_parsedSettings && _parsedSettings.uiTextScale === 'large') {
         document.documentElement.classList.add('ui-large');
+      }
+      // v8.13：共編資料預設關閉，僅明確開啟時套用 cloud-enabled 避免畫面閃爍
+      if (_parsedSettings && _parsedSettings.cloudEnabled === true) {
+        document.documentElement.classList.add('cloud-enabled');
       }
     } catch (e) {
       document.documentElement.classList.add('ui-simple');
@@ -111,6 +115,20 @@
   .count-badge { font-size: 13px; color: #1d4ed8; background: #eff6ff; border: 1px solid #dbeafe; padding: 2px 8px; border-radius: 7px; white-space: nowrap; font-weight: 700; }
   html.ui-simple .count-badge { background: #ffffff; border-color: #cdd8d1; color: #166534; padding: 2px 8px; font-weight: 800; }
   .nav-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; background: #cbd5e1; padding: 4px; border-radius: 12px; margin-bottom: 10px; }
+  /* v8.13：共編資料開關預設關閉時隱藏分頁與所有雲端入口，導覽列自動收為 4 欄 */
+  html:not(.cloud-enabled) .nav-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html:not(.cloud-enabled) #cloudTabBtn,
+  html:not(.cloud-enabled) #page-cloud,
+  html:not(.cloud-enabled) #mapSourceSwitchBar,
+  html:not(.cloud-enabled) #jumpBackToCloudFromMapBtn,
+  html:not(.cloud-enabled) .record-cloud-btn,
+  html:not(.cloud-enabled) .current-addr-cloud-btn,
+  html:not(.cloud-enabled) #saveCurrentAddrCloudBtn,
+  html:not(.cloud-enabled) #savePickedCandCloudBtn,
+  html:not(.cloud-enabled) #simpleSaveCloudAddrBtn,
+  html:not(.cloud-enabled) .cloud-save-btn,
+  html:not(.cloud-enabled) [data-edit-act="save-cloud"],
+  html:not(.cloud-enabled) #toolsCloudApiConfigCard { display: none !important; }
   html.ui-simple .nav-tabs { background: #dfe7e2; border: 1.5px solid #cdd8d1; border-radius: 15px; padding: 5px; gap: 4px; }
   .tab-btn { border: none; background: transparent; color: #1e293b; padding: 9px 5px; border-radius: 9px; font-size: 0.9rem; font-weight: 800; cursor: pointer; white-space: nowrap; position: relative; transition: background 0.15s ease, color 0.15s ease; min-height: 46px; min-width: 0; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
   .tab-ico { line-height: 1; flex-shrink: 0; }
@@ -121,6 +139,7 @@
   .tab-badge { display: inline-block; background: var(--primary); color: #fff; font-size: 0.72rem; padding: 1px 6px; border-radius: 999px; margin-left: 3px; vertical-align: middle; font-variant-numeric: tabular-nums; }
   html.ui-simple .tab-btn.active .tab-badge { background: #ffffff; color: #15803d; }
   .nav-tools-compact { display: none; }
+  .nav-lbl-narrow5 { display: none; }
   @media (max-width: 559px) {
     .nav-tools-full { display: none; }
     .nav-tools-compact { display: inline; }
@@ -138,6 +157,20 @@
     .tab-txt { font-size: 0.64rem; }
     .tab-btn { padding: 5px 1px; min-height: 46px; }
     html.ui-large .tab-txt { font-size: 0.62rem; }
+  }
+  /* v8.14：手機窄螢幕（≤380px）開啟共編 5 欄導覽列時改用簡短標籤與緊湊間距，避免擁擠或截斷 */
+  @media (max-width: 380px) {
+    html.cloud-enabled .nav-tabs { gap: 2px; padding: 3px; }
+    html.cloud-enabled .tab-btn { padding: 5px 1px; min-height: 46px; gap: 1px; }
+    html.cloud-enabled .tab-ico { font-size: 0.96rem; }
+    html.cloud-enabled .tab-txt { font-size: 0.68rem; }
+    html.cloud-enabled.ui-simple .tab-txt { font-size: 0.68rem; }
+    html.cloud-enabled.ui-large .tab-txt { font-size: 0.64rem; }
+    html.cloud-enabled .nav-lbl-full,
+    html.cloud-enabled .nav-tools-full,
+    html.cloud-enabled .nav-tools-compact { display: none; }
+    html.cloud-enabled .nav-lbl-narrow5 { display: inline; }
+    html.cloud-enabled .tab-btn .tab-badge { top: 1px; right: 2px; }
   }
   .page { display: none; }
   .page.active { display: block; }
@@ -779,6 +812,8 @@
   .missing-coord-badge { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; background: #fef3c7; color: #b45309; border: 1px solid #fde68a; line-height: 1.25; cursor: pointer; vertical-align: middle; }
   .missing-coord-badge:hover:not(:disabled) { background: #fde68a; color: #92400e; }
   .missing-coord-badge.is-static { cursor: default; }
+  /* v8.14：「已手動微調」標籤（紀錄卡片） */
+  .manual-adjusted-badge { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; line-height: 1.25; vertical-align: middle; }
   .edit-geo-results { display: none; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; margin-bottom: 8px; max-height: 175px; overflow-y: auto; }
   .edit-geo-results.show { display: block; }
   .edit-geo-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px dashed var(--border); }
@@ -1288,6 +1323,7 @@
   .record-item.is-anchor-card .anchor-inline-slot { color: #1d4ed8; font-weight: 800; }
   .record-item.is-anchor-card .anchor-inline-dist { flex-shrink: 0; font-size: 0.72rem; font-weight: 800; color: #1e40af; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .record-item.is-anchor-card .missing-coord-badge { height: 20px; padding: 0 5px; line-height: 1; flex-shrink: 0; }
+  .record-item.is-anchor-card .manual-adjusted-badge { height: 20px; padding: 0 5px; line-height: 1; flex-shrink: 0; }
   /* 專業版（非簡易版）緊湊按鈕尺寸 */
   html:not(.ui-simple) .record-item.is-anchor-card .more-btn,
   html:not(.ui-simple) .record-item.is-anchor-card .record-cloud-btn,
@@ -1480,7 +1516,8 @@
   #recordList.compact-record-view .record-item:not(.is-expanded) .record-top-acts,
   #recordList.compact-record-view .record-item:not(.is-expanded) .record-bottom-acts,
   #recordList.compact-record-view .record-item:not(.is-expanded) .anchor-meta-line,
-  #recordList.compact-record-view .record-item:not(.is-expanded) .missing-coord-badge { display: none !important; }
+  #recordList.compact-record-view .record-item:not(.is-expanded) .missing-coord-badge,
+  #recordList.compact-record-view .record-item:not(.is-expanded) .manual-adjusted-badge { display: none !important; }
   #recordList.compact-record-view .record-item:not(.is-expanded) .anchor-card-body { gap: 8px !important; align-items: center !important; }
   #recordList.compact-record-view .record-item:not(.is-expanded) .anchor-card-main { gap: 2px !important; }
   #recordList.compact-record-view .record-item:not(.is-expanded) .record-title { white-space: normal !important; overflow: visible !important; line-height: 1.32 !important; cursor: pointer; }
@@ -1653,6 +1690,17 @@
   @media (max-width: 430px) { .pro-quicknav-card { padding: 12px; } }
   .pro-smart-return-card { border: 1.5px solid #f59e0b; background: #fffcf2; border-radius: 12px; padding: 11px 12px; margin-top: 2px; }
   .pro-smart-return-card.has-latest-above { margin-top: 9px; }
+  /* v8.12：介面順序調整（停車卡置於最新紀錄點上方、目前位址併入一鍵快速紀錄區塊、地圖拖曳微調橫幅與圖釘） */
+  .pro-smart-return-card.has-latest-below { margin-bottom: 10px; }
+  .simple-park-return-card.has-latest-below { margin-bottom: 10px; }
+  .quick-record-card .current-addr-box { margin-top: 0; margin-bottom: 10px; }
+  .smart-latest-subhead { display: inline-flex; align-items: center; margin: 2px 0 6px; font-size: 0.78rem; font-weight: 800; color: #475569; }
+  html.ui-simple .smart-latest-subhead { font-size: 0.88rem; margin: 2px 0 8px; }
+  .map-drag-adjust-banner { display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 11px; margin-bottom: 8px; border-radius: 10px; background: #fff7ed; border: 1.5px solid #fb923c; color: #9a3412; font-size: 0.82rem; font-weight: 700; }
+  .map-drag-adjust-banner.show { display: flex; }
+  .map-drag-adjust-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .drag-adjust-pin { width: 34px; height: 34px; border-radius: 50%; background: #ea580c; border: 3px solid #fff; color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 12px rgba(234, 88, 12, 0.5), 0 0 0 5px rgba(251, 146, 60, 0.32); cursor: grab; touch-action: none; }
+  .drag-adjust-pin:active { cursor: grabbing; transform: scale(1.08); }
   .pro-smart-empty-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; font-size: 0.8rem; color: #475569; line-height: 1.45; }
   .pro-smart-empty-hint .btn-xs { min-height: 30px; padding: 3px 9px; font-size: 0.76rem; flex-shrink: 0; }
   .pro-smart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
@@ -1666,6 +1714,9 @@
   .pro-smart-actions .btn-xs { min-height: 36px; padding: 5px 10px; font-size: 0.82rem; }
   .empty-state-acts { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .map-popup-slot { display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 5px; background: #dcfce7; color: #166534; border: 1px solid #86efac; font-size: 12px; font-weight: 800; }
+  /* v8.14：「已手動微調」標籤（地圖彈窗） */
+  .map-popup-manual-tag { display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 5px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-size: 12px; font-weight: 800; }
+  .map-popup-slot + .map-popup-manual-tag { margin-left: 4px; }
   .workspace-col-main, .workspace-col-side, .list-col-side, .list-col-main { min-width: 0; }
   @media (min-width: 1024px) {
     .container { max-width: 1120px; }
@@ -2228,7 +2279,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.11</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.14</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -2252,82 +2303,17 @@
   </div>
   <div class="nav-tabs" role="tablist">
     <button class="tab-btn active" type="button" data-page="page-record"><span class="tab-ico" aria-hidden="true">📍</span><span class="tab-txt">記位置</span></button>
-    <button class="tab-btn" type="button" data-page="page-list"><span class="tab-ico" aria-hidden="true">📋</span><span class="tab-txt">已儲存紀錄</span></button>
-    <button id="cloudTabBtn" class="tab-btn" type="button" data-page="page-cloud" aria-label="共編資料" title="獨立查看外部 Google 試算表共編資料"><span class="tab-ico" aria-hidden="true">☁️</span><span class="tab-txt">共編資料</span><span id="cloudTabCountBadge" class="tab-badge" style="display:none;">0</span></button>
+    <button class="tab-btn" type="button" data-page="page-list" aria-label="已儲存紀錄"><span class="tab-ico" aria-hidden="true">📋</span><span class="tab-txt"><span class="nav-lbl-full">已儲存紀錄</span><span class="nav-lbl-narrow5">已儲存</span></span></button>
     <button class="tab-btn" type="button" data-page="page-map" id="mapTabBtn"><span class="tab-ico" aria-hidden="true">🗺️</span><span class="tab-txt">地圖</span></button>
-    <button id="openToolsBtn" class="tab-btn" type="button" data-page="page-tools" aria-label="工具與設定" title="切換至備份、還原與偏好設定分頁"><span class="tab-ico" aria-hidden="true">🛠️</span><span class="tab-txt"><span class="nav-tools-full">工具／設定</span><span class="nav-tools-compact">工具設定</span></span></button>
+    <button id="openToolsBtn" class="tab-btn" type="button" data-page="page-tools" aria-label="工具與設定" title="切換至備份、還原與偏好設定分頁"><span class="tab-ico" aria-hidden="true">🛠️</span><span class="tab-txt"><span class="nav-tools-full">工具／設定</span><span class="nav-tools-compact">工具設定</span><span class="nav-lbl-narrow5">工具</span></span></button>
+    <!-- v8.13：共編資料分頁移至「工具／設定」右側（預設隱藏，由工具設定開關控制） -->
+    <button id="cloudTabBtn" class="tab-btn" type="button" data-page="page-cloud" aria-label="共編資料" title="獨立查看外部 Google 試算表共編資料"><span class="tab-ico" aria-hidden="true">☁️</span><span class="tab-txt"><span class="nav-lbl-full">共編資料</span><span class="nav-lbl-narrow5">共編</span></span><span id="cloudTabCountBadge" class="tab-badge" style="display:none;">0</span></button>
   </div>
   <section id="page-record" class="page active">
     <div class="workspace-grid">
-    <div class="workspace-col-main">
-      <div id="quickNavPanelCard" class="card quick-nav-card pro-favorites-card">
-        <div class="quick-nav-head">
-          <div class="quick-nav-title-wrap">
-            <span class="section-title">⭐ 我的最愛</span>
-            <span id="quickNavCountText" class="quick-nav-count">0/9</span>
-          </div>
-          <div class="quick-nav-head-acts">
-            <button type="button" id="addQuickNavSlotBtn" class="btn-outline btn-xs" title="新增我的最愛（自動往前遞補順序）">＋ 新增最愛</button>
-            <button type="button" id="toggleSlotBatchModeBtn" class="btn-outline btn-xs" style="display:none;">🗑️ 清理</button>
-            <button type="button" id="toggleQuickNavBtn" class="btn-outline btn-xs" style="display:none;" aria-expanded="false" aria-controls="quickNavExtraWrap" title="展開第 4～9 格更多最愛">展開 ▾</button>
-          </div>
-        </div>
-        <div id="quickNavPanelBody">
-          <div id="quickNavSlotsGrid">
-            <div id="quickNavPrimaryGrid" class="quick-nav-grid"></div>
-            <div id="quickNavExtraWrap" class="quick-nav-extra-wrap">
-              <div class="quick-nav-extra-divider"><span>更多最愛 · 第 4～9 格</span></div>
-              <div id="quickNavExtraGrid" class="quick-nav-grid"></div>
-            </div>
-          </div>
-          <div id="slotBatchManageBar" class="slot-manage-bar" style="display:none;">
-            <span id="slotBatchCountText" class="slot-batch-hint">點選上方我的最愛勾選要移除的項目</span>
-            <div class="row-acts">
-              <button type="button" id="selectAllFilledSlotsBtn" class="btn-outline btn-xs">全選已設</button>
-              <button type="button" id="deleteSelectedSlotsBtn" class="btn-danger-solid btn-xs" disabled>刪除(0)</button>
-              <button type="button" id="exitSlotBatchModeBtn" class="btn-outline btn-xs">完成</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    <div id="proQuickNavSection" class="card pro-quicknav-card">
-      <div class="pro-quicknav-head">
-        <div class="pro-quicknav-title-row">
-          <span class="section-title">🚀 一鍵導航</span>
-          <span id="proSmartSubhead" class="simple-smart-inline-label" style="display:none;">📍 最新紀錄點</span>
-        </div>
-      </div>
-      <div id="proSmartEmptyHint" class="pro-smart-empty-hint" style="display:none;"></div>
-      <div id="proSmartLatestWrap" class="simple-slots-grid"></div>
-      <div id="proSmartReturnCard" class="pro-smart-return-card" style="display:none;" aria-live="polite"></div>
-    </div>
-    </div>
+    <!-- v8.12：調整介面順序：1. 搜尋位置 → 2. 目前位置＋一鍵快速紀錄（合併） → 3. 一鍵導航（停車位在上、最新紀錄點在下） → 4. 我的最愛 -->
     <div class="workspace-col-side">
     <form id="searchAndDetailForm" class="card search-card-collapsible" autocomplete="off">
-      <div id="currentAddrBox" class="current-addr-box" aria-live="polite">
-        <div class="current-addr-title"></div>
-        <div class="current-addr-compact-row">
-          <button id="showCurrentAddrBtn" class="btn-outline btn-xs current-addr-trigger-btn" type="button" title="定位並查詢目前所在位址">🧭 目前位址</button>
-          <button id="stopCurrentAddrBtn" class="btn-xs btn-stop-inline" type="button" title="停止目前位置查詢">⏹ 停止</button>
-          <div id="currentAddrText" class="current-addr-text is-placeholder">點「目前位址」查詢位置</div>
-          <button type="button" id="saveCurrentAddrInlineCloudBtn" class="btn-primary btn-xs current-addr-cloud-btn" title="將目前定位與地址寫入外部 Google 試算表">☁️ 一鍵存入</button>
-          <button type="button" id="retryCurrentAddrInlineBtn" class="btn-outline btn-xs current-addr-retry-btn" title="重新取得目前位置">🔄 重試</button>
-          <button type="button" id="toggleCurrentAddrDetailsBtn" class="btn-outline btn-xs current-addr-more-btn" aria-haspopup="true" aria-expanded="false">更多 ▾</button>
-          <button type="button" id="closeCurrentAddrBtn" class="btn-outline btn-xs current-addr-close-btn" title="清除目前地址" aria-label="清除目前地址">✕</button>
-        </div>
-        <div id="currentAddrMeta" class="current-addr-meta"></div>
-        <div id="currentAddrExtraDetails" class="current-addr-extra-details" role="menu" aria-label="目前位置操作選單">
-          <div class="current-addr-actions">
-            <button type="button" id="saveCurrentAddrBtn" class="btn-success btn-xs" role="menuitem" disabled title="直接以目前查到的地址與座標記為一筆位置紀錄，無需再等定位">📍 記這地址</button>
-            <button type="button" id="saveCurrentAddrCloudBtn" class="btn-primary btn-xs" role="menuitem" disabled title="將目前查到的地址與座標寫入外部 Google 試算表">☁️ 一鍵存入外部表</button>
-            <button type="button" id="copyCurrentAddrBtn" class="btn-primary btn-xs" role="menuitem" disabled>📋 複製地址</button>
-            <button type="button" id="copyCurrentCoordsBtn" class="btn-outline btn-xs" role="menuitem" disabled>🧭 複製座標</button>
-            <button type="button" id="shareCurrentAddrBtn" class="btn-outline btn-xs" role="menuitem" disabled>📤 分享位置</button>
-            <a id="openCurrentGoogleMapLink" class="nav-link" role="menuitem" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">🌐 Google 地圖</a>
-            <button type="button" id="refreshCurrentAddrBtn" class="btn-outline btn-xs" role="menuitem">🔄 重新取得</button>
-          </div>
-        </div>
-      </div>
       <div id="searchCardCollapsedRow" class="search-card-collapsed-row">
         <button type="button" id="searchCardCollapsedBar" class="search-card-collapsed-bar" aria-expanded="false">
           <span id="searchCardCollapsedText" class="search-card-collapsed-text">🔍 搜尋地點、手動補登或多點貼上...</span>
@@ -2467,9 +2453,33 @@
         <button id="batchQuickOpenMapBtn" class="btn-outline btn-xs" type="button">🗺️ 在地圖查看</button>
       </div>
     </div>
-    <div class="card">
+    <div class="card quick-record-card">
       <div class="section-head">
-        <div class="section-title">⚡ 一鍵快速紀錄</div>
+        <div class="section-title">⚡ 目前位置與一鍵快速紀錄</div>
+      </div>
+      <div id="currentAddrBox" class="current-addr-box" aria-live="polite">
+        <div class="current-addr-title"></div>
+        <div class="current-addr-compact-row">
+          <button id="showCurrentAddrBtn" class="btn-outline btn-xs current-addr-trigger-btn" type="button" title="定位並查詢目前所在位址">🧭 目前位址</button>
+          <button id="stopCurrentAddrBtn" class="btn-xs btn-stop-inline" type="button" title="停止目前位置查詢">⏹ 停止</button>
+          <div id="currentAddrText" class="current-addr-text is-placeholder">點「目前位址」查詢位置</div>
+          <button type="button" id="saveCurrentAddrInlineCloudBtn" class="btn-primary btn-xs current-addr-cloud-btn" title="將目前定位與地址寫入外部 Google 試算表">☁️ 一鍵存入</button>
+          <button type="button" id="retryCurrentAddrInlineBtn" class="btn-outline btn-xs current-addr-retry-btn" title="重新取得目前位置">🔄 重試</button>
+          <button type="button" id="toggleCurrentAddrDetailsBtn" class="btn-outline btn-xs current-addr-more-btn" aria-haspopup="true" aria-expanded="false">更多 ▾</button>
+          <button type="button" id="closeCurrentAddrBtn" class="btn-outline btn-xs current-addr-close-btn" title="清除目前地址" aria-label="清除目前地址">✕</button>
+        </div>
+        <div id="currentAddrMeta" class="current-addr-meta"></div>
+        <div id="currentAddrExtraDetails" class="current-addr-extra-details" role="menu" aria-label="目前位置操作選單">
+          <div class="current-addr-actions">
+            <button type="button" id="saveCurrentAddrBtn" class="btn-success btn-xs" role="menuitem" disabled title="直接以目前查到的地址與座標記為一筆位置紀錄，無需再等定位">📍 記這地址</button>
+            <button type="button" id="saveCurrentAddrCloudBtn" class="btn-primary btn-xs" role="menuitem" disabled title="將目前查到的地址與座標寫入外部 Google 試算表">☁️ 一鍵存入外部表</button>
+            <button type="button" id="copyCurrentAddrBtn" class="btn-primary btn-xs" role="menuitem" disabled>📋 複製地址</button>
+            <button type="button" id="copyCurrentCoordsBtn" class="btn-outline btn-xs" role="menuitem" disabled>🧭 複製座標</button>
+            <button type="button" id="shareCurrentAddrBtn" class="btn-outline btn-xs" role="menuitem" disabled>📤 分享位置</button>
+            <a id="openCurrentGoogleMapLink" class="nav-link" role="menuitem" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">🌐 Google 地圖</a>
+            <button type="button" id="refreshCurrentAddrBtn" class="btn-outline btn-xs" role="menuitem">🔄 重新取得</button>
+          </div>
+        </div>
       </div>
       <div class="quick-record-combo">
         <button id="recordBtn" class="quick-record-hero is-primary" type="button">📍 記目前位置</button>
@@ -2478,6 +2488,49 @@
       <div id="statusMsg" class="status"></div>
       <div id="recordRescueBar" class="geo-rescue-bar" aria-live="polite"></div>
     </div>
+    </div>
+    <div class="workspace-col-main">
+    <div id="proQuickNavSection" class="card pro-quicknav-card">
+      <div class="pro-quicknav-head">
+        <div class="pro-quicknav-title-row">
+          <span class="section-title">🚀 一鍵導航</span>
+        </div>
+      </div>
+      <div id="proSmartEmptyHint" class="pro-smart-empty-hint" style="display:none;"></div>
+      <div id="proSmartReturnCard" class="pro-smart-return-card" style="display:none;" aria-live="polite"></div>
+      <span id="proSmartSubhead" class="smart-latest-subhead" style="display:none;">📍 最新紀錄點</span>
+      <div id="proSmartLatestWrap" class="simple-slots-grid"></div>
+    </div>
+      <div id="quickNavPanelCard" class="card quick-nav-card pro-favorites-card">
+        <div class="quick-nav-head">
+          <div class="quick-nav-title-wrap">
+            <span class="section-title">⭐ 我的最愛</span>
+            <span id="quickNavCountText" class="quick-nav-count">0/9</span>
+          </div>
+          <div class="quick-nav-head-acts">
+            <button type="button" id="addQuickNavSlotBtn" class="btn-outline btn-xs" title="新增我的最愛（自動往前遞補順序）">＋ 新增最愛</button>
+            <button type="button" id="toggleSlotBatchModeBtn" class="btn-outline btn-xs" style="display:none;">🗑️ 清理</button>
+            <button type="button" id="toggleQuickNavBtn" class="btn-outline btn-xs" style="display:none;" aria-expanded="false" aria-controls="quickNavExtraWrap" title="展開第 4～9 格更多最愛">展開 ▾</button>
+          </div>
+        </div>
+        <div id="quickNavPanelBody">
+          <div id="quickNavSlotsGrid">
+            <div id="quickNavPrimaryGrid" class="quick-nav-grid"></div>
+            <div id="quickNavExtraWrap" class="quick-nav-extra-wrap">
+              <div class="quick-nav-extra-divider"><span>更多最愛 · 第 4～9 格</span></div>
+              <div id="quickNavExtraGrid" class="quick-nav-grid"></div>
+            </div>
+          </div>
+          <div id="slotBatchManageBar" class="slot-manage-bar" style="display:none;">
+            <span id="slotBatchCountText" class="slot-batch-hint">點選上方我的最愛勾選要移除的項目</span>
+            <div class="row-acts">
+              <button type="button" id="selectAllFilledSlotsBtn" class="btn-outline btn-xs">全選已設</button>
+              <button type="button" id="deleteSelectedSlotsBtn" class="btn-danger-solid btn-xs" disabled>刪除(0)</button>
+              <button type="button" id="exitSlotBatchModeBtn" class="btn-outline btn-xs">完成</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     </div>
   </section>
@@ -2725,6 +2778,14 @@
           <button id="dismissTileWarnBtn" class="btn-outline btn-xs" type="button" aria-label="關閉圖資警示">✕ 關閉</button>
         </span>
       </div>
+      <div id="mapDragAdjustBanner" class="map-drag-adjust-banner" role="status" aria-live="polite">
+        <span id="mapDragAdjustText">🎯 拖曳圖釘或點擊地圖微調座標</span>
+        <div class="map-drag-adjust-acts">
+          <button id="mapDragAdjustSaveBtn" class="btn-success btn-xs" type="button">✅ 儲存新座標</button>
+          <button id="mapDragAdjustResetBtn" class="btn-outline btn-xs" type="button">↩ 歸回原點</button>
+          <button id="mapDragAdjustCancelBtn" class="btn-outline btn-xs" type="button">✕ 取消</button>
+        </div>
+      </div>
       <div class="map-canvas-wrap">
         <div id="mapContainer"></div>
         <button id="mapFloatLocateBtn" class="map-float-locate-btn" type="button" aria-label="定位到目前位置（長按切換跟隨移動）" aria-pressed="false" title="點一下：定位到目前位置｜長按或雙擊：切換跟隨移動">◎</button>
@@ -2893,7 +2954,17 @@
           <button id="openTagStyleBtn" class="btn-outline btn-xs" type="button" style="flex-shrink:0;">🎨 管理樣式</button>
         </div>
       </div>
-      <div class="card">
+      <!-- v8.13：共編資料功能開關（預設關閉不可見，開啟後顯示於工具／設定右側） -->
+      <div class="card" id="toolsCloudToggleCard">
+        <div class="section-head mb-4">
+          <div class="section-title">☁️ 共編資料功能</div>
+        </div>
+        <label style="font-size: 0.88rem; font-weight: 700; color: #0f172a; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;">
+          <input type="checkbox" id="toolsCloudEnabledChk"> 顯示「共編資料」分頁與雲端分享按鈕（放置於「工具／設定」右側）
+        </label>
+        <div class="help-text mt-0">預設關閉以保持介面簡潔；開啟後才會於主導覽列「工具／設定」右側顯示「共編資料」分頁、試算表網址設定與各處「分享共編／一鍵存入」按鈕。</div>
+      </div>
+      <div class="card" id="toolsCloudApiConfigCard">
         <div class="section-head mb-4">
           <div class="section-title">☁️ 外部 Google 試算表網址設定</div>
         </div>
@@ -2929,55 +3000,16 @@
   </section>
   <section id="simpleModePanel" aria-label="簡易版大按鍵工作台">
     <div class="workspace-grid simple-workspace-grid">
-    <div class="workspace-col-main">
-    <div id="simpleFavoritesCard" class="card simple-card simple-favorites-card">
-      <div id="simpleSlotsSubhead" class="simple-subhead">
-        <span class="simple-subhead-title" style="display:inline-flex; align-items:center; gap:6px;">⭐ 我的最愛 <span id="simpleQuickNavCountText" class="quick-nav-count">0/9</span></span>
-        <button id="simpleAddQuickSlotBtn" class="btn-outline btn-xs" type="button" style="min-height:36px; padding:4px 11px; font-size:0.86rem;">＋ 新增最愛</button>
-      </div>
-      <div id="simpleQuickSlotsGrid" class="simple-slots-grid"></div>
-    </div>
-
-    <div id="simpleQuickNavSection" class="card simple-card">
-      <div class="simple-card-title simple-quicknav-title-row">
-        <span>🚀 一鍵導航</span>
-        <span id="simpleSmartSubhead" class="simple-smart-inline-label" style="display:none;">📍 最新紀錄點</span>
-      </div>
-      <div id="simpleSmartEmptyHint" class="simple-smart-empty-note" style="display:none;">目前尚無最新紀錄點或停車位，記下位置後將顯示於此快速導航。</div>
-      <div id="simpleSmartReturnWrap" class="simple-slots-grid"></div>
-      <div id="simpleParkReturnBox" class="simple-park-return-card" style="display:none;" aria-live="polite"></div>
-    </div>
-    </div>
+    <!-- v8.12：簡易版同步調整介面順序：1. 搜尋位置 → 2. 目前位置＋一鍵快速紀錄（合併） → 3. 一鍵導航（停車位在上、最新紀錄點在下） → 4. 我的最愛 -->
     <div class="workspace-col-side">
     <div class="card simple-card">
       <div class="simple-card-title">
-        <span>🧭 查位置與找地點</span>
+        <span>🔍 搜尋位置</span>
       </div>
-      <div class="simple-hero-grid">
-        <button id="simpleWhereAmIBtn" class="simple-big-btn is-sky" type="button">
-          <span>🧭 我現在在哪？</span>
-          <span class="simple-big-btn-sub">查看所在街道門牌</span>
-        </button>
-        <button id="simpleSearchToggleBtn" class="simple-big-btn is-slate" type="button" aria-expanded="false">
-          <span>🔍 搜地點／導航</span>
-          <span class="simple-big-btn-sub">輸入店名或地址找路</span>
-        </button>
-      </div>
-      <div id="simpleAddrResultBox" class="simple-addr-box" aria-live="polite">
-        <div id="simpleAddrTitle" style="font-size:0.94rem; font-weight:800; color:#0369a1;">📍 目前所在地址</div>
-        <div id="simpleAddrText" class="simple-addr-text"></div>
-        <div id="simpleAddrMeta" style="font-size:0.84rem; color:#334155; margin-bottom:8px;"></div>
-        <div class="simple-addr-actions">
-          <button type="button" id="simpleCopyAddrBtn" class="btn-primary">📋 複製地址</button>
-          <button type="button" id="simpleShareAddrBtn" class="btn-outline">📤 分享位置</button>
-          <button type="button" id="simpleSaveAddrBtn" class="btn-success">📍 記下這地址</button>
-          <a id="simpleOpenAddrMapLink" class="nav-link" href="#" target="_blank" rel="noopener noreferrer">🌐 Google 地圖</a>
-          <button type="button" id="simpleSaveCloudAddrBtn" class="simple-cloud-full-btn" disabled>☁️ 一鍵存入</button>
-        </div>
-        <div style="margin-top:8px; text-align:right;">
-          <button type="button" id="simpleCloseAddrBtn" class="btn-outline btn-xs" style="min-height:40px;">收起地址</button>
-        </div>
-      </div>
+      <button id="simpleSearchToggleBtn" class="simple-big-btn is-slate" type="button" aria-expanded="false" style="width:100%;">
+        <span>🔍 搜地點／導航</span>
+        <span class="simple-big-btn-sub">輸入店名或地址找路</span>
+      </button>
       <form id="simpleSearchWrap" class="simple-search-wrap" autocomplete="off">
         <div class="simple-search-row">
           <div class="search-box">
@@ -2993,9 +3025,28 @@
       </form>
     </div>
 
-    <div class="card simple-card mb-0">
+    <div class="card simple-card">
       <div class="simple-card-title">
-        <span>⚡ 一鍵快速紀錄</span>
+        <span>⚡ 目前位置與一鍵快速紀錄</span>
+      </div>
+      <button id="simpleWhereAmIBtn" class="simple-big-btn is-sky" type="button" style="width:100%; margin-bottom:10px;">
+        <span>🧭 我現在在哪？</span>
+        <span class="simple-big-btn-sub">查看所在街道門牌</span>
+      </button>
+      <div id="simpleAddrResultBox" class="simple-addr-box" aria-live="polite" style="margin-bottom:10px;">
+        <div id="simpleAddrTitle" style="font-size:0.94rem; font-weight:800; color:#0369a1;">📍 目前所在地址</div>
+        <div id="simpleAddrText" class="simple-addr-text"></div>
+        <div id="simpleAddrMeta" style="font-size:0.84rem; color:#334155; margin-bottom:8px;"></div>
+        <div class="simple-addr-actions">
+          <button type="button" id="simpleCopyAddrBtn" class="btn-primary">📋 複製地址</button>
+          <button type="button" id="simpleShareAddrBtn" class="btn-outline">📤 分享位置</button>
+          <button type="button" id="simpleSaveAddrBtn" class="btn-success">📍 記下這地址</button>
+          <a id="simpleOpenAddrMapLink" class="nav-link" href="#" target="_blank" rel="noopener noreferrer">🌐 Google 地圖</a>
+          <button type="button" id="simpleSaveCloudAddrBtn" class="simple-cloud-full-btn" disabled>☁️ 一鍵存入</button>
+        </div>
+        <div style="margin-top:8px; text-align:right;">
+          <button type="button" id="simpleCloseAddrBtn" class="btn-outline btn-xs" style="min-height:40px;">收起地址</button>
+        </div>
       </div>
       <div class="simple-hero-grid">
         <button id="simpleRecordHereBtn" class="simple-big-btn is-blue" type="button">
@@ -3009,6 +3060,25 @@
       </div>
       <div id="simpleStatusMsg" class="simple-status-msg" aria-live="polite"></div>
       <div id="simpleRecordRescueBar" class="geo-rescue-bar" aria-live="polite"></div>
+    </div>
+    </div>
+    <div class="workspace-col-main">
+    <div id="simpleQuickNavSection" class="card simple-card">
+      <div class="simple-card-title simple-quicknav-title-row">
+        <span>🚀 一鍵導航</span>
+      </div>
+      <div id="simpleSmartEmptyHint" class="simple-smart-empty-note" style="display:none;">目前尚無最新紀錄點或停車位，記下位置後將顯示於此快速導航。</div>
+      <div id="simpleParkReturnBox" class="simple-park-return-card" style="display:none;" aria-live="polite"></div>
+      <span id="simpleSmartSubhead" class="smart-latest-subhead" style="display:none;">📍 最新紀錄點</span>
+      <div id="simpleSmartReturnWrap" class="simple-slots-grid"></div>
+    </div>
+
+    <div id="simpleFavoritesCard" class="card simple-card simple-favorites-card mb-0">
+      <div id="simpleSlotsSubhead" class="simple-subhead">
+        <span class="simple-subhead-title" style="display:inline-flex; align-items:center; gap:6px;">⭐ 我的最愛 <span id="simpleQuickNavCountText" class="quick-nav-count">0/9</span></span>
+        <button id="simpleAddQuickSlotBtn" class="btn-outline btn-xs" type="button" style="min-height:36px; padding:4px 11px; font-size:0.86rem;">＋ 新增最愛</button>
+      </div>
+      <div id="simpleQuickSlotsGrid" class="simple-slots-grid"></div>
     </div>
     </div>
     </div>
@@ -3155,6 +3225,7 @@
           <label class="field-label" for="editCoords">經緯度座標（選填，可貼 Google 地圖座標）</label>
           <div class="input-row mb-0">
             <input type="text" id="editCoords" placeholder="例：24.687000, 120.876000">
+            <button id="editDragMapCoordBtn" class="btn-outline btn-xs" type="button" title="前往內建地圖拖曳圖釘微調座標">🎯 拖曳微調</button>
             <button id="editSearchCoordBtn" class="btn-primary btn-xs" type="button">🔍 查座標</button>
           </div>
         </div>
@@ -3707,8 +3778,8 @@
   };
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
-  // v8.11：同步更新版號常數
-  const APP_VERSION = 'v8.11';
+  // v8.14：同步更新版號常數
+  const APP_VERSION = 'v8.14';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -4398,24 +4469,25 @@
     if (immediatePersist) persistGeoCacheNow();
     else schedulePersistGeoCache();
   }
+  // v8.13：補齊各底圖 maxNativeZoom，避免高層級放大時出現空白圖磚（超過原生層級時平滑拉伸）
   const MAP_TILE_PROVIDERS = {
     osm: {
       mode: 'osm',
       label: 'OSM 標準地圖',
       url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-      options: { maxZoom: 19, attribution: '&copy; OpenStreetMap' }
+      options: { maxZoom: 19, maxNativeZoom: 18, attribution: '&copy; OpenStreetMap' }
     },
     nlsc_emap: {
       mode: 'nlsc_emap',
       label: '國土測繪電子地圖 (EMAP)',
       url: 'https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}',
-      options: { maxZoom: 19, attribution: '&copy; 內政部國土測繪中心 (NLSC)' }
+      options: { maxZoom: 19, maxNativeZoom: 18, attribution: '&copy; 內政部國土測繪中心 (NLSC)' }
     },
     nlsc_photo: {
       mode: 'nlsc_photo',
       label: '國土測繪正射航照圖 (PHOTO2)',
       url: 'https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}',
-      options: { maxZoom: 19, attribution: '&copy; 內政部國土測繪中心 正射影像' }
+      options: { maxZoom: 19, maxNativeZoom: 18, attribution: '&copy; 內政部國土測繪中心 正射影像' }
     }
   };
   function normalizeMapTileMode(mode) {
@@ -4704,7 +4776,35 @@
   function isMapTabActive() {
     return $('page-map').classList.contains('active');
   }
+  // v8.13：控制「共編資料」全站可見性；關閉時自動退回工具設定並切回本機地圖資料來源
+  function applyCloudEnabled(enabled) {
+    const on = enabled === true;
+    if (document.documentElement) {
+      document.documentElement.classList.toggle('cloud-enabled', on);
+    }
+    const chk = $('toolsCloudEnabledChk');
+    if (chk) chk.checked = on;
+    if (!on) {
+      if (state.mapDataSource !== 'local' || state.mapOpenedFromCloud) {
+        state.mapDataSource = 'local';
+        state.mapOpenedFromCloud = false;
+        if (typeof isMapTabActive === 'function' && isMapTabActive() && typeof leafletMap !== 'undefined' && leafletMap) {
+          updateMapMarkers({ preserveViewport: true });
+        }
+      }
+      const cloudPage = $('page-cloud');
+      if (cloudPage && cloudPage.classList.contains('active')) {
+        switchMainPage('page-tools', { toolsTab: 'prefs' });
+      }
+    }
+  }
   function switchMainPage(pageId, opts) {
+    // v8.13：若尚未開啟「共編資料」功能，導向工具設定偏好頁提示開啟
+    if (pageId === 'page-cloud' && !(settings && settings.cloudEnabled === true)) {
+      showToast('⚠️ 請先至「工具／設定 → 偏好設定」開啟共編資料功能');
+      pageId = 'page-tools';
+      opts = { ...(opts || {}), toolsTab: 'prefs' };
+    }
     if (settings && settings.simpleMode) {
       state.simpleSubPage = (pageId === 'page-list' || pageId === 'page-cloud' || pageId === 'page-map' || pageId === 'page-tools') ? pageId : 'home';
       if (document.documentElement) {
@@ -4741,6 +4841,10 @@
     if (typeof closeQuickTagPopover === 'function') closeQuickTagPopover();
     if (typeof closeAllRecordSwipes === 'function') closeAllRecordSwipes();
     if (pageId !== 'page-list' && state.batchSheetOpen) closeActionSheet();
+    // v8.12：離開地圖頁時自動清除拖曳微調圖釘與點擊監聽器
+    if (pageId !== 'page-map' && typeof mapDragAdjustState !== 'undefined' && mapDragAdjustState.active) {
+      stopMapDragAdjust(false);
+    }
     if (pageId !== 'page-map' && mapGeocodeController) {
       mapGeocodeController.abort();
       mapGeocodeController = null;
@@ -7220,7 +7324,8 @@
     setTimeout(() => { el.textContent = String(msg || ''); }, 20);
   }
   function loadSettings() {
-    const d = { lastBackupMs: 0, baselineMs: 0, changes: 0, snoozeUntil: 0, navLaunchMode: 'auto', uiTextScale: 'normal', simpleMode: true, autoCollapseSearchAfterSave: true, autoFetchGpsOnBoot: true, proPageSize: PRO_PAGE_SIZE, mapTileMode: 'osm', externalApiUrl: '', externalApiToken: '', compactRecordView: true, compactCloudView: true, compactDefaultV793Applied: false };
+    // v8.13：新增 cloudEnabled（預設 false，共編資料於工具設定開啟後才顯示）
+    const d = { lastBackupMs: 0, baselineMs: 0, changes: 0, snoozeUntil: 0, navLaunchMode: 'auto', uiTextScale: 'normal', simpleMode: true, autoCollapseSearchAfterSave: true, autoFetchGpsOnBoot: true, cloudEnabled: false, proPageSize: PRO_PAGE_SIZE, mapTileMode: 'osm', externalApiUrl: '', externalApiToken: '', compactRecordView: true, compactCloudView: true, compactDefaultV793Applied: false };
     const o = safeJsonStorageGet(SETTINGS_KEY, {});
     if (o && typeof o === 'object') {
       ['lastBackupMs', 'baselineMs', 'changes', 'snoozeUntil'].forEach(k => {
@@ -7231,6 +7336,7 @@
       if (typeof o.simpleMode === 'boolean') d.simpleMode = o.simpleMode;
       if (typeof o.autoCollapseSearchAfterSave === 'boolean') d.autoCollapseSearchAfterSave = o.autoCollapseSearchAfterSave;
       if (typeof o.autoFetchGpsOnBoot === 'boolean') d.autoFetchGpsOnBoot = o.autoFetchGpsOnBoot;
+      if (typeof o.cloudEnabled === 'boolean') d.cloudEnabled = o.cloudEnabled;
       const pSize = Number(o.proPageSize);
       if (PRO_PAGE_SIZE_CHOICES.includes(pSize)) d.proPageSize = pSize;
       if (o.mapTileMode === 'osm' || o.mapTileMode === 'nlsc_emap' || o.mapTileMode === 'nlsc_photo') d.mapTileMode = o.mapTileMode;
@@ -7398,7 +7504,7 @@
       if (!activePark) {
         card.style.display = 'none';
         card.innerHTML = '';
-        card.classList.remove('has-latest-above');
+        card.classList.remove('has-latest-below');
       } else {
         const timeHint = activePark.timestamp ? extractClockTime(activePark.timestamp).slice(0, 5) : '';
         const relHint = formatSimpleRelativeTime(activePark.timestamp);
@@ -7409,7 +7515,7 @@
           ? activePark.address
           : (hasValidCoords(activePark.lat, activePark.lng) ? `${activePark.lat}, ${activePark.lng}` : '');
         card.style.display = 'block';
-        card.classList.toggle('has-latest-above', smartCount > 0);
+        card.classList.toggle('has-latest-below', smartCount > 0);
         card.innerHTML = `
           <div class="pro-smart-head">
             <span class="pro-smart-badge">🚗 目前停車位</span>
@@ -7495,7 +7601,7 @@
       if (!activePark) {
         parkBox.style.display = 'none';
         parkBox.innerHTML = '';
-        parkBox.classList.remove('has-latest-above');
+        parkBox.classList.remove('has-latest-below');
       } else {
         const timeHint = activePark.timestamp ? extractClockTime(activePark.timestamp).slice(0, 5) : '';
         const relHint = formatSimpleRelativeTime(activePark.timestamp);
@@ -7506,7 +7612,7 @@
           ? activePark.address
           : (hasValidCoords(activePark.lat, activePark.lng) ? `${activePark.lat}, ${activePark.lng}` : '');
         parkBox.style.display = 'block';
-        parkBox.classList.toggle('has-latest-above', smartCount > 0);
+        parkBox.classList.toggle('has-latest-below', smartCount > 0);
         parkBox.innerHTML = `
           <div class="simple-park-head">
             <span class="simple-park-badge">🚗 目前停車位</span>
@@ -7587,6 +7693,7 @@
     const autoCollapseEnabled = settings.autoCollapseSearchAfterSave !== false;
     if ($('toolsAutoCollapseAfterSaveChk')) $('toolsAutoCollapseAfterSaveChk').checked = autoCollapseEnabled;
     if ($('toolsAutoFetchGpsOnBootChk')) $('toolsAutoFetchGpsOnBootChk').checked = settings.autoFetchGpsOnBoot !== false;
+    if ($('toolsCloudEnabledChk')) $('toolsCloudEnabledChk').checked = settings.cloudEnabled === true;
     if ($('proPageSizeSelect')) $('proPageSizeSelect').value = String(PRO_PAGE_SIZE_CHOICES.includes(Number(settings.proPageSize)) ? Number(settings.proPageSize) : PRO_PAGE_SIZE);
     const tileMode = normalizeMapTileMode(settings && settings.mapTileMode);
     if ($('mapBaseLayerSelect')) {
@@ -7601,6 +7708,7 @@
     }
     applyUiTextScale(settings.uiTextScale || 'normal');
     applySimpleMode(!!settings.simpleMode);
+    if (typeof applyCloudEnabled === 'function') applyCloudEnabled(settings.cloudEnabled === true);
     if (typeof syncCloudApiUrlInputs === 'function') syncCloudApiUrlInputs();
   }
   function persistSettings() {
@@ -8923,12 +9031,12 @@
     const item = state.locations.find(x => x.id === id);
     if (!item) return;
     if (!navigator.geolocation) { showToast('此瀏覽器不支援定位'); return; }
-    // v8.09：重定位依紀錄類型套用嚴格精度門檻（停車位 ±15m 目標 / 25m 警戒；一般 ±25m 目標 / 50m 警戒）
+    // v8.12：停車位重定位目標調整為 ±5m（硬體視環境極限收斂，逾時 18s；警戒門檻維持 25m 避免戶外常態誤差誤報）
     const isParkItem = item.tag === '停車';
-    const targetAcc = isParkItem ? 15 : 25;
+    const targetAcc = isParkItem ? 5 : 25;
     const warnAcc = isParkItem ? 25 : 50;
     isRelocatingRecord = true;
-    showToast(isParkItem ? '🎯 停車位精準重定位中（目標 ±15m）...' : '🎯 重新精準定位中...');
+    showToast(isParkItem ? '🎯 停車位精準重定位中（目標 ±5m）...' : '🎯 重新精準定位中...');
     getGeolocationWithFallback(
       (pos, geoMeta) => {
         isRelocatingRecord = false;
@@ -8942,6 +9050,7 @@
         item.lng = lng;
         item.accuracy = acc;
         item.timestamp = nowTimeStr();
+        delete item.manualAdjusted;
         delete item.isApproxHouse;
         delete item.houseDistMeters;
         invalidateGeoCacheById(item.id);
@@ -8985,13 +9094,16 @@
       },
       err => {
         isRelocatingRecord = false;
-        if (err && err.code === 1) {
+        // v8.12：重定位途中切背景時改顯示友善提示，避免誤報訊號微弱
+        if (err && err.isBackgroundCancelled) {
+          showToast('⏸ 已切換背景，已自動停止定位');
+        } else if (err && err.code === 1) {
           showToast('❌ 未取得定位權限，請開啟權限或手動編輯', '✏️ 開啟編輯', () => openEditModal(id), 6000);
         } else {
           showToast('❌ 重新定位失敗（訊號較弱或逾時）', '🔄 重試定位', () => relocateRecordInPlace(id), 5500);
         }
       },
-      { highAccTimeout: isParkItem ? 15000 : 12000, lowAccTimeout: 6500, highAccMaxAge: 0, lowAccMaxAge: 10000, targetAccuracy: targetAcc }
+      { highAccTimeout: isParkItem ? 18000 : 12000, lowAccTimeout: 6500, highAccMaxAge: 0, lowAccMaxAge: 10000, targetAccuracy: targetAcc }
     );
   }
   function formatShareLocationText(item) {
@@ -14489,10 +14601,11 @@
     lastRecordRescueOpts = opts || { isOneTap: false };
     clearRecordRescueBar();
     // v8.09：依「記停車位」與一般紀錄套用不同衛星收斂目標與逾時，並強制取得最新座標（maximumAge: 0）
+    // v8.12：停車位目標調整為 ±5m、逾時 18s（10s 若已有 ≤25m 穩定樣本即顯示「可提前鎖定」）
     const isParkRecord = ctx.chosenTag === '停車' || ctx.prefixLabel === '停車';
-    const targetAcc = isParkRecord ? 15 : 25;
+    const targetAcc = isParkRecord ? 5 : 25;
     const warnAcc = isParkRecord ? 25 : 50;
-    const highTimeout = isParkRecord ? 15000 : 12000;
+    const highTimeout = isParkRecord ? 18000 : 12000;
     isRecordingLocation = true;
     setRecordButtonsDisabled(true, '⏳ 定位中...');
     setRecordStatusMsg(`⏳ 正在精準定位${ctx.prefixLabel ? `「${ctx.prefixLabel}」` : ''}（目標 ±${targetAcc}m）...`, 0);
@@ -16149,17 +16262,20 @@
       const icon = L.divIcon({ className: '', html: pinHtml, iconSize: [28, 28], iconAnchor: [14, 14] });
       const { preferredHref, preferredSchemeHref } = getItemNavAndMapLinks(item);
       const slotLine = item.parkSlot ? `<span class="map-popup-slot">🅿️ 車格：${esc(item.parkSlot)}</span>` : '';
+      // v8.14：手動拖曳微調後的座標於地圖彈窗顯示識別標籤
+      const manualLine = (item.manualAdjusted && !item.cloudSynced) ? '<span class="map-popup-manual-tag">🎯 已手動微調</span>' : '';
       const overlapLine = grp.count > 1
         ? `<span class="map-popup-overlap"><span>📍 此座標共 ${grp.count} 筆重疊${bothSources ? '（含已儲存與共編）' : ''}（${grp.slotIdx + 1}/${grp.count}）</span><button type="button" class="map-overlap-next-btn" data-map-act="next-overlap" data-overlap-key="${esc(grp.groupKey || '')}" data-overlap-idx="${grp.slotIdx}">下一筆 ▸</button></span>`
         : '';
       const popupHtml = `
         <div class="map-popup-box">
           <b class="map-popup-title">${useSelectionScope ? `${orderIdx + 1}. ` : `${esc(st.icon)} `}${esc(item.note)}${item.cloudSynced ? '<span class="map-popup-cloud-tag">☁️ 共編</span>' : ''}</b>
-          ${slotLine}
+          ${slotLine}${manualLine}
           <span class="map-popup-addr">${esc(getCleanRecordAddress(item) || `${lat.toFixed(5)}, ${lng.toFixed(5)}`)}</span>
           ${overlapLine}
           <div class="map-popup-actions">
             <a class="map-popup-nav" href="${preferredHref}" data-scheme="${esc(preferredSchemeHref)}" target="_blank" rel="noopener noreferrer">🧭 導航</a>
+            ${!item.cloudSynced ? `<button type="button" class="map-popup-btn" data-map-act="drag-adjust" data-rec-id="${esc(item.id)}">🎯 微調</button>` : ''}
             <button type="button" class="map-popup-btn" data-map-act="edit" data-rec-id="${esc(item.id)}">✏️ 編輯</button>
           </div>
         </div>
@@ -16628,12 +16744,17 @@
         ? '<span class="missing-coord-badge is-static">≈ 近似門牌</span>'
         : `<button type="button" class="missing-coord-badge" data-act="adjust-coord" title="門牌係由鄰近約 ${approxDistVal || 20}m 內近似補得，外部導航仍以原始座標為準；${isSimple ? '點此重新精準定位' : '點此微調座標'}">${isSimple ? '≈ 重定位' : '≈ 近似門牌 · 微調座標'}</button>`)
       : '';
+    // v8.14：經拖曳微調校正之紀錄顯示「已手動微調」標籤（與 GPS 實測及近似門牌區分）
+    const manualAdjustedBadge = (item.manualAdjusted && !isMissingCoord && !item.isApproxHouse)
+      ? '<span class="manual-adjusted-badge" title="此紀錄座標已經過手動拖曳微調校正">🎯 已手動微調</span>'
+      : '';
     const fullMetaTail = [
       fullTimeSpan,
       anchorSlotHtml,
       item.archived ? '<span class="anchor-clean-plain">已隱藏</span>' : '',
       missingCoordBadge,
       approxCoordBadge,
+      manualAdjustedBadge,
       anchorDistHtml
     ].filter(Boolean).join('');
     const bottomInfoHtml = `
@@ -21426,9 +21547,185 @@ ${incomingApiUrl}
     const recId = btn.getAttribute('data-rec-id');
     if (!recId) return;
     if (leafletMap && typeof leafletMap.closePopup === 'function') leafletMap.closePopup();
+    if (act === 'drag-adjust') {
+      startMapDragAdjust(recId);
+      return;
+    }
     if (act === 'edit') {
       openEditModal(recId, { fromMap: true });
     }
+  });
+  // v8.12：地圖端單筆「拖曳微調座標」狀態與控制函式（掛於 leafletMap 獨立層，支援拖曳與點擊落點，離開地圖頁自動清理）
+  const mapDragAdjustState = {
+    active: false,
+    recId: null,
+    origLat: 0,
+    origLng: 0,
+    curLat: 0,
+    curLng: 0,
+    marker: null,
+    onMapClick: null
+  };
+  function updateMapDragAdjustBanner() {
+    const banner = $('mapDragAdjustBanner');
+    const txt = $('mapDragAdjustText');
+    if (!banner) return;
+    if (!mapDragAdjustState.active) {
+      banner.classList.remove('show');
+      return;
+    }
+    const item = state.locations.find(x => x.id === mapDragAdjustState.recId);
+    const name = item ? item.note : '未命名地點';
+    banner.classList.add('show');
+    if (txt) {
+      txt.textContent = `🎯 微調「${name}」：${mapDragAdjustState.curLat.toFixed(6)}, ${mapDragAdjustState.curLng.toFixed(6)}（拖曳橘色圖釘或點選地圖）`;
+    }
+  }
+  function stopMapDragAdjust(restoreView) {
+    if (mapDragAdjustState.marker && leafletMap) {
+      try { leafletMap.removeLayer(mapDragAdjustState.marker); } catch (e) {}
+    }
+    if (mapDragAdjustState.onMapClick && leafletMap) {
+      try { leafletMap.off('click', mapDragAdjustState.onMapClick); } catch (e) {}
+    }
+    mapDragAdjustState.active = false;
+    mapDragAdjustState.recId = null;
+    mapDragAdjustState.marker = null;
+    mapDragAdjustState.onMapClick = null;
+    updateMapDragAdjustBanner();
+    if (restoreView && isMapTabActive() && leafletMap) {
+      updateMapMarkers({ preserveViewport: true });
+    }
+  }
+  function startMapDragAdjust(recId) {
+    const item = state.locations.find(x => x.id === recId);
+    if (!item || item.cloudSynced) {
+      showToast('⚠️ 僅本機已儲存紀錄支援地圖拖曳微調');
+      return;
+    }
+    if (!isMapTabActive()) {
+      focusSingleRecordOnMap(recId);
+      setTimeout(() => startMapDragAdjust(recId), 260);
+      return;
+    }
+    if (!leafletMap || typeof L === 'undefined') {
+      showToast('⚠️ 地圖尚未載入完成，請稍後再試');
+      return;
+    }
+    stopMapDragAdjust(false);
+    const initLat = hasValidCoords(item.lat, item.lng)
+      ? parseFloat(item.lat)
+      : (state.currentRefCoords ? state.currentRefCoords.lat : 24.687);
+    const initLng = hasValidCoords(item.lat, item.lng)
+      ? parseFloat(item.lng)
+      : (state.currentRefCoords ? state.currentRefCoords.lng : 120.876);
+    mapDragAdjustState.active = true;
+    mapDragAdjustState.recId = recId;
+    mapDragAdjustState.origLat = initLat;
+    mapDragAdjustState.origLng = initLng;
+    mapDragAdjustState.curLat = initLat;
+    mapDragAdjustState.curLng = initLng;
+    const dragIcon = L.divIcon({
+      className: '',
+      html: '<div class="drag-adjust-pin" title="拖曳調整位置">🎯</div>',
+      iconSize: [34, 34],
+      iconAnchor: [17, 17]
+    });
+    const m = L.marker([initLat, initLng], {
+      icon: dragIcon,
+      draggable: true,
+      zIndexOffset: 1500
+    }).addTo(leafletMap);
+    const syncMarkerLatLng = ll => {
+      if (!ll || !Number.isFinite(ll.lat) || !Number.isFinite(ll.lng)) return;
+      mapDragAdjustState.curLat = ll.lat;
+      mapDragAdjustState.curLng = ll.lng;
+      updateMapDragAdjustBanner();
+    };
+    m.on('drag', ev => syncMarkerLatLng(ev && ev.target ? ev.target.getLatLng() : null));
+    m.on('dragend', ev => syncMarkerLatLng(ev && ev.target ? ev.target.getLatLng() : null));
+    const onMapClick = ev => {
+      if (!mapDragAdjustState.active || !ev || !ev.latlng) return;
+      m.setLatLng(ev.latlng);
+      syncMarkerLatLng(ev.latlng);
+    };
+    leafletMap.on('click', onMapClick);
+    mapDragAdjustState.marker = m;
+    mapDragAdjustState.onMapClick = onMapClick;
+    // v8.13：依目前底圖原生最大層級限制放大上限，避免出現空白圖磚
+    const nativeMax = (leafletTileLayer && leafletTileLayer.options && Number.isFinite(leafletTileLayer.options.maxNativeZoom))
+      ? leafletTileLayer.options.maxNativeZoom
+      : 18;
+    const targetZoom = Math.min(18, Math.max(16, nativeMax));
+    const nextZoom = Math.min(nativeMax, Math.max(leafletMap.getZoom() || targetZoom, targetZoom));
+    try { leafletMap.setView([initLat, initLng], nextZoom, { animate: true }); } catch (e) {}
+    updateMapDragAdjustBanner();
+    showToast('🎯 拖曳橘色圖釘或直接點地圖調整位置，完成後按「儲存新座標」');
+  }
+  onEl('mapDragAdjustSaveBtn', 'click', () => {
+    if (!mapDragAdjustState.active || !mapDragAdjustState.recId) return;
+    if (guardIdbHydrating('微調座標')) return;
+    const item = state.locations.find(x => x.id === mapDragAdjustState.recId);
+    if (!item) { stopMapDragAdjust(false); return; }
+    const newLat = mapDragAdjustState.curLat.toFixed(6);
+    const newLng = mapDragAdjustState.curLng.toFixed(6);
+    const targetId = item.id;
+    const snap = snapshotForUndo();
+    // v8.13：拖曳微調儲存後歸零 accuracy 並記錄 manualAdjusted（向後相容），避免手動校正後仍被誤判低精度
+    item.lat = newLat;
+    item.lng = newLng;
+    item.accuracy = 0;
+    item.manualAdjusted = true;
+    delete item.isApproxHouse;
+    delete item.houseDistMeters;
+    invalidateGeoCacheById(item.id, true);
+    state.quickNavSlots.forEach(s => {
+      if (s && s.id === item.id && !s.detached) {
+        s.lat = newLat;
+        s.lng = newLng;
+      }
+    });
+    persistQuickNavSlots();
+    syncRouteStopsWithState();
+    saveData({ trackChange: true });
+    stopMapDragAdjust(true);
+    refreshViews();
+    offerUndo(`✅ 已更新「${item.note}」微調座標`, snap);
+    reverseGeocode(newLat, newLng).then(geo => {
+      const liveItem = state.locations.find(x => x.id === targetId);
+      if (!liveItem || liveItem.lat !== newLat || liveItem.lng !== newLng) return;
+      if (geo && geo.address && !geo.address.startsWith('（')) {
+        liveItem.address = geo.address;
+        if (geo.isApproxHouse) {
+          liveItem.isApproxHouse = true;
+          liveItem.houseDistMeters = Math.round(Number(geo.houseDistMeters) || 0);
+        }
+        state.quickNavSlots.forEach(s => {
+          if (s && s.id === liveItem.id && !s.detached) s.address = geo.address;
+        });
+        persistQuickNavSlots();
+        syncRouteStopsWithState();
+        saveData({ trackChange: false });
+        refreshViews();
+      }
+    }).catch(() => {});
+  });
+  onEl('mapDragAdjustResetBtn', 'click', () => {
+    if (!mapDragAdjustState.active || !mapDragAdjustState.marker) return;
+    mapDragAdjustState.curLat = mapDragAdjustState.origLat;
+    mapDragAdjustState.curLng = mapDragAdjustState.origLng;
+    mapDragAdjustState.marker.setLatLng([mapDragAdjustState.origLat, mapDragAdjustState.origLng]);
+    updateMapDragAdjustBanner();
+  });
+  onEl('mapDragAdjustCancelBtn', 'click', () => {
+    stopMapDragAdjust(true);
+    showToast('已取消微調座標');
+  });
+  onEl('editDragMapCoordBtn', 'click', () => {
+    const id = state.editingId;
+    if (!id) return;
+    closeEditModalClean();
+    startMapDragAdjust(id);
   });
   $('mapStopGeocodeBtn').addEventListener('click', () => {
     if (mapGeocodeController) {
@@ -21975,6 +22272,16 @@ ${incomingApiUrl}
     syncNavPrefControls();
     persistSettings();
     showToast(settings.autoFetchGpsOnBoot ? '已開啟：下次開啟網頁將自動取得目前位置' : '已關閉：下次開啟網頁不會自動跳出定位請求');
+  });
+  // v8.13：工具設定「共編資料功能」開關監聽
+  onEl('toolsCloudEnabledChk', 'change', e => {
+    settings.cloudEnabled = !!e.target.checked;
+    applyCloudEnabled(settings.cloudEnabled);
+    syncNavPrefControls();
+    persistSettings();
+    showToast(settings.cloudEnabled
+      ? '☁️ 已開啟「共編資料」，已顯示於「工具／設定」右側'
+      : '已隱藏「共編資料」分頁與雲端分享按鈕');
   });
   onEl('toggleQuickNavBtn', 'click', () => {
     if (state.slotBatchMode) return;
@@ -28327,6 +28634,7 @@ ${incomingApiUrl}
     settings.autoFetchGpsOnBoot = !!allowAutoGps;
     persistSettings();
     if ($('toolsAutoFetchGpsOnBootChk')) $('toolsAutoFetchGpsOnBootChk').checked = settings.autoFetchGpsOnBoot;
+    if (typeof applyCloudEnabled === 'function') applyCloudEnabled(settings.cloudEnabled === true);
     if ($('onboardingModal')) $('onboardingModal').classList.remove('show');
     if (allowAutoGps) {
       runBootAutoGpsIfAllowed();
