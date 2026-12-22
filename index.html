@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.21｜更新日期：2026-12-21｜由 v8.20 升級：垃圾桶多選操作列（#trashBatchBar）改為黏性置頂（position: sticky），往下捲動長清單時仍可隨時操作「全選／還原所選／刪除所選」 -->
+<!-- 位置紀錄工作台 v8.22｜更新日期：2026-12-21｜由 v8.21 升級：新增「🔖 收藏路線」功能（獨立本機鍵值 ntice_saved_routes_v1，上限 50 條）：於「調整路線與增減地點」彈窗內可一鍵命名收藏／更新原路線，並於「已儲存紀錄」標題列新增迷你 🔖 按鈕進入獨立 #page-routes 頁面隨時搜尋、展開站點、直接導航、載入調整、改名或刪除 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.21</title>
+  <title>位置紀錄工作台 v8.22</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.21" />
+  <meta property="og:title" content="位置紀錄工作台 v8.22" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -1202,6 +1202,7 @@
   html.ui-simple #mobileThumbDock { display: none !important; }
   html.ui-simple:not(.ui-simple-subpage) #page-list,
   html.ui-simple:not(.ui-simple-subpage) #page-trash,
+  html.ui-simple:not(.ui-simple-subpage) #page-routes,
   html.ui-simple:not(.ui-simple-subpage) #page-cloud,
   html.ui-simple:not(.ui-simple-subpage) #page-map,
   html.ui-simple:not(.ui-simple-subpage) #page-tools { display: none !important; }
@@ -1707,6 +1708,45 @@
   .trash-page-head-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
   .trash-search-wrap { position: relative; margin-bottom: 8px; }
   .trash-search-wrap input { width: 100%; padding: 7px 10px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 0.88rem; background: #f8fafc; }
+  /* v8.22：收藏路線迷你按鈕、路線彈窗內嵌收藏列與獨立 #page-routes 頁面樣式 */
+  .saved-routes-header-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex-shrink: 0; min-height: 30px; height: 30px; min-width: 32px; padding: 0 7px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 0.85rem; font-weight: 800; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+  .saved-routes-header-btn:hover { border-color: #93c5fd; background: #eff6ff; }
+  .saved-routes-header-btn.is-empty { opacity: 0.65; }
+  .saved-routes-header-btn.is-empty:hover { opacity: 1; }
+  .saved-routes-btn-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #0284c7; color: #fff; font-size: 0.68rem; font-weight: 800; line-height: 1; }
+  html.ui-simple #page-list .saved-routes-header-btn { min-height: 36px; height: 36px; min-width: 36px; padding: 0 8px; border-radius: 10px; border: 1.5px solid #cbd5e1; font-size: 0.95rem; }
+  @media (max-width: 430px) {
+    html.ui-simple #page-list .saved-routes-header-btn { min-height: 34px; height: 34px; min-width: 34px; padding: 0 6px; font-size: 0.88rem; }
+  }
+  .route-save-drawer { display: none; margin-bottom: 8px; padding: 8px 9px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; }
+  .route-save-drawer.show { display: block; }
+  .route-save-drawer input { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid #93c5fd; font-size: 0.88rem; background: #fff; margin-bottom: 6px; }
+  .route-save-drawer-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .route-footer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  @media (max-width: 360px) {
+    .route-footer-grid { grid-template-columns: 1fr 1fr; }
+    .route-footer-grid #closeRouteOrderBtn { grid-column: 1 / -1; }
+  }
+  .saved-route-list { display: flex; flex-direction: column; gap: 6px; }
+  .saved-route-card { border: 1px solid #e2e8f0; background: #fff; border-radius: 10px; padding: 8px 9px; display: flex; flex-direction: column; gap: 4px; }
+  .saved-route-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+  .saved-route-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+  .saved-route-row1 { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .saved-route-title { font-weight: 800; font-size: 0.93rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .saved-route-card.is-expanded .saved-route-title { white-space: normal; word-break: break-word; }
+  .saved-route-count { flex-shrink: 0; padding: 0 6px; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-size: 0.68rem; font-weight: 800; line-height: 1.45; }
+  .saved-route-preview { font-size: 0.78rem; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.28; }
+  .saved-route-meta { font-size: 0.7rem; color: #64748b; line-height: 1.2; }
+  .saved-route-acts { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .saved-route-stops-box { display: none; margin-top: 3px; padding: 6px 8px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 0.78rem; color: #334155; }
+  .saved-route-card.is-expanded .saved-route-stops-box { display: block; }
+  .saved-route-stop-row { padding: 2px 0; line-height: 1.32; word-break: break-word; }
+  .saved-route-rename-box { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .saved-route-rename-box input { flex: 1; min-width: 0; padding: 5px 8px; border-radius: 7px; border: 1px solid #93c5fd; font-size: 0.85rem; }
+  @media (max-width: 400px) {
+    .saved-route-card { padding: 7px 8px; }
+    .saved-route-acts .trash-ico-btn { width: 29px; height: 29px; min-height: 29px; font-size: 0.8rem; }
+  }
   /* v8.21：垃圾桶多選操作列改為黏性置頂（避開頂部 .top-bar 與瀏海安全區），長清單捲動時仍可隨時操作 */
   .trash-batch-bar { position: sticky; top: calc(56px + env(safe-area-inset-top, 0px)); z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 7px 9px; margin-bottom: 8px; border-radius: 10px; background: rgba(241, 245, 249, 0.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid #cbd5e1; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
   .trash-batch-left { display: inline-flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; color: #1e293b; }
@@ -2339,7 +2379,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.21</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.22</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -2657,6 +2697,8 @@
           <span class="record-list-header-right-tools">
             <button type="button" id="simpleCompactRecordViewBtn" class="compact-view-header-btn simple-compact-header-btn" aria-pressed="false" title="切換精簡檢視（僅顯示名稱與地址）">📄 精簡</button>
             <button type="button" id="simpleArchivedToggleBtn" class="simple-archived-header-btn" aria-pressed="false" title="切換查看已隱藏紀錄">🙈 隱藏紀錄</button>
+            <!-- v8.22：收藏路線迷你按鈕 -->
+            <button type="button" id="openSavedRoutesBtn" class="saved-routes-header-btn is-empty" aria-label="收藏路線" title="查看與調用已收藏的多點路線">🔖<span id="savedRoutesBtnCountBadge" class="saved-routes-btn-badge" style="display:none;">0</span></button>
             <!-- v8.18：垃圾桶迷你按鈕（已刪除紀錄保留 30 天） -->
             <button type="button" id="openTrashModalBtn" class="trash-header-btn is-empty" aria-label="垃圾桶（已刪除紀錄）" title="查看垃圾桶（已刪除紀錄保留 30 天）">🗑️<span id="trashBtnCountBadge" class="trash-btn-badge" style="display:none;">0</span></button>
           </span>
@@ -2754,6 +2796,24 @@
           <button id="trashEmptyAllBtn" class="btn-danger-solid btn-xs" type="button" disabled>🔥 清空垃圾桶</button>
         </div>
       </div>
+    </div>
+  </section>
+  <!-- v8.22：獨立收藏路線頁面（調用／直接導航／調整／改名／刪除） -->
+  <section id="page-routes" class="page" aria-label="收藏路線">
+    <div class="card">
+      <div class="trash-page-head">
+        <div class="trash-page-head-left">
+          <button id="savedRoutesBackToListBtn" class="btn-outline btn-xs" type="button">← 返回紀錄</button>
+          <span class="section-title">🔖 收藏路線</span>
+          <span id="savedRoutesPageCountBadge" class="record-list-count-badge">0 條</span>
+        </div>
+        <button id="savedRoutesGoPickBtn" class="btn-primary btn-xs" type="button">＋ 勾選地點新增</button>
+      </div>
+      <div id="savedRoutesSummaryHint" class="help-text" style="margin:0 0 8px;">將常用的多點行程收藏起來，點 🧭 可直接開啟 Google 地圖導航，點 ↕️ 可載入微調順序與站點。</div>
+      <div id="savedRoutesSearchWrap" class="trash-search-wrap" style="display:none;">
+        <input type="text" id="savedRoutesSearchInput" placeholder="搜尋路線名稱或站點名稱..." autocomplete="off">
+      </div>
+      <div id="savedRoutesListBox" class="saved-route-list"></div>
     </div>
   </section>
   <section id="page-cloud" class="page">
@@ -3370,7 +3430,16 @@
     <div class="mb-6">
       <button id="launchGoogleRouteBtn" class="btn-success w-full" style="font-weight:800;" type="button">🗺️ 開啟 Google 地圖路線</button>
     </div>
-    <div class="grid-2 mb-0">
+    <div id="routeSaveDrawer" class="route-save-drawer">
+      <input type="text" id="routeSaveNameInput" placeholder="輸入收藏路線名稱（例如：台中一日遊）" maxlength="60" autocomplete="off">
+      <div class="route-save-drawer-acts">
+        <button id="cancelSaveRouteBtn" class="btn-outline btn-xs" type="button">取消</button>
+        <button id="updateExistingRouteBtn" class="btn-outline btn-xs" type="button" style="display:none;">🔄 更新原路線</button>
+        <button id="confirmSaveRouteBtn" class="btn-primary btn-xs" type="button">💾 儲存新路線</button>
+      </div>
+    </div>
+    <div class="route-footer-grid mb-0">
+      <button id="saveCurrentRouteBtn" class="btn-outline" type="button">🔖 收藏路線</button>
       <button id="copyRouteItineraryBtn" class="btn-outline" type="button">📋 複製行程表</button>
       <button id="closeRouteOrderBtn" class="btn-outline" type="button">關閉</button>
     </div>
@@ -3874,8 +3943,8 @@
   };
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
-  // v8.21：同步更新版號常數
-  const APP_VERSION = 'v8.21';
+  // v8.22：同步更新版號常數
+  const APP_VERSION = 'v8.22';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -3890,6 +3959,9 @@
   const TRASH_KEY = 'ntice_trash_v1';
   const TRASH_RETENTION_DAYS = 30;
   const TRASH_MAX_ITEMS = 200;
+  // v8.22：收藏路線獨立儲存鍵值與上限
+  const SAVED_ROUTES_KEY = 'ntice_saved_routes_v1';
+  const SAVED_ROUTES_MAX = 50;
   const SEARCH_HISTORY_MAX = 6;
   const QUICK_NAV_SLOT_COUNT = 9;
   const QUICK_NAV_PRIMARY_COUNT = 3;
@@ -4265,6 +4337,8 @@
   const state = {
     locations: [],
     trash: [],
+    savedRoutes: [],
+    activeSavedRouteId: '',
     customTags: [],
     tagStyles: {},
     quickNavSlots: Array(QUICK_NAV_SLOT_COUNT).fill(null),
@@ -4907,7 +4981,7 @@
       opts = { ...(opts || {}), toolsTab: 'prefs' };
     }
     if (settings && settings.simpleMode) {
-      state.simpleSubPage = (pageId === 'page-list' || pageId === 'page-trash' || pageId === 'page-cloud' || pageId === 'page-map' || pageId === 'page-tools') ? pageId : 'home';
+      state.simpleSubPage = (pageId === 'page-list' || pageId === 'page-trash' || pageId === 'page-routes' || pageId === 'page-cloud' || pageId === 'page-map' || pageId === 'page-tools') ? pageId : 'home';
       if (document.documentElement) {
         document.documentElement.classList.toggle('ui-simple-subpage', state.simpleSubPage !== 'home');
       }
@@ -4957,7 +5031,7 @@
     }
     const onListWithSelect = pageId === 'page-list' && state.selectMode;
     const onCloudWithSelect = pageId === 'page-cloud' && typeof cloudSelectMode !== 'undefined' && cloudSelectMode;
-    document.querySelectorAll('.tab-btn[data-page]').forEach(b => b.classList.toggle('active', b.getAttribute('data-page') === (pageId === 'page-trash' ? 'page-list' : pageId)));
+    document.querySelectorAll('.tab-btn[data-page]').forEach(b => b.classList.toggle('active', b.getAttribute('data-page') === ((pageId === 'page-trash' || pageId === 'page-routes') ? 'page-list' : pageId)));
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
     if (pageId === 'page-tools') {
       const isSimple = !!(settings && settings.simpleMode);
@@ -4968,6 +5042,9 @@
       if (typeof syncImportTradNormPrompt === 'function') syncImportTradNormPrompt();
       if (typeof switchToolsTab === 'function') switchToolsTab((opts && opts.toolsTab) || 'backup');
       if (typeof setToolsMaintExpanded === 'function') setToolsMaintExpanded(false);
+    }
+    if (pageId === 'page-routes' && typeof renderSavedRoutesPage === 'function') {
+      renderSavedRoutesPage();
     }
     if (pageId === 'page-trash' && typeof renderTrashPage === 'function') {
       renderTrashPage();
@@ -8231,6 +8308,7 @@
     }
     updateTotalBadgeText();
     if (typeof syncTrashBtnBadge === 'function') syncTrashBtnBadge();
+    if (typeof syncSavedRoutesBtnBadge === 'function') syncSavedRoutesBtnBadge();
     if (typeof syncMapSourceSwitchUI === 'function') syncMapSourceSwitchUI();
     if (isFull) {
       syncAllTagSelects();
@@ -8481,6 +8559,189 @@
       lng: hasValidCoords(slot.lat, slot.lng) ? slot.lng : ''
     };
   }
+  // v8.22：收藏路線（獨立快照儲存，支援直接導航／調用編輯／改名／刪除）
+  const savedRouteExpandedIds = new Set();
+  let editingSavedRouteNameId = '';
+  function isSavedRoutesPageActive() {
+    const el = $('page-routes');
+    return !!(el && el.classList.contains('active'));
+  }
+  function normalizeSavedRouteStops(stops) {
+    return (Array.isArray(stops) ? stops : [])
+      .filter(st => st && typeof st === 'object')
+      .map((st, idx) => {
+        if (st.kind === 'cur') {
+          return {
+            uid: `cur_${Date.now()}_${idx}`,
+            kind: 'cur',
+            refId: '',
+            slotIdx: -1,
+            note: '目前位置（出發時即時取得）',
+            address: '',
+            lat: '',
+            lng: ''
+          };
+        }
+        return {
+          uid: `sv_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          kind: st.kind === 'slot' ? 'slot' : 'rec',
+          refId: String(st.refId || ''),
+          slotIdx: Number.isFinite(Number(st.slotIdx)) ? Number(st.slotIdx) : -1,
+          note: String(st.note || '未命名地點'),
+          address: String(st.address || ''),
+          lat: hasValidCoords(st.lat, st.lng) ? String(st.lat) : '',
+          lng: hasValidCoords(st.lat, st.lng) ? String(st.lng) : ''
+        };
+      });
+  }
+  function loadSavedRoutes() {
+    try {
+      const raw = (typeof safeJsonStorageGet === 'function')
+        ? safeJsonStorageGet(SAVED_ROUTES_KEY, null)
+        : JSON.parse(localStorage.getItem(SAVED_ROUTES_KEY) || 'null');
+      if (!Array.isArray(raw)) return [];
+      const seen = new Set();
+      const out = [];
+      for (let i = 0; i < raw.length; i++) {
+        const r = raw[i];
+        if (!r || typeof r !== 'object' || !r.id || seen.has(r.id)) continue;
+        const stops = normalizeSavedRouteStops(r.stops);
+        if (stops.length < 2) continue;
+        seen.add(r.id);
+        out.push({
+          id: String(r.id),
+          name: String(r.name || '未命名路線').trim() || '未命名路線',
+          stops,
+          createdAt: Number(r.createdAt) > 0 ? Number(r.createdAt) : Date.now(),
+          updatedAt: Number(r.updatedAt) > 0 ? Number(r.updatedAt) : Date.now(),
+          lastUsedAt: Number(r.lastUsedAt) > 0 ? Number(r.lastUsedAt) : 0
+        });
+        if (out.length >= SAVED_ROUTES_MAX) break;
+      }
+      return out;
+    } catch (e) {
+      return [];
+    }
+  }
+  function persistSavedRoutes() {
+    try {
+      safeSetStorage(SAVED_ROUTES_KEY, JSON.stringify(state.savedRoutes || []));
+      if (typeof broadcastSync === 'function') broadcastSync('saved_routes');
+    } catch (e) {}
+  }
+  function syncSavedRoutesBtnBadge() {
+    const btn = $('openSavedRoutesBtn');
+    const badge = $('savedRoutesBtnCountBadge');
+    const pageBadge = $('savedRoutesPageCountBadge');
+    const cnt = Array.isArray(state.savedRoutes) ? state.savedRoutes.length : 0;
+    if (btn) {
+      btn.classList.toggle('is-empty', cnt === 0);
+      btn.title = cnt > 0
+        ? `開啟收藏路線（目前 ${cnt} 條常用路線）`
+        : '開啟收藏路線（尚未收藏路線）';
+    }
+    if (badge) {
+      badge.style.display = cnt > 0 ? 'inline-flex' : 'none';
+      badge.textContent = cnt > 99 ? '99+' : String(cnt);
+    }
+    if (pageBadge) pageBadge.textContent = `${cnt} 條`;
+  }
+  function buildSuggestedRouteName(stops) {
+    const list = (Array.isArray(stops) ? stops : []).filter(Boolean);
+    if (!list.length) return '常用路線';
+    const first = String(list[0].kind === 'cur' ? '目前位置' : (list[0].note || '起點')).slice(0, 12);
+    const last = String(list[list.length - 1].kind === 'cur' ? '目前位置' : (list[list.length - 1].note || '終點')).slice(0, 12);
+    if (list.length === 1) return first;
+    return list.length > 2 ? `${first} → … → ${last}` : `${first} → ${last}`;
+  }
+  function getFilteredSavedRoutes() {
+    const list = Array.isArray(state.savedRoutes) ? state.savedRoutes : [];
+    const q = ($('savedRoutesSearchInput') && $('savedRoutesSearchInput').value ? $('savedRoutesSearchInput').value : '').trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(rt => {
+      const stopNames = (rt.stops || []).map(s => [s.note, s.address].filter(Boolean).join(' ')).join(' ');
+      return `${rt.name} ${stopNames}`.toLowerCase().includes(q);
+    });
+  }
+  function renderSavedRoutesPage() {
+    const box = $('savedRoutesListBox');
+    const searchWrap = $('savedRoutesSearchWrap');
+    const hint = $('savedRoutesSummaryHint');
+    if (!box) return;
+    syncSavedRoutesBtnBadge();
+    const total = (state.savedRoutes || []).length;
+    if (searchWrap) searchWrap.style.display = total > 0 ? 'block' : 'none';
+    if (hint) {
+      hint.textContent = total > 0
+        ? `共收藏 ${total} / ${SAVED_ROUTES_MAX} 條常用路線。點列展開站點，點 🧭 直接導航，點 ↕️ 載入編輯。`
+        : '尚無收藏路線。請先在「已儲存紀錄」長按勾選至少 2 個地點 → 點「↕️ 路線」→「🔖 收藏路線」即可收藏！';
+    }
+    if (!total) {
+      box.innerHTML = '<div class="trash-empty-state">🔖 尚未收藏任何路線<br><span style="font-size:0.78rem; display:inline-block; margin-top:4px;">先到「已儲存紀錄」勾選 ≥2 個地點 →「↕️ 路線」→「🔖 收藏路線」</span></div>';
+      return;
+    }
+    const filtered = getFilteredSavedRoutes();
+    if (!filtered.length) {
+      box.innerHTML = '<div class="trash-empty-state">找不到符合關鍵字的收藏路線</div>';
+      return;
+    }
+    box.innerHTML = filtered.map(rt => {
+      const isExp = savedRouteExpandedIds.has(rt.id);
+      const isRenaming = editingSavedRouteNameId === rt.id;
+      const stops = Array.isArray(rt.stops) ? rt.stops : [];
+      const firstNote = stops[0] ? (stops[0].kind === 'cur' ? '📍 目前位置' : stops[0].note) : '';
+      const lastNote = stops.length > 1 ? (stops[stops.length - 1].kind === 'cur' ? '📍 目前位置' : stops[stops.length - 1].note) : '';
+      const preview = stops.length > 2 ? `${firstNote} → … → ${lastNote}` : `${firstNote} → ${lastNote}`;
+      const timeLabel = rt.lastUsedAt > 0
+        ? `上次調用：${typeof formatDiagTime === 'function' ? formatDiagTime(rt.lastUsedAt) : ''}`
+        : `儲存於：${typeof formatDiagTime === 'function' ? formatDiagTime(rt.updatedAt || rt.createdAt) : ''}`;
+      const stopRowsHtml = stops.map((st, idx) => {
+        const role = idx === 0 ? '起點' : (idx === stops.length - 1 ? '終點' : `第 ${idx + 1} 站`);
+        const nm = st.kind === 'cur' ? '📍 目前位置（即時取得）' : st.note;
+        return `<div class="saved-route-stop-row">${idx + 1}. <b>[${role}]</b> ${esc(nm)}</div>`;
+      }).join('');
+      const renameHtml = isRenaming
+        ? `<div class="saved-route-rename-box">
+             <input type="text" data-rt-rename-input="${esc(rt.id)}" value="${esc(rt.name)}" maxlength="60" placeholder="輸入新路線名稱">
+             <button type="button" class="btn-primary btn-xs" data-rt-act="rename-save" data-rt-id="${esc(rt.id)}">儲存</button>
+             <button type="button" class="btn-outline btn-xs" data-rt-act="rename-cancel" data-rt-id="${esc(rt.id)}">取消</button>
+           </div>`
+        : '';
+      return `
+        <div class="saved-route-card${isExp ? ' is-expanded' : ''}" data-rt-id="${esc(rt.id)}">
+          <div class="saved-route-head">
+            <div class="saved-route-main" data-rt-toggle-exp="${esc(rt.id)}" title="點此展開或收合完整站點">
+              <div class="saved-route-row1">
+                <span class="saved-route-title">${esc(rt.name)}</span>
+                <span class="saved-route-count">${stops.length} 站</span>
+              </div>
+              <div class="saved-route-preview">${esc(preview)}</div>
+              <div class="saved-route-meta">${esc(timeLabel)}</div>
+            </div>
+            <div class="saved-route-acts">
+              <button type="button" class="trash-ico-btn" data-rt-act="nav" data-rt-id="${esc(rt.id)}" title="直接開啟 Google 地圖路線導航" aria-label="導航">🧭</button>
+              <button type="button" class="trash-ico-btn" data-rt-act="load" data-rt-id="${esc(rt.id)}" title="載入編輯器調整順序或增減站點" aria-label="調整路線">↕️</button>
+              <button type="button" class="trash-ico-btn" data-rt-act="rename" data-rt-id="${esc(rt.id)}" title="重新命名" aria-label="重新命名">✏️</button>
+              <button type="button" class="trash-ico-btn is-danger" data-rt-act="delete" data-rt-id="${esc(rt.id)}" title="刪除此收藏路線" aria-label="刪除路線">🗑️</button>
+            </div>
+          </div>
+          ${renameHtml}
+          <div class="saved-route-stops-box">${stopRowsHtml}</div>
+        </div>
+      `;
+    }).join('');
+  }
+  function openSavedRoutesPage() {
+    editingSavedRouteNameId = '';
+    if ($('savedRoutesSearchInput')) $('savedRoutesSearchInput').value = '';
+    switchMainPage('page-routes');
+  }
+  function touchSavedRouteUsed(id) {
+    const rt = (state.savedRoutes || []).find(r => r && r.id === id);
+    if (!rt) return;
+    rt.lastUsedAt = Date.now();
+    persistSavedRoutes();
+  }
   function openRouteOrderModalWithStops(stopsList, titleText, sourceMode) {
     const cleanStops = (stopsList || []).filter(Boolean);
     if (!cleanStops.length) {
@@ -8490,6 +8751,8 @@
     state.routeStops = cleanStops;
     state.routeSourceMode = sourceMode || '';
     state.routeContextTitle = titleText || '↕️ 調整路線與增減地點';
+    if (sourceMode !== 'saved') state.activeSavedRouteId = '';
+    if ($('routeSaveDrawer')) $('routeSaveDrawer').classList.remove('show');
     $('routeOrderModalTitle').textContent = state.routeContextTitle;
     renderRouteOrderList();
     routeOrderModal.classList.add('show');
@@ -25990,6 +26253,144 @@ ${incomingApiUrl}
   onEl('openArchiveCleanupBtn', 'click', openArchiveCleanupModal);
   bindModalDismiss('archiveCleanupModal', 'closeArchiveCleanupBtn', 'cancelArchiveCleanupBtn', closeArchiveCleanupModal);
   // v8.20：獨立垃圾桶頁面與多選操作事件綁定（置於所有初始化之後，避免 TDZ）
+  // v8.22：收藏路線按鈕與頁面事件綁定（置於所有初始化之後，避免 TDZ）
+  onEl('openSavedRoutesBtn', 'click', openSavedRoutesPage);
+  onEl('savedRoutesBackToListBtn', 'click', () => switchMainPage('page-list'));
+  onEl('savedRoutesGoPickBtn', 'click', () => switchMainPage('page-list'));
+  onEl('savedRoutesSearchInput', 'input', renderSavedRoutesPage);
+  onEl('saveCurrentRouteBtn', 'click', () => {
+    const drawer = $('routeSaveDrawer');
+    const inp = $('routeSaveNameInput');
+    const updBtn = $('updateExistingRouteBtn');
+    if (!drawer || !inp) return;
+    if ((state.routeStops || []).length < 2) {
+      showToast('⚠️ 路線至少需要 2 個站點才能收藏');
+      return;
+    }
+    const existing = state.activeSavedRouteId
+      ? (state.savedRoutes || []).find(r => r && r.id === state.activeSavedRouteId)
+      : null;
+    if (updBtn) updBtn.style.display = existing ? 'inline-flex' : 'none';
+    inp.value = existing ? existing.name : buildSuggestedRouteName(state.routeStops);
+    drawer.classList.add('show');
+    try { inp.focus(); inp.select(); } catch (e) {}
+  });
+  onEl('cancelSaveRouteBtn', 'click', () => {
+    if ($('routeSaveDrawer')) $('routeSaveDrawer').classList.remove('show');
+  });
+  onEl('updateExistingRouteBtn', 'click', () => {
+    const existing = state.activeSavedRouteId
+      ? (state.savedRoutes || []).find(r => r && r.id === state.activeSavedRouteId)
+      : null;
+    if (!existing) { showToast('找不到原收藏路線，請改按「儲存新路線」'); return; }
+    const stops = normalizeSavedRouteStops(state.routeStops);
+    if (stops.length < 2) { showToast('⚠️ 路線至少需要 2 個站點'); return; }
+    const name = (($('routeSaveNameInput') && $('routeSaveNameInput').value) || '').trim() || existing.name;
+    existing.name = name;
+    existing.stops = stops;
+    existing.updatedAt = Date.now();
+    state.routeContextTitle = `🔖 ${name}`;
+    if ($('routeOrderModalTitle')) $('routeOrderModalTitle').textContent = state.routeContextTitle;
+    persistSavedRoutes();
+    syncSavedRoutesBtnBadge();
+    if (isSavedRoutesPageActive()) renderSavedRoutesPage();
+    if ($('routeSaveDrawer')) $('routeSaveDrawer').classList.remove('show');
+    showToast(`🔄 已更新收藏路線「${name}」`);
+  });
+  onEl('confirmSaveRouteBtn', 'click', () => {
+    const stops = normalizeSavedRouteStops(state.routeStops);
+    if (stops.length < 2) { showToast('⚠️ 路線至少需要 2 個站點才能收藏'); return; }
+    if ((state.savedRoutes || []).length >= SAVED_ROUTES_MAX) {
+      showToast(`⚠️ 收藏路線已達上限（${SAVED_ROUTES_MAX} 條），請先刪除不常用的路線`);
+      return;
+    }
+    const name = (($('routeSaveNameInput') && $('routeSaveNameInput').value) || '').trim() || buildSuggestedRouteName(stops);
+    const now = Date.now();
+    const newRoute = {
+      id: `rt_${now}_${Math.random().toString(36).slice(2, 6)}`,
+      name,
+      stops,
+      createdAt: now,
+      updatedAt: now,
+      lastUsedAt: 0
+    };
+    state.savedRoutes = [newRoute].concat(state.savedRoutes || []);
+    state.activeSavedRouteId = newRoute.id;
+    state.routeContextTitle = `🔖 ${name}`;
+    if ($('routeOrderModalTitle')) $('routeOrderModalTitle').textContent = state.routeContextTitle;
+    persistSavedRoutes();
+    syncSavedRoutesBtnBadge();
+    if (isSavedRoutesPageActive()) renderSavedRoutesPage();
+    if ($('routeSaveDrawer')) $('routeSaveDrawer').classList.remove('show');
+    showToast(`🔖 已收藏路線「${name}」（${stops.length} 站）`);
+  });
+  onEl('routeSaveNameInput', 'keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if ($('confirmSaveRouteBtn')) $('confirmSaveRouteBtn').click();
+    }
+  });
+  onEl('savedRoutesListBox', 'click', e => {
+    const btn = e.target && e.target.closest ? e.target.closest('button[data-rt-act]') : null;
+    if (btn) {
+      const act = btn.getAttribute('data-rt-act');
+      const id = btn.getAttribute('data-rt-id');
+      const rt = (state.savedRoutes || []).find(r => r && r.id === id);
+      if (!rt) return;
+      if (act === 'nav') {
+        touchSavedRouteUsed(id);
+        launchRouteStopsDirectly(normalizeSavedRouteStops(rt.stops));
+      } else if (act === 'load') {
+        touchSavedRouteUsed(id);
+        state.activeSavedRouteId = rt.id;
+        openRouteOrderModalWithStops(normalizeSavedRouteStops(rt.stops), `🔖 ${rt.name}`, 'saved');
+      } else if (act === 'rename') {
+        editingSavedRouteNameId = id;
+        renderSavedRoutesPage();
+        const inp = document.querySelector(`input[data-rt-rename-input="${id}"]`);
+        if (inp) { try { inp.focus(); inp.select(); } catch (err) {} }
+      } else if (act === 'rename-save') {
+        const inp = document.querySelector(`input[data-rt-rename-input="${id}"]`);
+        const nextName = (inp && inp.value ? inp.value : '').trim();
+        if (!nextName) { showToast('⚠️ 請輸入路線名稱'); return; }
+        rt.name = nextName;
+        rt.updatedAt = Date.now();
+        editingSavedRouteNameId = '';
+        persistSavedRoutes();
+        renderSavedRoutesPage();
+        showToast(`✏️ 已改名為「${nextName}」`);
+      } else if (act === 'rename-cancel') {
+        editingSavedRouteNameId = '';
+        renderSavedRoutesPage();
+      } else if (act === 'delete') {
+        openConfirmModal({
+          title: '🗑️ 確認刪除收藏路線',
+          msg: `確定要刪除收藏路線「${rt.name}」嗎？（不會刪除原本的地點紀錄。）`,
+          confirmLabel: '確認刪除',
+          onConfirm: () => {
+            if (state.activeSavedRouteId === id) state.activeSavedRouteId = '';
+            if (editingSavedRouteNameId === id) editingSavedRouteNameId = '';
+            savedRouteExpandedIds.delete(id);
+            state.savedRoutes = (state.savedRoutes || []).filter(r => r && r.id !== id);
+            persistSavedRoutes();
+            syncSavedRoutesBtnBadge();
+            renderSavedRoutesPage();
+            showToast(`🗑️ 已刪除收藏路線「${rt.name}」`);
+          }
+        });
+      }
+      return;
+    }
+    const toggle = e.target && e.target.closest ? e.target.closest('[data-rt-toggle-exp]') : null;
+    if (toggle) {
+      const id = toggle.getAttribute('data-rt-toggle-exp');
+      if (!id) return;
+      if (savedRouteExpandedIds.has(id)) savedRouteExpandedIds.delete(id);
+      else savedRouteExpandedIds.add(id);
+      const card = toggle.closest('.saved-route-card');
+      if (card) card.classList.toggle('is-expanded', savedRouteExpandedIds.has(id));
+    }
+  });
   onEl('openTrashModalBtn', 'click', openTrashPage);
   onEl('trashBackToListBtn', 'click', () => switchMainPage('page-list'));
   onEl('trashSearchInput', 'input', renderTrashPage);
@@ -26376,6 +26777,7 @@ ${incomingApiUrl}
     if (kind === 'quick_nav_slots') { state.quickNavSlots = loadQuickNavSlots(); renderQuickNavSlots(); renderSimpleModeDynamicViews(); return; }
     if (kind === 'search_history') { state.searchHistory = loadSearchHistory(); renderSearchHistoryBar(); return; }
     if (kind === 'trash') { state.trash = loadTrash(); syncTrashBtnBadge(); if (isTrashPageActive()) renderTrashPage(); return; }
+    if (kind === 'saved_routes') { state.savedRoutes = loadSavedRoutes(); syncSavedRoutesBtnBadge(); if (isSavedRoutesPageActive()) renderSavedRoutesPage(); return; }
     if (kind === 'cloud_notice') { loadCloudNoticeLocal(); }
     if (kind === 'cloud_sort') {
       cloudSyncState.viewSort = (safeJsonStorageGet(CLOUD_SORT_STORAGE_KEY, null) === 'near') ? 'near' : 'default';
@@ -26480,6 +26882,8 @@ ${incomingApiUrl}
   loadData();
   state.trash = loadTrash();
   syncTrashBtnBadge();
+  state.savedRoutes = loadSavedRoutes();
+  syncSavedRoutesBtnBadge();
   state.chainedRoute = loadChainedRouteState();
   syncChainedRouteBanner();
   initPlaceRegionControls();
