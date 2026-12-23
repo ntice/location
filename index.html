@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.47｜更新日期：2026-12-22｜由 v8.46 升級：1) 全面優化「轉換地圖」順暢度：切進地圖頁跳過重繪隱藏分頁之 refreshViews()、收斂重複 invalidateSize、取消 smooth 回頂競爭、首次定位直接到位（animate:false）；2) 實作底圖圖層實例快取與雙層 zIndex 平滑切換（切換 OSM／EMAP／PHOTO2 不再閃白空白，支援快速連點中止退場）；3) 新增圖磚預連線 preconnect、保留 #page-map GPU 圖磚合成層（避免 display:none 丟失貼圖）、並於手機端停用頂部／浮動列毛玻璃 blur 以降低 GPU 合成負載 -->
+<!-- 位置紀錄工作台 v8.51｜更新日期：2026-12-23｜由 v8.48 穩定基線升級：1) 補齊台灣 22 縣市 TW_CITY_LOCALITIES 共 706 組地名／鄉鎮／熱門景點詞彙（新增新竹市、嘉義市）與 EN_TW_ADMIN_MAP 334 組英中行政區翻譯；2) 優化「記位置頁」一行現在天氣版面（手機與窄視窗改為單列寬版顯示，移除多餘標籤避免名稱／氣溫／降雨機率被截斷或遮蔽）；3) 天氣位置設定精簡為僅保留「已儲存地點」與「自訂座標」兩種來源（舊有縣市／GPS 設定自動無縫轉為對應座標保留） -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.47</title>
+  <title>位置紀錄工作台 v8.51</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.47" />
+  <meta property="og:title" content="位置紀錄工作台 v8.51" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -2753,12 +2753,521 @@
   @media (max-width: 360px) {
     .onboard-actions { grid-template-columns: 1fr; }
   }
+
+  /* v8.51: 獨立隔離雙組天氣列（僅記位置頁顯示；單列寬版避免被遮蔽截斷） */
+  #recordWeatherPanel {
+    display: none;
+    margin: 0 0 11px;
+  }
+  #recordWeatherPanel.wx2-visible {
+    display: block;
+  }
+  .wx2-panel-inner {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  }
+  html.ui-simple .wx2-panel-inner {
+    border: 1.5px solid #cdd8d1;
+    border-radius: 16px;
+    padding: 9px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .wx2-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  @media (min-width: 760px) {
+    .wx2-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+  }
+  .wx2-slot {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: 11px;
+    background: var(--surface-soft, #f8fafc);
+    overflow: hidden;
+    min-height: 46px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .wx2-slot.is-open {
+    border-color: var(--primary, #1d4ed8);
+    background: var(--primary-soft, #eff6ff);
+  }
+  html.ui-simple .wx2-slot.is-open {
+    border-color: #15803d;
+    background: #ecfdf5;
+  }
+  .wx2-slot.is-empty {
+    border-style: dashed;
+    background: transparent;
+  }
+  .wx2-slot-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--text, #0f172a);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .wx2-slot-main:focus-visible,
+  .wx2-gear-btn:focus-visible,
+  .wx2-btn:focus-visible {
+    outline: 2px solid var(--focus-ring, #1d4ed8);
+    outline-offset: -2px;
+  }
+  .wx2-slot-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .wx2-ico {
+    font-size: 1.2rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .wx2-line-info {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+  }
+  .wx2-name {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+  html.ui-simple .wx2-name {
+    font-size: 0.96rem;
+  }
+  .wx2-sub {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-subtle, #475569);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .wx2-sub.is-err {
+    color: var(--warn, #b45309);
+    white-space: normal;
+  }
+  .wx2-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .wx2-temp {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .wx2-rain {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #0369a1;
+    background: #e0f2fe;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .wx2-rain.is-high {
+    color: #1e40af;
+    background: #bfdbfe;
+  }
+  .wx2-chev {
+    font-size: 0.72rem;
+    color: var(--text-subtle, #475569);
+    transition: transform 0.18s ease;
+    flex-shrink: 0;
+  }
+  .wx2-slot.is-open .wx2-chev {
+    transform: rotate(180deg);
+  }
+  .wx2-gear-btn {
+    flex: 0 0 38px;
+    width: 38px;
+    border: 0;
+    border-left: 1px solid rgba(148, 163, 184, 0.35);
+    background: transparent;
+    color: var(--muted, #334155);
+    font-size: 0.92rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .wx2-gear-btn:hover {
+    background: rgba(148, 163, 184, 0.15);
+  }
+  .wx2-empty-btn {
+    width: 100%;
+    min-height: 46px;
+    border: 0;
+    background: transparent;
+    color: var(--text-subtle, #475569);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 8px 10px;
+  }
+  /* Drawer */
+  .wx2-drawer-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.2s ease;
+  }
+  .wx2-drawer-wrap.is-open {
+    grid-template-rows: 1fr;
+  }
+  .wx2-drawer-inner {
+    overflow: hidden;
+  }
+  .wx2-drawer-body {
+    margin-top: 8px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border, #cbd5e1);
+  }
+  .wx2-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .wx2-drawer-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+  }
+  .wx2-drawer-sub {
+    font-size: 0.75rem;
+    color: var(--text-subtle, #475569);
+    font-weight: 600;
+  }
+  .wx2-drawer-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .wx2-btn {
+    border: 1px solid var(--border, #cbd5e1);
+    background: #ffffff;
+    color: var(--text, #0f172a);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 30px;
+  }
+  .wx2-btn:hover {
+    background: var(--surface-tint, #eef2f6);
+  }
+  .wx2-btn-primary {
+    background: var(--primary, #1d4ed8);
+    border-color: var(--primary, #1d4ed8);
+    color: #ffffff;
+  }
+  .wx2-btn-primary:hover {
+    background: var(--primary-strong, #1e40af);
+  }
+  .wx2-btn-danger {
+    background: var(--danger-soft, #fef2f2);
+    border-color: var(--danger-border, #fca5a5);
+    color: var(--danger-strong, #b91c1c);
+  }
+  .wx2-sec-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--text-subtle, #475569);
+    margin: 6px 0 5px;
+  }
+  .wx2-hours {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .wx2-hour-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: var(--surface-soft, #f8fafc);
+    border: 1px solid rgba(203, 213, 225, 0.75);
+    border-radius: 8px;
+    padding: 5px 2px;
+  }
+  .wx2-hour-bar-track {
+    width: 10px;
+    height: 28px;
+    border-radius: 99px;
+    background: #e2e8f0;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .wx2-hour-bar-fill {
+    width: 100%;
+    border-radius: 99px;
+    background: #38bdf8;
+    min-height: 2px;
+  }
+  .wx2-hour-bar-fill.is-high {
+    background: #2563eb;
+  }
+  .wx2-hour-pct {
+    font-size: 0.69rem;
+    font-weight: 800;
+    color: #0369a1;
+    font-variant-numeric: tabular-nums;
+  }
+  .wx2-hour-time {
+    font-size: 0.68rem;
+    color: var(--text-subtle, #475569);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .wx2-days {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .wx2-day-card {
+    background: var(--surface-soft, #f8fafc);
+    border: 1px solid rgba(203, 213, 225, 0.75);
+    border-radius: 9px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
+  }
+  .wx2-day-lbl {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+  }
+  .wx2-day-temp {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    font-variant-numeric: tabular-nums;
+  }
+  .wx2-day-rain {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #0369a1;
+  }
+  .wx2-drawer-foot {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.73rem;
+    color: var(--text-subtle, #475569);
+  }
+  .wx2-cwa-link {
+    color: var(--primary, #1d4ed8);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .wx2-cwa-link:hover {
+    text-decoration: underline;
+  }
+  .wx2-msg-box {
+    background: var(--warn-soft, #fffbeb);
+    border: 1px solid var(--warn-border, #f59e0b);
+    color: var(--warn-text, #78350f);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  /* Modal */
+  .wx2-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+    background: rgba(15, 23, 42, 0.48);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .wx2-modal-backdrop.is-open {
+    display: flex;
+  }
+  .wx2-modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid var(--border, #cbd5e1);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    padding: 16px;
+    color: var(--text, #0f172a);
+  }
+  .wx2-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .wx2-modal-title {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 800;
+  }
+  .wx2-slot-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .wx2-slot-tab {
+    border: 1.5px solid var(--border, #cbd5e1);
+    background: var(--surface-soft, #f8fafc);
+    color: var(--muted, #334155);
+    border-radius: 10px;
+    padding: 8px;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .wx2-slot-tab.is-active {
+    border-color: var(--primary, #1d4ed8);
+    background: var(--primary-soft, #eff6ff);
+    color: var(--primary-strong, #1e40af);
+  }
+  .wx2-mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 11px;
+  }
+  .wx2-mode-btn {
+    border: 1px solid var(--border, #cbd5e1);
+    background: #ffffff;
+    color: var(--text, #0f172a);
+    border-radius: 9px;
+    padding: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wx2-mode-btn.is-active {
+    border-color: var(--primary, #1d4ed8);
+    background: var(--primary-soft, #eff6ff);
+    color: var(--primary-strong, #1e40af);
+  }
+  .wx2-field {
+    margin-bottom: 10px;
+  }
+  .wx2-field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--muted, #334155);
+    margin-bottom: 4px;
+  }
+  .wx2-field input,
+  .wx2-field select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 40px;
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 0.9rem;
+    background: #ffffff;
+    color: var(--text, #0f172a);
+  }
+  .wx2-hint {
+    font-size: 0.74rem;
+    color: var(--text-subtle, #475569);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .wx2-status {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--danger-strong, #b91c1c);
+    margin: 6px 0;
+    min-height: 18px;
+  }
+  .wx2-status.is-ok {
+    color: var(--success-strong, #166534);
+  }
+  .wx2-modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border, #cbd5e1);
+  }
+  .wx2-modal-foot-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wx2-drawer-wrap,
+    .wx2-chev,
+    .wx2-slot {
+      transition: none !important;
+    }
+  }
 </style>
 </head>
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.47</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.51</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -2787,6 +3296,16 @@
     <button id="openToolsBtn" class="tab-btn" type="button" data-page="page-tools" aria-label="工具與設定" title="切換至備份、還原與偏好設定分頁"><span class="tab-ico" aria-hidden="true">🛠️</span><span class="tab-txt"><span class="nav-tools-full">工具／設定</span><span class="nav-tools-compact">工具設定</span><span class="nav-lbl-narrow5">工具</span></span></button>
     <!-- v8.13：共編資料分頁移至「工具／設定」右側（預設隱藏，由工具設定開關控制） -->
     <button id="cloudTabBtn" class="tab-btn" type="button" data-page="page-cloud" aria-label="共編資料" title="獨立查看外部 Google 試算表共編資料"><span class="tab-ico" aria-hidden="true">☁️</span><span class="tab-txt"><span class="nav-lbl-full">共編資料</span><span class="nav-lbl-narrow5">共編</span></span><span id="cloudTabCountBadge" class="tab-badge init-hidden">0</span></button>
+  </div>
+  <div id="recordWeatherPanel" class="wx2-visible" aria-label="自訂天氣預報（兩組）">
+    <div class="wx2-panel-inner">
+      <div id="wx2SlotGrid" class="wx2-grid"></div>
+      <div id="wx2DrawerWrap" class="wx2-drawer-wrap" aria-hidden="true">
+        <div class="wx2-drawer-inner">
+          <div id="wx2DrawerBody" class="wx2-drawer-body"></div>
+        </div>
+      </div>
+    </div>
   </div>
   <section id="page-record" class="page active">
     <div class="workspace-grid">
@@ -4425,7 +4944,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.47';
+  const APP_VERSION = 'v8.51';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -10837,26 +11356,28 @@
     ['馬祖', ['連江縣']]
   ];
   const TW_CITY_LOCALITIES = {
-    '台北市': '西門町 陽明山 信義區 大安區 中山區 中正區 松山區 萬華 北投 士林 內湖 南港 木柵 貓空',
-    '新北市': '九份 金瓜石 平溪 十分 烏來 淡水 八里 野柳 福隆 貢寮 瑞芳 三峽 鶯歌 板橋 新莊 三重 中和區 永和區 新店 汐止 林口 蘆洲 土城 樹林 三芝 石門 深坑 石碇 坪林 萬里區 金山區',
-    '桃園市': '拉拉山 大溪 石門水庫 龍潭 中壢 平鎮 蘆竹 龜山 八德 楊梅 大園 新屋 觀音',
-    '台中市': '武陵 梨山 谷關 逢甲 大甲 清水 沙鹿 豐原 后里 東勢 霧峰 大里 烏日 新社 高美',
-    '台南市': '關子嶺 安平 白河 玉井 七股 麻豆 新營 鹽水',
-    '高雄市': '西子灣 佛光山 義大 旗津 美濃 旗山 六龜 寶來 岡山 鳳山 左營',
-    '基隆市': '八斗子 和平島 七堵',
-    '新竹縣': '內灣 北埔 竹北 關西 尖石 五峰鄉 橫山 竹東 新埔 湖口 峨眉',
-    '苗栗縣': '三義 南庄 大湖 泰安 頭份 竹南 通霄 苑裡 後龍 卓蘭',
-    '彰化縣': '鹿港 員林 田中 北斗 溪湖 田尾 王功',
-    '南投縣': '日月潭 杉林溪 合歡山 清境 溪頭 埔里 魚池 仁愛鄉 鹿谷 集集 竹山 草屯 水里',
-    '雲林縣': '劍湖山 北港 斗六 虎尾 古坑 西螺 斗南',
-    '嘉義縣': '阿里山 奮起湖 民雄 太保 朴子 布袋 東石 竹崎 梅山 番路',
-    '屏東縣': '小琉球 墾丁 恆春 東港 琉球 潮州 枋寮 車城 滿州 霧台 萬巒',
-    '宜蘭縣': '礁溪 羅東 冬山 蘇澳 頭城 五結 三星 員山 壯圍 太平山',
-    '花蓮縣': '太魯閣 七星潭 瑞穗 玉里 壽豐 吉安 新城 光復 鳳林 豐濱 秀林',
-    '台東縣': '知本 池上 關山 太麻里 鹿野 綠島 蘭嶼 長濱 卑南',
-    '澎湖縣': '馬公 七美 望安 西嶼',
-    '金門縣': '金城 金湖 金沙 烈嶼',
-    '連江縣': '南竿 北竿 東引 莒光'
+    '台北市': '西門町 陽明山 信義區 大安區 中山區 中正區 松山區 萬華區 萬華 北投區 北投 士林區 士林 內湖區 內湖 南港區 南港 文山區 木柵 貓空 大同區',
+    '新北市': '九份 金瓜石 平溪區 平溪 十分 烏來區 烏來 淡水區 淡水 八里區 八里 野柳 福隆 貢寮區 貢寮 瑞芳區 瑞芳 三峽區 三峽 鶯歌區 鶯歌 板橋區 板橋 新莊區 新莊 三重區 三重 中和區 永和區 新店區 新店 汐止區 汐止 林口區 林口 蘆洲區 蘆洲 土城區 土城 樹林區 樹林 三芝區 三芝 石門區 石門 深坑區 深坑 石碇區 石碇 坪林區 坪林 萬里區 金山區 五股區 五股 泰山區 泰山 雙溪區 雙溪',
+    '桃園市': '拉拉山 桃園區 大溪區 大溪 石門水庫 龍潭區 龍潭 中壢區 中壢 平鎮區 平鎮 蘆竹區 蘆竹 龜山區 龜山 八德區 八德 楊梅區 楊梅 大園區 大園 新屋區 新屋 觀音區 觀音 復興區',
+    '台中市': '武陵 梨山 谷關 逢甲 台中火車站 勤美 高美 西屯區 南屯區 北屯區 豐原區 豐原 大里區 大里 太平區 太平 清水區 清水 沙鹿區 沙鹿 大甲區 大甲 東勢區 東勢 霧峰區 霧峰 烏日區 烏日 新社區 新社 后里區 后里 神岡區 神岡 潭子區 潭子 大雅區 大雅 龍井區 龍井 梧棲區 梧棲 大肚區 大肚 和平區 石岡區 石岡 外埔區 外埔',
+    '台南市': '關子嶺 安平區 安平 白河區 白河 玉井區 玉井 七股區 七股 麻豆區 麻豆 新營區 新營 鹽水區 鹽水 永康區 永康 歸仁區 歸仁 新化區 新化 左鎮區 左鎮 楠西區 楠西 南化區 南化 仁德區 仁德 關廟區 關廟 龍崎區 龍崎 官田區 官田 大內區 大內 佳里區 佳里 西港區 西港 將軍區 將軍 學甲區 學甲 北門區 北門 後壁區 後壁 東山區 東山 六甲區 六甲 下營區 下營 柳營區 柳營 善化區 善化 新市區 新市 安定區 安定 山上區 中西區 安南區',
+    '高雄市': '西子灣 佛光山 義大 旗津區 旗津 美濃區 美濃 旗山區 旗山 六龜區 六龜 寶來 岡山區 岡山 鳳山區 鳳山 左營區 左營 鹽埕區 鼓山區 楠梓區 三民區 新興區 前金區 苓雅區 前鎮區 小港區 林園區 林園 大寮區 大寮 大樹區 大樹 大社區 大社 仁武區 仁武 鳥松區 鳥松 橋頭區 橋頭 燕巢區 燕巢 田寮區 田寮 阿蓮區 阿蓮 路竹區 路竹 湖內區 湖內 茄萣區 茄萣 永安區 永安 彌陀區 彌陀 梓官區 梓官 甲仙區 甲仙 杉林區 杉林 內門區 內門 茂林區 茂林 桃源區 桃源 那瑪夏區 那瑪夏',
+    '基隆市': '八斗子 和平島 仁愛區 安樂區 暖暖區 七堵區 七堵',
+    '新竹市': '城隍廟 南寮漁港 青草湖 十八尖山 香山區 香山',
+    '新竹縣': '內灣 北埔鄉 北埔 竹北市 竹北 關西鎮 關西 尖石鄉 尖石 五峰鄉 橫山鄉 橫山 竹東鎮 竹東 新埔鎮 新埔 湖口鄉 湖口 峨眉鄉 峨眉 新豐鄉 新豐 芎林鄉 芎林 寶山鄉 寶山',
+    '苗栗縣': '三義鄉 三義 南庄鄉 南庄 大湖鄉 大湖 泰安鄉 泰安 苗栗市 頭份市 頭份 竹南鎮 竹南 通霄鎮 通霄 苑裡鎮 苑裡 後龍鎮 後龍 卓蘭鎮 卓蘭 公館鄉 公館 銅鑼鄉 銅鑼 頭屋鄉 頭屋 西湖鄉 造橋鄉 造橋 三灣鄉 三灣 獅潭鄉 獅潭',
+    '彰化縣': '鹿港鎮 鹿港 員林市 員林 田中鎮 田中 北斗鎮 北斗 溪湖鎮 溪湖 田尾鄉 田尾 王功 彰化市 和美鎮 和美 線西鄉 線西 伸港鄉 伸港 福興鄉 福興 秀水鄉 秀水 花壇鄉 花壇 芬園鄉 芬園 大村鄉 大村 埔鹽鄉 埔鹽 埔心鄉 埔心 永靖鄉 永靖 社頭鄉 社頭 二水鄉 二水 二林鎮 二林 芳苑鄉 芳苑 大城鄉 大城 竹塘鄉 竹塘 溪州鄉 溪州 埤頭鄉 埤頭',
+    '南投縣': '日月潭 杉林溪 合歡山 清境 溪頭 南投市 埔里鎮 埔里 草屯鎮 草屯 竹山鎮 竹山 集集鎮 集集 名間鄉 名間 鹿谷鄉 鹿谷 中寮鄉 中寮 魚池鄉 魚池 國姓鄉 國姓 水里鄉 水里 信義鄉 仁愛鄉',
+    '雲林縣': '劍湖山 斗六市 斗六 斗南鎮 斗南 虎尾鎮 虎尾 西螺鎮 西螺 土庫鎮 土庫 北港鎮 北港 古坑鄉 古坑 大埤鄉 大埤 莿桐鄉 莿桐 林內鄉 林內 二崙鄉 二崙 崙背鄉 崙背 麥寮鄉 麥寮 東勢鄉 褒忠鄉 褒忠 臺西鄉 台西 元長鄉 元長 四湖鄉 四湖 口湖鄉 口湖 水林鄉 水林',
+    '嘉義市': '文化路夜市 檜意森活村 蘭潭 嘉義火車站',
+    '嘉義縣': '阿里山 奮起湖 太保市 太保 朴子市 朴子 布袋鎮 布袋 大林鎮 大林 民雄鄉 民雄 溪口鄉 溪口 新港鄉 新港 六腳鄉 六腳 東石鄉 東石 義竹鄉 義竹 鹿草鄉 鹿草 水上鄉 水上 中埔鄉 中埔 竹崎鄉 竹崎 梅山鄉 梅山 番路鄉 番路 大埔鄉 大埔',
+    '屏東縣': '小琉球 墾丁 屏東市 潮州鎮 潮州 東港鎮 東港 恆春鎮 恆春 萬丹鄉 萬丹 長治鄉 長治 麟洛鄉 麟洛 九如鄉 九如 里港鄉 里港 鹽埔鄉 鹽埔 高樹鄉 高樹 萬巒鄉 萬巒 內埔鄉 內埔 竹田鄉 竹田 新埤鄉 新埤 枋寮鄉 枋寮 新園鄉 新園 崁頂鄉 崁頂 林邊鄉 林邊 南州鄉 南州 佳冬鄉 佳冬 琉球鄉 琉球 車城鄉 車城 滿州鄉 滿州 枋山鄉 枋山 三地門鄉 三地門 霧臺鄉 霧台 瑪家鄉 瑪家 泰武鄉 泰武 來義鄉 來義 春日鄉 春日 獅子鄉 獅子 牡丹鄉 牡丹',
+    '宜蘭縣': '礁溪鄉 礁溪 羅東鎮 羅東 冬山鄉 冬山 蘇澳鎮 蘇澳 頭城鎮 頭城 宜蘭市 五結鄉 五結 三星鄉 三星 員山鄉 員山 壯圍鄉 壯圍 大同鄉 南澳鄉 南澳 太平山',
+    '花蓮縣': '太魯閣 七星潭 花蓮市 鳳林鎮 鳳林 玉里鎮 玉里 新城鄉 新城 吉安鄉 吉安 壽豐鄉 壽豐 光復鄉 光復 豐濱鄉 豐濱 瑞穗鄉 瑞穗 富里鄉 富里 秀林鄉 秀林 萬榮鄉 卓溪鄉 卓溪',
+    '台東縣': '知本 台東市 臺東市 成功鎮 成功 關山鎮 關山 卑南鄉 卑南 鹿野鄉 鹿野 池上鄉 池上 東河鄉 東河 長濱鄉 長濱 太麻里鄉 太麻里 大武鄉 大武 綠島鄉 綠島 海端鄉 海端 延平鄉 延平 金峰鄉 金峰 達仁鄉 達仁 蘭嶼鄉 蘭嶼',
+    '澎湖縣': '馬公市 馬公 湖西鄉 湖西 白沙鄉 白沙 西嶼鄉 西嶼 望安鄉 望安 七美鄉 七美',
+    '金門縣': '金城鎮 金城 金湖鎮 金湖 金沙鎮 金沙 金寧鄉 金寧 烈嶼鄉 烈嶼 烏坵鄉 烏坵',
+    '連江縣': '南竿鄉 南竿 北竿鄉 北竿 莒光鄉 莒光 東引鄉 東引'
   };
   const TW_LOCALITY_TO_CITY = {};
   Object.keys(TW_CITY_LOCALITIES).forEach(city => {
@@ -11028,7 +11549,60 @@
     ['magong city', '馬公市'], ['xiyu township', '西嶼鄉'], ['baisha township', '白沙鄉'], ['huxi township', '湖西鄉'],
     ['jincheng township', '金城鎮'], ['jinhu township', '金湖鎮'], ['jinsha township', '金沙鎮'],
     ['jinning township', '金寧鄉'], ['lieyu township', '烈嶼鄉'],
-    ['nangan township', '南竿鄉'], ['beigan township', '北竿鄉'], ['dongyin township', '東引鄉']
+    ['nangan township', '南竿鄉'], ['beigan township', '北竿鄉'], ['dongyin township', '東引鄉'],
+    ['wugu district', '五股區'], ['taishan district', '泰山區'], ['shuangxi district', '雙溪區'],
+    ['longjing district', '龍井區'], ['wuqi district', '梧棲區'], ['dadu district', '大肚區'],
+    ['shigang district', '石岡區'], ['waipu district', '外埔區'], ['shengang district', '神岡區'],
+    ['daan district taichung', '大安區'], ['heping district', '和平區'],
+    ['yongkang district', '永康區'], ['guiren district', '歸仁區'], ['xinhua district', '新化區'],
+    ['zuozhen district', '左鎮區'], ['nanxi district', '楠西區'], ['nanhua district', '南化區'],
+    ['rende district', '仁德區'], ['guanmiao district', '關廟區'], ['longqi district', '龍崎區'],
+    ['guantian district', '官田區'], ['danei district', '大內區'], ['jiali district', '佳里區'],
+    ['xigang district', '西港區'], ['jiangjun district', '將軍區'], ['xuejia district', '學甲區'],
+    ['beimen district', '北門區'], ['houbi district', '後壁區'], ['dongshan district', '東山區'],
+    ['liujia district', '六甲區'], ['xiaying district', '下營區'], ['liuying district', '柳營區'],
+    ['shanhua district', '善化區'], ['xinshi district', '新市區'], ['anding district', '安定區'],
+    ['shanshang district', '山上區'],
+    ['linyuan district', '林園區'], ['daliao district', '大寮區'], ['dashu district', '大樹區'],
+    ['dashe district', '大社區'], ['renwu district', '仁武區'], ['niaosong district', '鳥松區'],
+    ['qiaotou district', '橋頭區'], ['yanchao district', '燕巢區'], ['tianliao district', '田寮區'],
+    ['alian district', '阿蓮區'], ['luzhu district kaohsiung', '路竹區'], ['hunei district', '湖內區'],
+    ['qieding district', '茄萣區'], ['yongan district', '永安區'], ['mituo district', '彌陀區'],
+    ['ziguan district', '梓官區'], ['jiaxian district', '甲仙區'], ['shanlin district', '杉林區'],
+    ['neimen district', '內門區'], ['maolin district', '茂林區'], ['taoyuan district', '桃源區'],
+    ['namaxia district', '那瑪夏區'],
+    ['xinfeng township', '新豐鄉'], ['qionglin township', '芎林鄉'], ['baoshan township', '寶山鄉'],
+    ['xiangshan district', '香山區'], ['gongguan township', '公館鄉'], ['tongluo township', '銅鑼鄉'],
+    ['touwu township', '頭屋鄉'], ['xihu township', '西湖鄉'], ['zaoqiao township', '造橋鄉'],
+    ['sanwan township', '三灣鄉'], ['shitan township', '獅潭鄉'],
+    ['hemei township', '和美鎮'], ['xianxi township', '線西鄉'], ['shengang township', '伸港鄉'],
+    ['fuxing township', '福興鄉'], ['xiushui township', '秀水鄉'], ['huatan township', '花壇鄉'],
+    ['fenyuan township', '芬園鄉'], ['dacun township', '大村鄉'], ['puyan township', '埔鹽鄉'],
+    ['puxin township', '埔心鄉'], ['yongjing township', '永靖鄉'], ['shetou township', '社頭鄉'],
+    ['ershui township', '二水鄉'], ['erlin township', '二林鎮'], ['fangyuan township', '芳苑鄉'],
+    ['dacheng township', '大城鄉'], ['zhutang township', '竹塘鄉'], ['xizhou township', '溪州鄉'],
+    ['pitou township', '埤頭鄉'], ['mingjian township', '名間鄉'], ['zhongliao township', '中寮鄉'],
+    ['guoxing township', '國姓鄉'], ['xinyi township', '信義鄉'],
+    ['tuku township', '土庫鎮'], ['dapi township', '大埤鄉'], ['citong township', '莿桐鄉'],
+    ['linnei township', '林內鄉'], ['erlun township', '二崙鄉'], ['lunbei township', '崙背鄉'],
+    ['mailiao township', '麥寮鄉'], ['dongshi township yunlin', '東勢鄉'], ['baozhong township', '褒忠鄉'],
+    ['taixi township', '台西鄉'], ['yuanchang township', '元長鄉'], ['sihu township', '四湖鄉'],
+    ['kouhu township', '口湖鄉'], ['shuilin township', '水林鄉'],
+    ['dalin township', '大林鎮'], ['xikou township', '溪口鄉'], ['xingang township', '新港鄉'],
+    ['liujiao township', '六腳鄉'], ['yizhu township', '義竹鄉'], ['lucao township', '鹿草鄉'],
+    ['shuishang township', '水上鄉'], ['zhongpu township', '中埔鄉'], ['dapu township', '大埔鄉'],
+    ['wandan township', '萬丹鄉'], ['changzhi township', '長治鄉'], ['linluo township', '麟洛鄉'],
+    ['jiuru township', '九如鄉'], ['ligang township', '里港鄉'], ['yanpu township', '鹽埔鄉'],
+    ['gaoshu township', '高樹鄉'], ['neipu township', '內埔鄉'], ['zhutian township', '竹田鄉'],
+    ['xinpi township', '新埤鄉'], ['xinyuan township', '新園鄉'], ['kanding township', '崁頂鄉'],
+    ['linbian township', '林邊鄉'], ['nanzhou township', '南州鄉'], ['jiadong township', '佳冬鄉'],
+    ['fangshan township', '枋山鄉'], ['sandimen township', '三地門鄉'], ['majia township', '瑪家鄉'],
+    ['taiwu township', '泰武鄉'], ['laiyi township', '來義鄉'], ['chunri township', '春日鄉'],
+    ['shizi township', '獅子鄉'], ['mudan township', '牡丹鄉'],
+    ['nanao township', '南澳鄉'], ['fuli township', '富里鄉'], ['wanrong township', '萬榮鄉'],
+    ['zhuoxi township', '卓溪鄉'], ['donghe township', '東河鄉'], ['dawu township', '大武鄉'],
+    ['haiduan township', '海端鄉'], ['yanping township', '延平鄉'], ['jinfeng township', '金峰鄉'],
+    ['daren township', '達仁鄉'], ['wuqiu township', '烏坵鄉'], ['juguang township', '莒光鄉']
   ];
   const EN_TW_BARE_CITIES = [
     ['taipei', '台北市'], ['new taipei', '新北市'], ['taoyuan', '桃園市'], ['taichung', '台中市'],
@@ -32761,6 +33335,761 @@ ${incomingApiUrl}
     openOnboardingModal();
   } else if (settings.autoFetchGpsOnBoot !== false && navigator.geolocation) {
     runBootAutoGpsIfAllowed();
+  }
+})();
+</script>
+
+<div id="wx2SlotModal" class="wx2-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wx2ModalTitle">
+  <div class="wx2-modal">
+    <div class="wx2-modal-head">
+      <h2 id="wx2ModalTitle" class="wx2-modal-title">⛅ 自訂天氣位置</h2>
+      <button type="button" id="wx2CloseModalBtn" class="wx2-btn" aria-label="關閉">✕</button>
+    </div>
+    <div class="wx2-slot-tabs" role="tablist" aria-label="選擇天氣組別">
+      <button type="button" id="wx2TabSlot0" class="wx2-slot-tab" data-wx2-slot="0" role="tab">組 1</button>
+      <button type="button" id="wx2TabSlot1" class="wx2-slot-tab" data-wx2-slot="1" role="tab">組 2</button>
+    </div>
+    <div class="wx2-mode-grid" role="group" aria-label="位置來源">
+      <button type="button" class="wx2-mode-btn" data-wx2-mode="saved">📌 已儲存地點</button>
+      <button type="button" class="wx2-mode-btn" data-wx2-mode="manual">✏️ 自訂座標</button>
+    </div>
+    <form id="wx2Form" novalidate>
+      <div id="wx2PaneSaved" class="wx2-field">
+        <label for="wx2SavedSelect">選擇已儲存且含座標的地點</label>
+        <select id="wx2SavedSelect"></select>
+        <div id="wx2SavedHint" class="wx2-hint">直接讀取本機已儲存紀錄，不會修改原有資料。</div>
+      </div>
+      <div id="wx2PaneManual" class="wx2-field" style="display:none;">
+        <label for="wx2ManualCoords">輸入緯度, 經度</label>
+        <input type="text" id="wx2ManualCoords" placeholder="例：25.0330, 121.5654" inputmode="decimal" autocomplete="off">
+        <div class="wx2-hint">支援半形／全形逗號或空白分隔（緯度 -90～90，經度 -180～180）。</div>
+      </div>
+      <div class="wx2-field">
+        <label for="wx2LabelInput">顯示名稱（選填）</label>
+        <input type="text" id="wx2LabelInput" maxlength="20" placeholder="例：家裡、公司、出差地（留白則使用預設名稱）" autocomplete="off">
+      </div>
+      <div id="wx2ModalStatus" class="wx2-status" role="status" aria-live="polite"></div>
+      <div class="wx2-modal-foot">
+        <button type="button" id="wx2DisableSlotBtn" class="wx2-btn wx2-btn-danger">停用此組</button>
+        <div class="wx2-modal-foot-right">
+          <button type="button" id="wx2CancelBtn" class="wx2-btn">取消</button>
+          <button type="submit" id="wx2SaveBtn" class="wx2-btn wx2-btn-primary">儲存設定</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  try {
+    const SLOTS_KEY = 'ntice_wx2_slots_v1';
+    const CACHE_KEY = 'ntice_wx2_cache_v1';
+    const SAVED_KEY = 'saved_locations_v2';
+    const CACHE_TTL_MS = 20 * 60 * 1000;
+    const FETCH_TIMEOUT_MS = 7000;
+    const CWA_WARN_URL = 'https://www.cwa.gov.tw/V8/C/P/Warning/FIFOWS.html';
+
+    // 僅供升級舊版 v8.48 的 cityKey 自動換算名稱與座標
+    const LEGACY_CITY_FALLBACK = {
+      keelung: { name: '基隆市', lat: 25.1276, lng: 121.7392 },
+      taipei: { name: '台北市', lat: 25.0330, lng: 121.5654 },
+      newtaipei: { name: '新北市', lat: 25.0120, lng: 121.4657 },
+      taoyuan: { name: '桃園市', lat: 24.9936, lng: 121.3010 },
+      hsinchucity: { name: '新竹市', lat: 24.8138, lng: 120.9675 },
+      hsinchucounty: { name: '新竹縣', lat: 24.8387, lng: 121.0177 },
+      miaoli: { name: '苗栗縣', lat: 24.5602, lng: 120.8214 },
+      taichung: { name: '台中市', lat: 24.1477, lng: 120.6736 },
+      changhua: { name: '彰化縣', lat: 24.0518, lng: 120.5161 },
+      nantou: { name: '南投縣', lat: 23.9610, lng: 120.9719 },
+      yunlin: { name: '雲林縣', lat: 23.7092, lng: 120.4313 },
+      chiayicity: { name: '嘉義市', lat: 23.4801, lng: 120.4491 },
+      chiayicounty: { name: '嘉義縣', lat: 23.4518, lng: 120.2555 },
+      tainan: { name: '台南市', lat: 22.9999, lng: 120.2269 },
+      kaohsiung: { name: '高雄市', lat: 22.6273, lng: 120.3014 },
+      pingtung: { name: '屏東縣', lat: 22.6690, lng: 120.4879 },
+      yilan: { name: '宜蘭縣', lat: 24.7570, lng: 121.7530 },
+      hualien: { name: '花蓮縣', lat: 23.9872, lng: 121.6015 },
+      taitung: { name: '台東縣', lat: 22.7583, lng: 121.1444 },
+      penghu: { name: '澎湖縣', lat: 23.5712, lng: 119.5793 },
+      kinmen: { name: '金門縣', lat: 24.4493, lng: 118.3767 },
+      lienchiang: { name: '連江縣', lat: 26.1505, lng: 119.9297 }
+    };
+
+    const DEFAULT_SLOTS = [
+      { enabled: true, mode: 'manual', label: '台北市', lat: 25.0330, lng: 121.5654, savedId: '', savedName: '' },
+      { enabled: true, mode: 'manual', label: '高雄市', lat: 22.6273, lng: 120.3014, savedId: '', savedName: '' }
+    ];
+
+    const panel = document.getElementById('recordWeatherPanel');
+    const slotGrid = document.getElementById('wx2SlotGrid');
+    const drawerWrap = document.getElementById('wx2DrawerWrap');
+    const drawerBody = document.getElementById('wx2DrawerBody');
+    const modal = document.getElementById('wx2SlotModal');
+    if (!panel || !slotGrid || !drawerWrap || !drawerBody || !modal) return;
+
+    const form = document.getElementById('wx2Form');
+    const savedSelect = document.getElementById('wx2SavedSelect');
+    const savedHint = document.getElementById('wx2SavedHint');
+    const manualInput = document.getElementById('wx2ManualCoords');
+    const labelInput = document.getElementById('wx2LabelInput');
+    const modalStatus = document.getElementById('wx2ModalStatus');
+    const disableBtn = document.getElementById('wx2DisableSlotBtn');
+    const cancelBtn = document.getElementById('wx2CancelBtn');
+    const closeBtn = document.getElementById('wx2CloseModalBtn');
+    const tab0 = document.getElementById('wx2TabSlot0');
+    const tab1 = document.getElementById('wx2TabSlot1');
+    const paneSaved = document.getElementById('wx2PaneSaved');
+    const paneManual = document.getElementById('wx2PaneManual');
+
+    let slots = loadSlots();
+    let cache = loadCache();
+    let slotStates = [
+      { loading: false, error: '', data: null, coords: null },
+      { loading: false, error: '', data: null, coords: null }
+    ];
+    let activeDrawerSlot = -1;
+    let editingSlot = 0;
+    let editingMode = 'saved';
+    let inflight = [false, false];
+
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function validCoord(lat, lng) {
+      const a = Number(lat);
+      const b = Number(lng);
+      if (!Number.isFinite(a) || !Number.isFinite(b)) return false;
+      if (a < -90 || a > 90 || b < -180 || b > 180) return false;
+      if (Math.abs(a) < 1e-6 && Math.abs(b) < 1e-6) return false;
+      return true;
+    }
+
+    function parseCoordsText(raw) {
+      const s = String(raw || '').trim().replace(/[，、；;]/g, ',');
+      const parts = s.includes(',') ? s.split(',') : s.split(/\s+/);
+      if (parts.length < 2) return null;
+      const lat = Number(parts[0].trim());
+      const lng = Number(parts[1].trim());
+      if (!validCoord(lat, lng)) return null;
+      return { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
+    }
+
+    function readJsonStorage(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeJsonStorage(key, val) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) { /* storage full or restricted */ }
+    }
+
+    function normalizeSlot(raw, fallback) {
+      const base = Object.assign({}, fallback);
+      if (!raw || typeof raw !== 'object') return base;
+      const origMode = raw.mode;
+      let mode = origMode === 'saved' ? 'saved' : 'manual';
+      let lat = validCoord(raw.lat, raw.lng) ? Number(raw.lat) : fallback.lat;
+      let lng = validCoord(raw.lat, raw.lng) ? Number(raw.lng) : fallback.lng;
+      let label = String(raw.label || '').trim().slice(0, 20);
+      if (origMode === 'city') {
+        const lc = LEGACY_CITY_FALLBACK[raw.cityKey];
+        if (lc) {
+          if (!validCoord(raw.lat, raw.lng)) { lat = lc.lat; lng = lc.lng; }
+          if (!label) label = lc.name;
+        }
+      } else if (origMode === 'auto' && !label) {
+        label = '先前定位';
+      }
+      return {
+        enabled: raw.enabled !== false,
+        mode,
+        label,
+        lat,
+        lng,
+        savedId: mode === 'saved' ? String(raw.savedId || '') : '',
+        savedName: mode === 'saved' ? String(raw.savedName || '').trim().slice(0, 30) : ''
+      };
+    }
+
+    function loadSlots() {
+      const saved = readJsonStorage(SLOTS_KEY, null);
+      if (Array.isArray(saved) && saved.length >= 2) {
+        return [
+          normalizeSlot(saved[0], DEFAULT_SLOTS[0]),
+          normalizeSlot(saved[1], DEFAULT_SLOTS[1])
+        ];
+      }
+      return [
+        Object.assign({}, DEFAULT_SLOTS[0]),
+        Object.assign({}, DEFAULT_SLOTS[1])
+      ];
+    }
+
+    function saveSlots() {
+      writeJsonStorage(SLOTS_KEY, slots);
+    }
+
+    function loadCache() {
+      const raw = readJsonStorage(CACHE_KEY, {});
+      return raw && typeof raw === 'object' ? raw : {};
+    }
+
+    function saveCache() {
+      writeJsonStorage(CACHE_KEY, cache);
+    }
+
+    function coordCacheKey(lat, lng) {
+      return Number(lat).toFixed(2) + ',' + Number(lng).toFixed(2);
+    }
+
+    function getSavedLocations() {
+      const arr = readJsonStorage(SAVED_KEY, []);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(it => it && validCoord(it.lat, it.lng)).map(it => ({
+        id: String(it.id || ''),
+        note: String(it.note || '未命名地點').trim(),
+        address: String(it.address || '').trim(),
+        lat: Number(it.lat),
+        lng: Number(it.lng)
+      }));
+    }
+
+    function getSlotDisplayName(slot, idx) {
+      if (slot.label) return slot.label;
+      if (slot.mode === 'saved' && slot.savedName) return slot.savedName;
+      if (validCoord(slot.lat, slot.lng)) {
+        return Number(slot.lat).toFixed(2) + ', ' + Number(slot.lng).toFixed(2);
+      }
+      return '位置 ' + (idx + 1);
+    }
+
+    function getSlotSourceLabel(slot) {
+      if (slot.mode === 'saved') return '已儲存地點';
+      return '座標 ' + (validCoord(slot.lat, slot.lng) ? Number(slot.lat).toFixed(4) + ', ' + Number(slot.lng).toFixed(4) : '--');
+    }
+
+    function wmoInfo(code) {
+      const c = Number(code);
+      if (c === 0) return { icon: '☀️', text: '晴朗' };
+      if (c === 1) return { icon: '🌤️', text: '大致晴朗' };
+      if (c === 2) return { icon: '⛅', text: '多雲時晴' };
+      if (c === 3) return { icon: '☁️', text: '陰天' };
+      if (c === 45 || c === 48) return { icon: '🌫️', text: '有霧' };
+      if (c >= 51 && c <= 57) return { icon: '🌦️', text: '毛毛雨' };
+      if (c >= 61 && c <= 67) return { icon: '🌧️', text: '下雨' };
+      if (c >= 71 && c <= 77) return { icon: '❄️', text: '降雪' };
+      if (c >= 80 && c <= 82) return { icon: '🌦️', text: '陣雨' };
+      if (c >= 85 && c <= 86) return { icon: '🌨️', text: '陣雪' };
+      if (c >= 95) return { icon: '⛈️', text: '雷陣雨' };
+      return { icon: '🌤️', text: '天氣' };
+    }
+
+    function fmtClock(ts) {
+      try {
+        const d = new Date(ts);
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      } catch (e) {
+        return '--';
+      }
+    }
+
+    function dayLabel(dateStr, i) {
+      if (i === 0) return '今天';
+      if (i === 1) return '明天';
+      if (i === 2) return '後天';
+      return String(dateStr || '').slice(5);
+    }
+
+    function isPanelVisible() {
+      const root = document.documentElement;
+      const isSimple = root.classList.contains('ui-simple');
+      if (isSimple) {
+        return !root.classList.contains('ui-simple-subpage');
+      }
+      const pageRec = document.getElementById('page-record');
+      return !!(pageRec && pageRec.classList.contains('active'));
+    }
+
+    function syncVisibility(triggerFetch) {
+      const vis = isPanelVisible();
+      panel.classList.toggle('wx2-visible', vis);
+      if (vis && triggerFetch) {
+        refreshAllSlots(false);
+      }
+    }
+
+    function parseWeatherResponse(json) {
+      if (!json || !json.current) throw new Error('天氣資料格式異常');
+      const cur = json.current;
+      const hourly = json.hourly || {};
+      const daily = json.daily || {};
+      const hTimes = Array.isArray(hourly.time) ? hourly.time : [];
+      const hProbs = Array.isArray(hourly.precipitation_probability) ? hourly.precipitation_probability : [];
+      const curTime = String(cur.time || '').slice(0, 13);
+      let startIdx = hTimes.findIndex(t => String(t || '').slice(0, 13) >= curTime);
+      if (startIdx < 0) startIdx = 0;
+
+      const next6 = [];
+      for (let i = startIdx; i < Math.min(hTimes.length, startIdx + 6); i++) {
+        const hh = String(hTimes[i] || '').slice(11, 13);
+        const pct = Math.max(0, Math.min(100, Math.round(Number(hProbs[i]) || 0)));
+        next6.push({ hour: hh ? hh + '時' : '--', pop: pct });
+      }
+
+      const dTimes = Array.isArray(daily.time) ? daily.time : [];
+      const dCodes = Array.isArray(daily.weather_code) ? daily.weather_code : [];
+      const dMax = Array.isArray(daily.temperature_2m_max) ? daily.temperature_2m_max : [];
+      const dMin = Array.isArray(daily.temperature_2m_min) ? daily.temperature_2m_min : [];
+      const dPop = Array.isArray(daily.precipitation_probability_max) ? daily.precipitation_probability_max : [];
+      const days = [];
+      for (let i = 0; i < Math.min(3, dTimes.length); i++) {
+        days.push({
+          label: dayLabel(dTimes[i], i),
+          code: Number(dCodes[i]) || 0,
+          tMax: Math.round(Number(dMax[i]) || 0),
+          tMin: Math.round(Number(dMin[i]) || 0),
+          pop: Math.max(0, Math.min(100, Math.round(Number(dPop[i]) || 0)))
+        });
+      }
+
+      const curPop = next6.length ? next6[0].pop : (days.length ? days[0].pop : 0);
+      return {
+        fetchedAt: Date.now(),
+        temp: Math.round(Number(cur.temperature_2m) || 0),
+        feelsLike: Math.round(Number(cur.apparent_temperature != null ? cur.apparent_temperature : cur.temperature_2m) || 0),
+        code: Number(cur.weather_code) || 0,
+        wind: Math.round(Number(cur.wind_speed_10m) || 0),
+        pop: curPop,
+        next6,
+        days
+      };
+    }
+
+    async function fetchWeatherByCoords(lat, lng, force) {
+      const ck = coordCacheKey(lat, lng);
+      const cached = cache[ck];
+      if (!force && cached && cached.data && (Date.now() - Number(cached.data.fetchedAt || 0) < CACHE_TTL_MS)) {
+        return { data: cached.data, stale: false };
+      }
+
+      const url =
+        'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(lat.toFixed(4)) +
+        '&longitude=' + encodeURIComponent(lng.toFixed(4)) +
+        '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m' +
+        '&hourly=precipitation_probability' +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+        '&timezone=Asia%2FTaipei&forecast_days=3';
+
+      const hasAbort = typeof AbortController === 'function';
+      const ctrl = hasAbort ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, FETCH_TIMEOUT_MS) : null;
+      try {
+        const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        const data = parseWeatherResponse(json);
+        cache[ck] = { data };
+        saveCache();
+        return { data, stale: false };
+      } catch (e) {
+        if (cached && cached.data) {
+          return { data: cached.data, stale: true, errText: '離線顯示快取' };
+        }
+        throw new Error(e && e.name === 'AbortError' ? '連線逾時' : '暫無法連線取得天氣');
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    async function refreshSlot(idx, force) {
+      const slot = slots[idx];
+      if (!slot || !slot.enabled) {
+        slotStates[idx] = { loading: false, error: '', data: null, coords: null };
+        render();
+        return;
+      }
+      if (inflight[idx]) return;
+      inflight[idx] = true;
+      slotStates[idx].loading = true;
+      slotStates[idx].error = '';
+      render();
+
+      try {
+        if (!validCoord(slot.lat, slot.lng)) throw new Error('座標無效，請點設定重新選擇');
+        const coords = { lat: Number(slot.lat), lng: Number(slot.lng) };
+        const result = await fetchWeatherByCoords(coords.lat, coords.lng, force);
+        slotStates[idx] = {
+          loading: false,
+          error: result.stale ? (result.errText || '顯示快取') : '',
+          data: result.data,
+          coords
+        };
+      } catch (err) {
+        slotStates[idx] = {
+          loading: false,
+          error: (err && err.message) ? String(err.message) : '無法取得天氣',
+          data: slotStates[idx].data,
+          coords: slotStates[idx].coords
+        };
+      } finally {
+        inflight[idx] = false;
+        render();
+      }
+    }
+
+    function refreshAllSlots(force) {
+      refreshSlot(0, force);
+      refreshSlot(1, force);
+    }
+
+    function renderSlots() {
+      let htmlOut = '';
+      for (let i = 0; i < 2; i++) {
+        const slot = slots[i];
+        const st = slotStates[i];
+        if (!slot.enabled) {
+          htmlOut +=
+            '<div class="wx2-slot is-empty">' +
+            '<button type="button" class="wx2-empty-btn" data-wx2-open-edit="' + i + '">＋ 設定天氣位置（組 ' + (i + 1) + '）</button>' +
+            '</div>';
+          continue;
+        }
+        const name = getSlotDisplayName(slot, i);
+        const isOpen = activeDrawerSlot === i;
+        let ico = '⛅';
+        let subText = '';
+        let subErr = false;
+        let rightHtml = '';
+
+        if (st.data) {
+          const info = wmoInfo(st.data.code);
+          ico = info.icon;
+          subText = st.error ? st.error : info.text;
+          subErr = !!st.error;
+          const rainCls = st.data.pop >= 50 ? 'wx2-rain is-high' : 'wx2-rain';
+          rightHtml =
+            '<span class="wx2-temp">' + st.data.temp + '°</span>' +
+            '<span class="' + rainCls + '">☔' + st.data.pop + '%</span>';
+        } else if (st.loading) {
+          ico = '⏳';
+          subText = '更新中...';
+          rightHtml = '<span class="wx2-sub">--°</span>';
+        } else if (st.error) {
+          ico = '⚠️';
+          subText = st.error;
+          subErr = true;
+          rightHtml = '<span class="wx2-sub">重試</span>';
+        } else {
+          subText = '點此載入';
+        }
+
+        htmlOut +=
+          '<div class="wx2-slot' + (isOpen ? ' is-open' : '') + '">' +
+          '<button type="button" class="wx2-slot-main" data-wx2-toggle="' + i + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+          '<span class="wx2-slot-left">' +
+          '<span class="wx2-ico" aria-hidden="true">' + ico + '</span>' +
+          '<span class="wx2-line-info">' +
+          '<span class="wx2-name">' + esc(name) + '</span>' +
+          (subText ? '<span class="wx2-sub' + (subErr ? ' is-err' : '') + '">' + esc(subText) + '</span>' : '') +
+          '</span></span>' +
+          '<span class="wx2-right">' + rightHtml + '<span class="wx2-chev" aria-hidden="true">▾</span></span>' +
+          '</button>' +
+          '<button type="button" class="wx2-gear-btn" data-wx2-open-edit="' + i + '" title="設定組 ' + (i + 1) + ' 位置" aria-label="設定組 ' + (i + 1) + ' 天氣位置">⚙️</button>' +
+          '</div>';
+      }
+      slotGrid.innerHTML = htmlOut;
+    }
+
+    function renderDrawer() {
+      const idx = activeDrawerSlot;
+      if (idx < 0 || idx > 1 || !slots[idx] || !slots[idx].enabled) {
+        drawerWrap.classList.remove('is-open');
+        drawerWrap.setAttribute('aria-hidden', 'true');
+        return;
+      }
+      const slot = slots[idx];
+      const st = slotStates[idx];
+      const name = getSlotDisplayName(slot, idx);
+      const srcLabel = getSlotSourceLabel(slot);
+      let body =
+        '<div class="wx2-drawer-head">' +
+        '<div>' +
+        '<div class="wx2-drawer-title">組 ' + (idx + 1) + '｜' + esc(name) + '</div>' +
+        '<div class="wx2-drawer-sub">' +
+        (st.data
+          ? esc(wmoInfo(st.data.code).text + ' · 體感 ' + st.data.feelsLike + '°C · 風速 ' + st.data.wind + ' km/h · ' + srcLabel)
+          : esc(st.loading ? '正在取得天氣資料...' : (st.error || '尚未取得資料'))) +
+        '</div></div>' +
+        '<div class="wx2-drawer-actions">' +
+        '<button type="button" class="wx2-btn" data-wx2-refresh="' + idx + '">↻ 更新</button>' +
+        '<button type="button" class="wx2-btn" data-wx2-open-edit="' + idx + '">⚙️ 換位置</button>' +
+        '<button type="button" class="wx2-btn" data-wx2-close-drawer="1">收合 ▴</button>' +
+        '</div></div>';
+
+      if (st.error && !st.data) {
+        body +=
+          '<div class="wx2-msg-box">' +
+          '<span>⚠️ ' + esc(st.error) + '</span>' +
+          '<button type="button" class="wx2-btn" data-wx2-refresh="' + idx + '">重新嘗試</button>' +
+          '</div>';
+      } else if (st.data) {
+        body += '<div class="wx2-sec-label">未來 6 小時降雨機率</div><div class="wx2-hours">';
+        st.data.next6.forEach(h => {
+          const fillH = Math.max(4, h.pop);
+          body +=
+            '<div class="wx2-hour-col">' +
+            '<span class="wx2-hour-pct">' + h.pop + '%</span>' +
+            '<div class="wx2-hour-bar-track"><div class="wx2-hour-bar-fill' + (h.pop >= 50 ? ' is-high' : '') + '" style="height:' + fillH + '%;"></div></div>' +
+            '<span class="wx2-hour-time">' + esc(h.hour) + '</span>' +
+            '</div>';
+        });
+        body += '</div><div class="wx2-sec-label" style="margin-top:8px;">未來 3 天預報</div><div class="wx2-days">';
+        st.data.days.forEach(d => {
+          const info = wmoInfo(d.code);
+          body +=
+            '<div class="wx2-day-card">' +
+            '<span class="wx2-day-lbl">' + esc(d.label) + '</span>' +
+            '<span style="font-size:1.1rem;line-height:1.2;" aria-hidden="true">' + info.icon + '</span>' +
+            '<span class="wx2-day-temp">' + d.tMin + '° / ' + d.tMax + '°</span>' +
+            '<span class="wx2-day-rain">☔ ' + d.pop + '%</span>' +
+            '</div>';
+        });
+        body += '</div>';
+      }
+
+      body +=
+        '<div class="wx2-drawer-foot">' +
+        '<span>' + (st.data ? ('更新於 ' + esc(fmtClock(st.data.fetchedAt)) + (st.error ? '（' + esc(st.error) + '）' : ' · Open-Meteo')) : 'Open-Meteo 即時預報') + '</span>' +
+        '<a class="wx2-cwa-link" href="' + CWA_WARN_URL + '" target="_blank" rel="noopener noreferrer">中央氣象署警特報 ↗</a>' +
+        '</div>';
+
+      drawerBody.innerHTML = body;
+      drawerWrap.classList.add('is-open');
+      drawerWrap.setAttribute('aria-hidden', 'false');
+    }
+
+    function render() {
+      renderSlots();
+      renderDrawer();
+    }
+
+    function setModalStatus(msg, ok) {
+      modalStatus.textContent = msg || '';
+      modalStatus.classList.toggle('is-ok', !!ok);
+    }
+
+    function populateSavedSelect(selectedId) {
+      const list = getSavedLocations();
+      if (!list.length) {
+        savedSelect.innerHTML = '<option value="">（目前尚無含座標的已儲存地點）</option>';
+        savedHint.textContent = '請先在「記位置」儲存一筆含座標的地點，或改用「自訂座標」直接填入經緯度。';
+        return;
+      }
+      savedSelect.innerHTML = list.map((it, idx) =>
+        '<option value="' + idx + '" data-id="' + esc(it.id) + '">' +
+        esc(it.note + (it.address ? '（' + it.address.slice(0, 18) + '）' : '')) +
+        '</option>'
+      ).join('');
+      savedHint.textContent = '共有 ' + list.length + ' 筆含座標紀錄可直接帶入（唯讀讀取，不影響原資料）。';
+      if (selectedId) {
+        const matchIdx = list.findIndex(it => it.id === selectedId);
+        if (matchIdx >= 0) savedSelect.value = String(matchIdx);
+      }
+    }
+
+    function applyModalMode(mode) {
+      editingMode = mode === 'saved' ? 'saved' : 'manual';
+      paneSaved.style.display = editingMode === 'saved' ? 'block' : 'none';
+      paneManual.style.display = editingMode === 'manual' ? 'block' : 'none';
+      modal.querySelectorAll('[data-wx2-mode]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-wx2-mode') === editingMode);
+      });
+      setModalStatus('', false);
+    }
+
+    function loadSlotIntoModal(idx) {
+      editingSlot = idx === 1 ? 1 : 0;
+      const slot = slots[editingSlot];
+      tab0.classList.toggle('is-active', editingSlot === 0);
+      tab1.classList.toggle('is-active', editingSlot === 1);
+      tab0.setAttribute('aria-selected', editingSlot === 0 ? 'true' : 'false');
+      tab1.setAttribute('aria-selected', editingSlot === 1 ? 'true' : 'false');
+      populateSavedSelect(slot.savedId);
+      manualInput.value = validCoord(slot.lat, slot.lng)
+        ? (Number(slot.lat).toFixed(6) + ', ' + Number(slot.lng).toFixed(6))
+        : '';
+      labelInput.value = slot.label || '';
+      disableBtn.style.display = slot.enabled ? 'inline-flex' : 'none';
+      applyModalMode(slot.mode === 'saved' ? 'saved' : 'manual');
+    }
+
+    function openModal(idx) {
+      loadSlotIntoModal(idx);
+      modal.classList.add('is-open');
+      setTimeout(() => { try { labelInput.focus(); } catch (e) {} }, 20);
+    }
+
+    function closeModal() {
+      modal.classList.remove('is-open');
+    }
+
+    slotGrid.addEventListener('click', e => {
+      const editBtn = e.target.closest('[data-wx2-open-edit]');
+      if (editBtn) {
+        const idx = Number(editBtn.getAttribute('data-wx2-open-edit'));
+        openModal(idx);
+        return;
+      }
+      const toggleBtn = e.target.closest('[data-wx2-toggle]');
+      if (toggleBtn) {
+        const idx = Number(toggleBtn.getAttribute('data-wx2-toggle'));
+        if (!slots[idx] || !slots[idx].enabled) {
+          openModal(idx);
+          return;
+        }
+        if (activeDrawerSlot === idx) {
+          activeDrawerSlot = -1;
+        } else {
+          activeDrawerSlot = idx;
+          if (!slotStates[idx].data && !slotStates[idx].loading) {
+            refreshSlot(idx, true);
+          }
+        }
+        render();
+      }
+    });
+
+    drawerBody.addEventListener('click', e => {
+      if (e.target.closest('[data-wx2-close-drawer]')) {
+        activeDrawerSlot = -1;
+        render();
+        return;
+      }
+      const refBtn = e.target.closest('[data-wx2-refresh]');
+      if (refBtn) {
+        const idx = Number(refBtn.getAttribute('data-wx2-refresh'));
+        refreshSlot(idx, true);
+        return;
+      }
+      const editBtn = e.target.closest('[data-wx2-open-edit]');
+      if (editBtn) {
+        openModal(Number(editBtn.getAttribute('data-wx2-open-edit')));
+      }
+    });
+
+    modal.addEventListener('click', e => {
+      if (e.target === modal) {
+        closeModal();
+        return;
+      }
+      const tabBtn = e.target.closest('[data-wx2-slot]');
+      if (tabBtn) {
+        loadSlotIntoModal(Number(tabBtn.getAttribute('data-wx2-slot')));
+        return;
+      }
+      const modeBtn = e.target.closest('[data-wx2-mode]');
+      if (modeBtn) {
+        applyModalMode(modeBtn.getAttribute('data-wx2-mode'));
+      }
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+
+    disableBtn.addEventListener('click', () => {
+      slots[editingSlot] = Object.assign({}, slots[editingSlot], { enabled: false });
+      saveSlots();
+      if (activeDrawerSlot === editingSlot) activeDrawerSlot = -1;
+      slotStates[editingSlot] = { loading: false, error: '', data: null, coords: null };
+      render();
+      closeModal();
+    });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const customLabel = String(labelInput.value || '').trim().slice(0, 20);
+      let nextSlot = {
+        enabled: true,
+        mode: editingMode,
+        label: customLabel,
+        lat: slots[editingSlot].lat,
+        lng: slots[editingSlot].lng,
+        savedId: '',
+        savedName: ''
+      };
+
+      if (editingMode === 'saved') {
+        const list = getSavedLocations();
+        const picked = list[Number(savedSelect.value)];
+        if (!picked) {
+          setModalStatus('請先選擇一筆含座標的已儲存地點，或切換「自訂座標」。', false);
+          return;
+        }
+        nextSlot.savedId = picked.id;
+        nextSlot.savedName = picked.note.slice(0, 30);
+        nextSlot.lat = picked.lat;
+        nextSlot.lng = picked.lng;
+      } else {
+        const parsed = parseCoordsText(manualInput.value);
+        if (!parsed) {
+          setModalStatus('座標格式錯誤，請輸入例如：25.0330, 121.5654', false);
+          manualInput.focus();
+          return;
+        }
+        nextSlot.lat = parsed.lat;
+        nextSlot.lng = parsed.lng;
+      }
+
+      slots[editingSlot] = nextSlot;
+      saveSlots();
+      slotStates[editingSlot] = { loading: false, error: '', data: null, coords: null };
+      closeModal();
+      render();
+      refreshSlot(editingSlot, true);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeModal();
+      }
+    });
+
+    if (typeof MutationObserver === 'function') {
+      const obs = new MutationObserver(() => syncVisibility(true));
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      const pageRec = document.getElementById('page-record');
+      if (pageRec) {
+        obs.observe(pageRec, { attributes: true, attributeFilter: ['class'] });
+      }
+    }
+    const navTabs = document.querySelector('.nav-tabs');
+    if (navTabs) {
+      navTabs.addEventListener('click', () => setTimeout(() => syncVisibility(true), 0));
+    }
+    const modeBtn = document.getElementById('toggleSimpleModeBtn');
+    if (modeBtn) {
+      modeBtn.addEventListener('click', () => setTimeout(() => syncVisibility(true), 0));
+    }
+
+    render();
+    syncVisibility(true);
+  } catch (err) {
+    if (window.console && typeof window.console.warn === 'function') {
+      window.console.warn('[wx2]', err);
+    }
   }
 })();
 </script>
