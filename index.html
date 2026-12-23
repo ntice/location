@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.51｜更新日期：2026-12-23｜由 v8.48 穩定基線升級：1) 補齊台灣 22 縣市 TW_CITY_LOCALITIES 共 706 組地名／鄉鎮／熱門景點詞彙（新增新竹市、嘉義市）與 EN_TW_ADMIN_MAP 334 組英中行政區翻譯；2) 優化「記位置頁」一行現在天氣版面（手機與窄視窗改為單列寬版顯示，移除多餘標籤避免名稱／氣溫／降雨機率被截斷或遮蔽）；3) 天氣位置設定精簡為僅保留「已儲存地點」與「自訂座標」兩種來源（舊有縣市／GPS 設定自動無縫轉為對應座標保留） -->
+<!-- 位置紀錄工作台 v8.53｜更新日期：2026-12-23｜由 v8.52 穩定基線升級：新增「未來 3 天每日專屬白話出門提醒」（今天／明天／後天各自依當日降雨機率與雨量、日夜溫差與高低溫、最大陣風及紫外線指數自動生成一句實用提醒；3 天預報改為好讀的橫列卡片版面避免文字擠壓，同一次 Open-Meteo 請求零額外 API） -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.51</title>
+  <title>位置紀錄工作台 v8.53</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.51" />
+  <meta property="og:title" content="位置紀錄工作台 v8.53" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -2754,7 +2754,7 @@
     .onboard-actions { grid-template-columns: 1fr; }
   }
 
-  /* v8.51: 獨立隔離雙組天氣列（僅記位置頁顯示；單列寬版避免被遮蔽截斷） */
+  /* v8.52: 獨立隔離天氣列（僅記位置頁顯示；最多 3 組，未使用時完全隱藏） */
   #recordWeatherPanel {
     display: none;
     margin: 0 0 11px;
@@ -2781,9 +2781,15 @@
     gap: 6px;
   }
   @media (min-width: 760px) {
-    .wx2-grid {
+    .wx2-grid[data-count="2"],
+    .wx2-grid[data-count="3"] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
+    }
+  }
+  @media (min-width: 1080px) {
+    .wx2-grid[data-count="3"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   .wx2-slot {
@@ -2925,7 +2931,7 @@
   }
   .wx2-empty-btn {
     width: 100%;
-    min-height: 46px;
+    min-height: 44px;
     border: 0;
     background: transparent;
     color: var(--text-subtle, #475569);
@@ -2961,7 +2967,7 @@
     margin-bottom: 8px;
   }
   .wx2-drawer-title {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     font-weight: 800;
     color: var(--text, #0f172a);
   }
@@ -2969,11 +2975,62 @@
     font-size: 0.75rem;
     color: var(--text-subtle, #475569);
     font-weight: 600;
+    margin-top: 1px;
   }
   .wx2-drawer-actions {
     display: flex;
     align-items: center;
     gap: 5px;
+    flex-wrap: wrap;
+  }
+  .wx2-tip {
+    background: var(--primary-soft, #eff6ff);
+    border: 1px solid var(--primary-border, #93c5fd);
+    color: #1e3a8a;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.45;
+    margin-bottom: 8px;
+  }
+  html.ui-simple .wx2-tip {
+    background: #ecfdf5;
+    border-color: #86efac;
+    color: #14532d;
+  }
+  .wx2-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 9px;
+  }
+  @media (min-width: 640px) {
+    .wx2-stats {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  .wx2-stat {
+    background: var(--surface-soft, #f8fafc);
+    border: 1px solid rgba(203, 213, 225, 0.75);
+    border-radius: 8px;
+    padding: 6px 5px;
+    text-align: center;
+    min-width: 0;
+  }
+  .wx2-stat-lbl {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-subtle, #475569);
+    line-height: 1.2;
+  }
+  .wx2-stat-val {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+    line-height: 1.25;
   }
   .wx2-btn {
     border: 1px solid var(--border, #cbd5e1);
@@ -2982,7 +3039,7 @@
     border-radius: 8px;
     padding: 4px 8px;
     font: inherit;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
     min-height: 30px;
@@ -3009,29 +3066,50 @@
     color: var(--text-subtle, #475569);
     margin: 6px 0 5px;
   }
-  .wx2-hours {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 5px;
+  .wx2-hours-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
   }
   .wx2-hour-col {
+    flex: 0 0 54px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
+    gap: 2px;
     background: var(--surface-soft, #f8fafc);
     border: 1px solid rgba(203, 213, 225, 0.75);
-    border-radius: 8px;
-    padding: 5px 2px;
+    border-radius: 9px;
+    padding: 6px 3px;
+  }
+  .wx2-hour-time {
+    font-size: 0.68rem;
+    color: var(--text-subtle, #475569);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .wx2-hour-ico {
+    font-size: 1rem;
+    line-height: 1.15;
+  }
+  .wx2-hour-temp {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    font-variant-numeric: tabular-nums;
   }
   .wx2-hour-bar-track {
     width: 10px;
-    height: 28px;
+    height: 22px;
     border-radius: 99px;
     background: #e2e8f0;
     display: flex;
     align-items: flex-end;
     overflow: hidden;
+    margin-top: 2px;
   }
   .wx2-hour-bar-fill {
     width: 100%;
@@ -3043,49 +3121,98 @@
     background: #2563eb;
   }
   .wx2-hour-pct {
-    font-size: 0.69rem;
+    font-size: 0.67rem;
     font-weight: 800;
     color: #0369a1;
     font-variant-numeric: tabular-nums;
   }
-  .wx2-hour-time {
-    font-size: 0.68rem;
-    color: var(--text-subtle, #475569);
-    font-weight: 600;
+  .wx2-hour-mm {
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: #1d4ed8;
+    min-height: 12px;
+    line-height: 1.1;
     font-variant-numeric: tabular-nums;
   }
   .wx2-days {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-direction: column;
     gap: 6px;
     margin-top: 4px;
   }
   .wx2-day-card {
     background: var(--surface-soft, #f8fafc);
     border: 1px solid rgba(203, 213, 225, 0.75);
-    border-radius: 9px;
-    padding: 6px 8px;
+    border-radius: 10px;
+    padding: 7px 10px;
     display: flex;
     flex-direction: column;
+    gap: 4px;
+  }
+  .wx2-day-top {
+    display: flex;
     align-items: center;
-    gap: 2px;
-    text-align: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .wx2-day-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .wx2-day-ico {
+    font-size: 1.08rem;
+    line-height: 1;
+    flex-shrink: 0;
   }
   .wx2-day-lbl {
-    font-size: 0.75rem;
+    font-size: 0.82rem;
     font-weight: 800;
     color: var(--text, #0f172a);
+    white-space: nowrap;
+  }
+  .wx2-day-desc {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-subtle, #475569);
+    white-space: nowrap;
+  }
+  .wx2-day-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
   }
   .wx2-day-temp {
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     font-weight: 800;
     color: var(--text, #0f172a);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .wx2-day-rain {
-    font-size: 0.7rem;
+    font-size: 0.73rem;
     font-weight: 700;
     color: #0369a1;
+    background: #e0f2fe;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .wx2-day-rain.is-high {
+    color: #1e40af;
+    background: #bfdbfe;
+  }
+  .wx2-day-tip {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted, #334155);
+    line-height: 1.4;
+    padding-top: 3px;
+    border-top: 1px dashed rgba(203, 213, 225, 0.7);
   }
   .wx2-drawer-foot {
     margin-top: 8px;
@@ -3094,7 +3221,7 @@
     justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     color: var(--text-subtle, #475569);
   }
   .wx2-cwa-link {
@@ -3159,25 +3286,41 @@
   }
   .wx2-slot-tabs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .wx2-slot-tab {
     border: 1.5px solid var(--border, #cbd5e1);
     background: var(--surface-soft, #f8fafc);
     color: var(--muted, #334155);
     border-radius: 10px;
-    padding: 8px;
+    padding: 7px 6px;
     font: inherit;
-    font-size: 0.84rem;
+    font-size: 0.8rem;
     font-weight: 800;
     cursor: pointer;
+    white-space: nowrap;
   }
   .wx2-slot-tab.is-active {
     border-color: var(--primary, #1d4ed8);
     background: var(--primary-soft, #eff6ff);
     color: var(--primary-strong, #1e40af);
+  }
+  .wx2-slot-tab.is-unused:not(.is-active) {
+    border-style: dashed;
+    color: var(--text-subtle, #475569);
+  }
+  .wx2-unused-note {
+    background: var(--surface-soft, #f8fafc);
+    border: 1px dashed var(--border-strong, #94a3b8);
+    color: var(--text-subtle, #475569);
+    border-radius: 9px;
+    padding: 6px 9px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.4;
   }
   .wx2-mode-grid {
     display: grid;
@@ -3267,7 +3410,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.51</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.53</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -3297,7 +3440,7 @@
     <!-- v8.13：共編資料分頁移至「工具／設定」右側（預設隱藏，由工具設定開關控制） -->
     <button id="cloudTabBtn" class="tab-btn" type="button" data-page="page-cloud" aria-label="共編資料" title="獨立查看外部 Google 試算表共編資料"><span class="tab-ico" aria-hidden="true">☁️</span><span class="tab-txt"><span class="nav-lbl-full">共編資料</span><span class="nav-lbl-narrow5">共編</span></span><span id="cloudTabCountBadge" class="tab-badge init-hidden">0</span></button>
   </div>
-  <div id="recordWeatherPanel" class="wx2-visible" aria-label="自訂天氣預報（兩組）">
+  <div id="recordWeatherPanel" class="wx2-visible" aria-label="自訂天氣預報（最多三組）">
     <div class="wx2-panel-inner">
       <div id="wx2SlotGrid" class="wx2-grid"></div>
       <div id="wx2DrawerWrap" class="wx2-drawer-wrap" aria-hidden="true">
@@ -4944,7 +5087,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.51';
+  const APP_VERSION = 'v8.53';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -33348,7 +33491,9 @@ ${incomingApiUrl}
     <div class="wx2-slot-tabs" role="tablist" aria-label="選擇天氣組別">
       <button type="button" id="wx2TabSlot0" class="wx2-slot-tab" data-wx2-slot="0" role="tab">組 1</button>
       <button type="button" id="wx2TabSlot1" class="wx2-slot-tab" data-wx2-slot="1" role="tab">組 2</button>
+      <button type="button" id="wx2TabSlot2" class="wx2-slot-tab" data-wx2-slot="2" role="tab">＋ 組 3</button>
     </div>
+    <div id="wx2UnusedNote" class="wx2-unused-note" style="display:none;">此組目前未使用，已於記位置頁隱藏。選擇地點或填入座標後按「啟用並儲存」即可顯示。</div>
     <div class="wx2-mode-grid" role="group" aria-label="位置來源">
       <button type="button" class="wx2-mode-btn" data-wx2-mode="saved">📌 已儲存地點</button>
       <button type="button" class="wx2-mode-btn" data-wx2-mode="manual">✏️ 自訂座標</button>
@@ -33370,7 +33515,7 @@ ${incomingApiUrl}
       </div>
       <div id="wx2ModalStatus" class="wx2-status" role="status" aria-live="polite"></div>
       <div class="wx2-modal-foot">
-        <button type="button" id="wx2DisableSlotBtn" class="wx2-btn wx2-btn-danger">停用此組</button>
+        <button type="button" id="wx2DisableSlotBtn" class="wx2-btn wx2-btn-danger">停用並隱藏</button>
         <div class="wx2-modal-foot-right">
           <button type="button" id="wx2CancelBtn" class="wx2-btn">取消</button>
           <button type="submit" id="wx2SaveBtn" class="wx2-btn wx2-btn-primary">儲存設定</button>
@@ -33384,8 +33529,9 @@ ${incomingApiUrl}
   'use strict';
   try {
     const SLOTS_KEY = 'ntice_wx2_slots_v1';
-    const CACHE_KEY = 'ntice_wx2_cache_v1';
+    const CACHE_KEY = 'ntice_wx2_cache_v3';
     const SAVED_KEY = 'saved_locations_v2';
+    const MAX_SLOTS = 3;
     const CACHE_TTL_MS = 20 * 60 * 1000;
     const FETCH_TIMEOUT_MS = 7000;
     const CWA_WARN_URL = 'https://www.cwa.gov.tw/V8/C/P/Warning/FIFOWS.html';
@@ -33418,7 +33564,8 @@ ${incomingApiUrl}
 
     const DEFAULT_SLOTS = [
       { enabled: true, mode: 'manual', label: '台北市', lat: 25.0330, lng: 121.5654, savedId: '', savedName: '' },
-      { enabled: true, mode: 'manual', label: '高雄市', lat: 22.6273, lng: 120.3014, savedId: '', savedName: '' }
+      { enabled: true, mode: 'manual', label: '高雄市', lat: 22.6273, lng: 120.3014, savedId: '', savedName: '' },
+      { enabled: false, mode: 'manual', label: '', lat: null, lng: null, savedId: '', savedName: '' }
     ];
 
     const panel = document.getElementById('recordWeatherPanel');
@@ -33433,25 +33580,31 @@ ${incomingApiUrl}
     const savedHint = document.getElementById('wx2SavedHint');
     const manualInput = document.getElementById('wx2ManualCoords');
     const labelInput = document.getElementById('wx2LabelInput');
+    const unusedNote = document.getElementById('wx2UnusedNote');
     const modalStatus = document.getElementById('wx2ModalStatus');
     const disableBtn = document.getElementById('wx2DisableSlotBtn');
+    const saveBtn = document.getElementById('wx2SaveBtn');
     const cancelBtn = document.getElementById('wx2CancelBtn');
     const closeBtn = document.getElementById('wx2CloseModalBtn');
-    const tab0 = document.getElementById('wx2TabSlot0');
-    const tab1 = document.getElementById('wx2TabSlot1');
+    const tabs = [
+      document.getElementById('wx2TabSlot0'),
+      document.getElementById('wx2TabSlot1'),
+      document.getElementById('wx2TabSlot2')
+    ];
     const paneSaved = document.getElementById('wx2PaneSaved');
     const paneManual = document.getElementById('wx2PaneManual');
 
     let slots = loadSlots();
     let cache = loadCache();
-    let slotStates = [
-      { loading: false, error: '', data: null, coords: null },
-      { loading: false, error: '', data: null, coords: null }
-    ];
+    let slotStates = [emptyState(), emptyState(), emptyState()];
     let activeDrawerSlot = -1;
     let editingSlot = 0;
     let editingMode = 'saved';
-    let inflight = [false, false];
+    let inflight = [false, false, false];
+
+    function emptyState() {
+      return { loading: false, error: '', data: null, coords: null };
+    }
 
     function esc(v) {
       return String(v == null ? '' : v)
@@ -33463,6 +33616,7 @@ ${incomingApiUrl}
     }
 
     function validCoord(lat, lng) {
+      if (lat === null || lat === undefined || lat === '' || lng === null || lng === undefined || lng === '') return false;
       const a = Number(lat);
       const b = Number(lng);
       if (!Number.isFinite(a) || !Number.isFinite(b)) return false;
@@ -33500,25 +33654,27 @@ ${incomingApiUrl}
       const base = Object.assign({}, fallback);
       if (!raw || typeof raw !== 'object') return base;
       const origMode = raw.mode;
-      let mode = origMode === 'saved' ? 'saved' : 'manual';
-      let lat = validCoord(raw.lat, raw.lng) ? Number(raw.lat) : fallback.lat;
-      let lng = validCoord(raw.lat, raw.lng) ? Number(raw.lng) : fallback.lng;
+      const mode = origMode === 'saved' ? 'saved' : 'manual';
+      let hasCoord = validCoord(raw.lat, raw.lng);
+      let lat = hasCoord ? Number(raw.lat) : fallback.lat;
+      let lng = hasCoord ? Number(raw.lng) : fallback.lng;
       let label = String(raw.label || '').trim().slice(0, 20);
       if (origMode === 'city') {
         const lc = LEGACY_CITY_FALLBACK[raw.cityKey];
         if (lc) {
-          if (!validCoord(raw.lat, raw.lng)) { lat = lc.lat; lng = lc.lng; }
+          if (!hasCoord) { lat = lc.lat; lng = lc.lng; hasCoord = true; }
           if (!label) label = lc.name;
         }
       } else if (origMode === 'auto' && !label) {
         label = '先前定位';
       }
+      const enabled = raw.enabled === undefined ? base.enabled : !!raw.enabled;
       return {
-        enabled: raw.enabled !== false,
+        enabled: enabled && validCoord(lat, lng),
         mode,
         label,
-        lat,
-        lng,
+        lat: validCoord(lat, lng) ? lat : null,
+        lng: validCoord(lat, lng) ? lng : null,
         savedId: mode === 'saved' ? String(raw.savedId || '') : '',
         savedName: mode === 'saved' ? String(raw.savedName || '').trim().slice(0, 30) : ''
       };
@@ -33526,16 +33682,14 @@ ${incomingApiUrl}
 
     function loadSlots() {
       const saved = readJsonStorage(SLOTS_KEY, null);
-      if (Array.isArray(saved) && saved.length >= 2) {
+      if (Array.isArray(saved) && saved.length >= 1) {
         return [
           normalizeSlot(saved[0], DEFAULT_SLOTS[0]),
-          normalizeSlot(saved[1], DEFAULT_SLOTS[1])
+          normalizeSlot(saved[1], DEFAULT_SLOTS[1]),
+          normalizeSlot(saved[2], DEFAULT_SLOTS[2])
         ];
       }
-      return [
-        Object.assign({}, DEFAULT_SLOTS[0]),
-        Object.assign({}, DEFAULT_SLOTS[1])
-      ];
+      return DEFAULT_SLOTS.map(s => Object.assign({}, s));
     }
 
     function saveSlots() {
@@ -33581,20 +33735,50 @@ ${incomingApiUrl}
       return '座標 ' + (validCoord(slot.lat, slot.lng) ? Number(slot.lat).toFixed(4) + ', ' + Number(slot.lng).toFixed(4) : '--');
     }
 
-    function wmoInfo(code) {
+    function wmoInfo(code, isDay) {
       const c = Number(code);
-      if (c === 0) return { icon: '☀️', text: '晴朗' };
-      if (c === 1) return { icon: '🌤️', text: '大致晴朗' };
-      if (c === 2) return { icon: '⛅', text: '多雲時晴' };
+      const day = isDay === undefined ? true : !!Number(isDay);
+      if (c === 0) return { icon: day ? '☀️' : '🌙', text: day ? '晴朗' : '晴朗夜空' };
+      if (c === 1) return { icon: day ? '🌤️' : '🌙', text: day ? '大致晴朗' : '少雲' };
+      if (c === 2) return { icon: day ? '⛅' : '☁️', text: '多雲時晴' };
       if (c === 3) return { icon: '☁️', text: '陰天' };
-      if (c === 45 || c === 48) return { icon: '🌫️', text: '有霧' };
-      if (c >= 51 && c <= 57) return { icon: '🌦️', text: '毛毛雨' };
-      if (c >= 61 && c <= 67) return { icon: '🌧️', text: '下雨' };
-      if (c >= 71 && c <= 77) return { icon: '❄️', text: '降雪' };
-      if (c >= 80 && c <= 82) return { icon: '🌦️', text: '陣雨' };
-      if (c >= 85 && c <= 86) return { icon: '🌨️', text: '陣雪' };
-      if (c >= 95) return { icon: '⛈️', text: '雷陣雨' };
+      if (c === 45) return { icon: '🌫️', text: '有霧' };
+      if (c === 48) return { icon: '🌫️', text: '濃霧' };
+      if (c === 51) return { icon: '🌦️', text: '細毛毛雨' };
+      if (c === 53) return { icon: '🌦️', text: '毛毛雨' };
+      if (c === 55) return { icon: '🌧️', text: '較強毛毛雨' };
+      if (c === 56 || c === 57) return { icon: '🌧️', text: '凍雨' };
+      if (c === 61) return { icon: '🌧️', text: '小雨' };
+      if (c === 63) return { icon: '🌧️', text: '中雨' };
+      if (c === 65) return { icon: '🌧️', text: '大雨' };
+      if (c === 66 || c === 67) return { icon: '🌧️', text: '凍雨' };
+      if (c === 71) return { icon: '❄️', text: '小雪' };
+      if (c === 73) return { icon: '❄️', text: '中雪' };
+      if (c === 75) return { icon: '❄️', text: '大雪' };
+      if (c === 77) return { icon: '❄️', text: '米雪' };
+      if (c === 80) return { icon: '🌦️', text: '短暫陣雨' };
+      if (c === 81) return { icon: '🌦️', text: '陣雨' };
+      if (c === 82) return { icon: '🌧️', text: '強陣雨' };
+      if (c === 85) return { icon: '🌨️', text: '短暫陣雪' };
+      if (c === 86) return { icon: '🌨️', text: '強陣雪' };
+      if (c === 95) return { icon: '⛈️', text: '雷陣雨' };
+      if (c === 96 || c === 99) return { icon: '⛈️', text: '強雷陣雨' };
       return { icon: '🌤️', text: '天氣' };
+    }
+
+    function uvLevel(uv) {
+      const v = Number(uv) || 0;
+      if (v >= 11) return '危險';
+      if (v >= 8) return '過量';
+      if (v >= 6) return '高';
+      if (v >= 3) return '中';
+      return '低';
+    }
+
+    function fmtMm(v) {
+      const n = Number(v) || 0;
+      if (n <= 0) return '0';
+      return n < 10 ? n.toFixed(1).replace(/.0$/, '') : String(Math.round(n));
     }
 
     function fmtClock(ts) {
@@ -33606,11 +33790,109 @@ ${incomingApiUrl}
       }
     }
 
+    function fmtIsoTime(isoStr) {
+      const s = String(isoStr || '');
+      const tIdx = s.indexOf('T');
+      if (tIdx >= 0 && s.length >= tIdx + 6) return s.slice(tIdx + 1, tIdx + 6);
+      return '--';
+    }
+
     function dayLabel(dateStr, i) {
       if (i === 0) return '今天';
       if (i === 1) return '明天';
       if (i === 2) return '後天';
       return String(dateStr || '').slice(5);
+    }
+
+    function buildSmartTip(data) {
+      const parts = [];
+      const curInfo = wmoInfo(data.code, data.isDay);
+      parts.push(curInfo.text);
+
+      const next6 = (data.next12 || []).slice(0, 6);
+      let peakPop = 0;
+      let peakIdx = -1;
+      let sumMm = 0;
+      for (let i = 0; i < next6.length; i++) {
+        sumMm += Number(next6[i].precip) || 0;
+        if (next6[i].pop > peakPop) {
+          peakPop = next6[i].pop;
+          peakIdx = i;
+        }
+      }
+
+      if ((Number(data.precip) || 0) >= 0.3) {
+        parts.push('目前有雨（' + fmtMm(data.precip) + 'mm），外出記得攜帶雨具');
+      } else if (peakPop >= 50) {
+        const when = peakIdx <= 0 ? '近期' : (peakIdx + ' 小時後');
+        const mmTxt = sumMm >= 0.3 ? ('（預估累積 ' + fmtMm(sumMm) + 'mm）') : '';
+        parts.push(when + '降雨機率升至 ' + peakPop + '%' + mmTxt + '，建議帶傘');
+      } else if (peakPop >= 30) {
+        parts.push('未來 6 小時有零星降雨機會（最高 ' + peakPop + '%）');
+      }
+
+      const diffFeel = data.feelsLike - data.temp;
+      if (diffFeel <= -3) {
+        parts.push('體感比實溫低 ' + Math.abs(diffFeel) + '°C，留意防風保暖');
+      } else if (diffFeel >= 3) {
+        parts.push('體感偏悶熱（比實溫高 ' + diffFeel + '°C）');
+      }
+
+      if (data.days && data.days.length) {
+        const range = data.days[0].tMax - data.days[0].tMin;
+        if (range >= 7) {
+          parts.push('今日溫差 ' + range + '°C，早晚建議加減衣物');
+        }
+      }
+
+      if ((Number(data.gusts) || 0) >= 35) {
+        parts.push('陣風偏強（' + data.gusts + ' km/h），騎車注意側風');
+      } else if (data.isDay && (Number(data.uv) || 0) >= 6) {
+        parts.push('紫外線' + uvLevel(data.uv) + '（UV ' + data.uv + '），注意防曬');
+      }
+
+      return parts.slice(0, 3).join(' · ');
+    }
+
+
+    function buildDayTip(day) {
+      const tips = [];
+      const mm = Number(day.precipSum) || 0;
+      const pop = Number(day.pop) || 0;
+      const range = (Number(day.tMax) || 0) - (Number(day.tMin) || 0);
+      const tMin = Number(day.tMin) || 0;
+      const tMax = Number(day.tMax) || 0;
+      const gust = Number(day.gustMax) || 0;
+      const uv = Number(day.uvMax) || 0;
+
+      if (mm >= 10 || (pop >= 70 && mm >= 3)) {
+        tips.push('雨勢偏明顯（約 ' + fmtMm(mm) + 'mm），務必帶傘');
+      } else if (pop >= 60 || mm >= 1.5) {
+        tips.push('降雨機率高（' + pop + '%），建議帶傘');
+      } else if (pop >= 30 || mm >= 0.3) {
+        tips.push('有短暫雨機會，備傘更安心');
+      }
+
+      if (range >= 8) {
+        tips.push('溫差達 ' + range + '°C，早晚添衣');
+      } else if (tMin <= 14) {
+        tips.push('早晚偏冷（低溫 ' + tMin + '°C），留意保暖');
+      } else if (tMax >= 32) {
+        tips.push('高溫 ' + tMax + '°C，多補水防中暑');
+      }
+
+      if (gust >= 40) {
+        tips.push('陣風偏強（' + gust + ' km/h），騎車留意側風');
+      } else if (uv >= 8) {
+        tips.push('UV 過量（' + uv + '），做好防曬');
+      } else if (uv >= 6 && tips.length < 2) {
+        tips.push('UV 偏高（' + uv + '），建議防曬');
+      }
+
+      if (!tips.length) {
+        return pop < 20 ? '天氣穩定不易下雨，適合安排外出' : '降雨機會不高，留意早晚體感變化';
+      }
+      return tips.slice(0, 2).join(' · ');
     }
 
     function isPanelVisible() {
@@ -33638,15 +33920,29 @@ ${incomingApiUrl}
       const daily = json.daily || {};
       const hTimes = Array.isArray(hourly.time) ? hourly.time : [];
       const hProbs = Array.isArray(hourly.precipitation_probability) ? hourly.precipitation_probability : [];
+      const hPrecip = Array.isArray(hourly.precipitation) ? hourly.precipitation : [];
+      const hTemp = Array.isArray(hourly.temperature_2m) ? hourly.temperature_2m : [];
+      const hCodes = Array.isArray(hourly.weather_code) ? hourly.weather_code : [];
+      const hDay = Array.isArray(hourly.is_day) ? hourly.is_day : [];
+      const hUv = Array.isArray(hourly.uv_index) ? hourly.uv_index : [];
+
       const curTime = String(cur.time || '').slice(0, 13);
       let startIdx = hTimes.findIndex(t => String(t || '').slice(0, 13) >= curTime);
       if (startIdx < 0) startIdx = 0;
 
-      const next6 = [];
-      for (let i = startIdx; i < Math.min(hTimes.length, startIdx + 6); i++) {
+      const next12 = [];
+      for (let i = startIdx; i < Math.min(hTimes.length, startIdx + 12); i++) {
         const hh = String(hTimes[i] || '').slice(11, 13);
         const pct = Math.max(0, Math.min(100, Math.round(Number(hProbs[i]) || 0)));
-        next6.push({ hour: hh ? hh + '時' : '--', pop: pct });
+        const mm = Math.max(0, Number(hPrecip[i]) || 0);
+        next12.push({
+          hour: hh ? hh + '時' : '--',
+          temp: Math.round(Number(hTemp[i] != null ? hTemp[i] : cur.temperature_2m) || 0),
+          pop: pct,
+          precip: Number(mm.toFixed(1)),
+          code: Number(hCodes[i] != null ? hCodes[i] : cur.weather_code) || 0,
+          isDay: hDay[i] != null ? Number(hDay[i]) : (cur.is_day != null ? Number(cur.is_day) : 1)
+        });
       }
 
       const dTimes = Array.isArray(daily.time) ? daily.time : [];
@@ -33654,6 +33950,12 @@ ${incomingApiUrl}
       const dMax = Array.isArray(daily.temperature_2m_max) ? daily.temperature_2m_max : [];
       const dMin = Array.isArray(daily.temperature_2m_min) ? daily.temperature_2m_min : [];
       const dPop = Array.isArray(daily.precipitation_probability_max) ? daily.precipitation_probability_max : [];
+      const dSum = Array.isArray(daily.precipitation_sum) ? daily.precipitation_sum : [];
+      const dSunrise = Array.isArray(daily.sunrise) ? daily.sunrise : [];
+      const dSunset = Array.isArray(daily.sunset) ? daily.sunset : [];
+      const dUvMax = Array.isArray(daily.uv_index_max) ? daily.uv_index_max : [];
+      const dGustMax = Array.isArray(daily.wind_gusts_10m_max) ? daily.wind_gusts_10m_max : [];
+
       const days = [];
       for (let i = 0; i < Math.min(3, dTimes.length); i++) {
         days.push({
@@ -33661,19 +33963,33 @@ ${incomingApiUrl}
           code: Number(dCodes[i]) || 0,
           tMax: Math.round(Number(dMax[i]) || 0),
           tMin: Math.round(Number(dMin[i]) || 0),
-          pop: Math.max(0, Math.min(100, Math.round(Number(dPop[i]) || 0)))
+          pop: Math.max(0, Math.min(100, Math.round(Number(dPop[i]) || 0))),
+          precipSum: Number((Math.max(0, Number(dSum[i]) || 0)).toFixed(1)),
+          uvMax: Math.round(Number(dUvMax[i]) || 0),
+          gustMax: Math.round(Number(dGustMax[i]) || 0)
         });
       }
 
-      const curPop = next6.length ? next6[0].pop : (days.length ? days[0].pop : 0);
+      const curPop = next12.length ? next12[0].pop : (days.length ? days[0].pop : 0);
+      const curUv = Math.round(Number(hUv[startIdx] != null ? hUv[startIdx] : 0) || 0);
+      const uvMax = days.length ? Math.round(Number(dUvMax[0]) || 0) : curUv;
+
       return {
         fetchedAt: Date.now(),
         temp: Math.round(Number(cur.temperature_2m) || 0),
         feelsLike: Math.round(Number(cur.apparent_temperature != null ? cur.apparent_temperature : cur.temperature_2m) || 0),
+        humidity: Math.max(0, Math.min(100, Math.round(Number(cur.relative_humidity_2m) || 0))),
+        precip: Number((Math.max(0, Number(cur.precipitation) || 0)).toFixed(1)),
+        isDay: cur.is_day != null ? Number(cur.is_day) : 1,
         code: Number(cur.weather_code) || 0,
         wind: Math.round(Number(cur.wind_speed_10m) || 0),
+        gusts: Math.round(Number(cur.wind_gusts_10m) || 0),
+        uv: curUv,
+        uvMax,
+        sunrise: dSunrise.length ? fmtIsoTime(dSunrise[0]) : '--',
+        sunset: dSunset.length ? fmtIsoTime(dSunset[0]) : '--',
         pop: curPop,
-        next6,
+        next12,
         days
       };
     }
@@ -33688,9 +34004,9 @@ ${incomingApiUrl}
       const url =
         'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(lat.toFixed(4)) +
         '&longitude=' + encodeURIComponent(lng.toFixed(4)) +
-        '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m' +
-        '&hourly=precipitation_probability' +
-        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+        '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_gusts_10m' +
+        '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,uv_index,is_day' +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset,uv_index_max,wind_gusts_10m_max' +
         '&timezone=Asia%2FTaipei&forecast_days=3';
 
       const hasAbort = typeof AbortController === 'function';
@@ -33717,7 +34033,7 @@ ${incomingApiUrl}
     async function refreshSlot(idx, force) {
       const slot = slots[idx];
       if (!slot || !slot.enabled) {
-        slotStates[idx] = { loading: false, error: '', data: null, coords: null };
+        slotStates[idx] = emptyState();
         render();
         return;
       }
@@ -33751,22 +34067,39 @@ ${incomingApiUrl}
     }
 
     function refreshAllSlots(force) {
-      refreshSlot(0, force);
-      refreshSlot(1, force);
+      for (let i = 0; i < MAX_SLOTS; i++) {
+        if (slots[i] && slots[i].enabled) refreshSlot(i, force);
+      }
+    }
+
+    function findFirstUnusedSlot() {
+      for (let i = 0; i < MAX_SLOTS; i++) {
+        if (!slots[i] || !slots[i].enabled) return i;
+      }
+      return -1;
     }
 
     function renderSlots() {
+      const activeIndices = [];
+      for (let i = 0; i < MAX_SLOTS; i++) {
+        if (slots[i] && slots[i].enabled) activeIndices.push(i);
+      }
+
+      if (!activeIndices.length) {
+        slotGrid.setAttribute('data-count', '1');
+        slotGrid.innerHTML =
+          '<div class="wx2-slot is-empty">' +
+          '<button type="button" class="wx2-empty-btn" data-wx2-open-edit="0">＋ 新增天氣位置</button>' +
+          '</div>';
+        return;
+      }
+
+      slotGrid.setAttribute('data-count', String(activeIndices.length));
       let htmlOut = '';
-      for (let i = 0; i < 2; i++) {
+      for (let k = 0; k < activeIndices.length; k++) {
+        const i = activeIndices[k];
         const slot = slots[i];
         const st = slotStates[i];
-        if (!slot.enabled) {
-          htmlOut +=
-            '<div class="wx2-slot is-empty">' +
-            '<button type="button" class="wx2-empty-btn" data-wx2-open-edit="' + i + '">＋ 設定天氣位置（組 ' + (i + 1) + '）</button>' +
-            '</div>';
-          continue;
-        }
         const name = getSlotDisplayName(slot, i);
         const isOpen = activeDrawerSlot === i;
         let ico = '⛅';
@@ -33775,7 +34108,7 @@ ${incomingApiUrl}
         let rightHtml = '';
 
         if (st.data) {
-          const info = wmoInfo(st.data.code);
+          const info = wmoInfo(st.data.code, st.data.isDay);
           ico = info.icon;
           subText = st.error ? st.error : info.text;
           subErr = !!st.error;
@@ -33815,7 +34148,7 @@ ${incomingApiUrl}
 
     function renderDrawer() {
       const idx = activeDrawerSlot;
-      if (idx < 0 || idx > 1 || !slots[idx] || !slots[idx].enabled) {
+      if (idx < 0 || idx >= MAX_SLOTS || !slots[idx] || !slots[idx].enabled) {
         drawerWrap.classList.remove('is-open');
         drawerWrap.setAttribute('aria-hidden', 'true');
         return;
@@ -33824,18 +34157,18 @@ ${incomingApiUrl}
       const st = slotStates[idx];
       const name = getSlotDisplayName(slot, idx);
       const srcLabel = getSlotSourceLabel(slot);
+      const unusedIdx = findFirstUnusedSlot();
+
       let body =
         '<div class="wx2-drawer-head">' +
         '<div>' +
         '<div class="wx2-drawer-title">組 ' + (idx + 1) + '｜' + esc(name) + '</div>' +
-        '<div class="wx2-drawer-sub">' +
-        (st.data
-          ? esc(wmoInfo(st.data.code).text + ' · 體感 ' + st.data.feelsLike + '°C · 風速 ' + st.data.wind + ' km/h · ' + srcLabel)
-          : esc(st.loading ? '正在取得天氣資料...' : (st.error || '尚未取得資料'))) +
-        '</div></div>' +
+        '<div class="wx2-drawer-sub">' + esc(srcLabel) + '</div>' +
+        '</div>' +
         '<div class="wx2-drawer-actions">' +
         '<button type="button" class="wx2-btn" data-wx2-refresh="' + idx + '">↻ 更新</button>' +
         '<button type="button" class="wx2-btn" data-wx2-open-edit="' + idx + '">⚙️ 換位置</button>' +
+        (unusedIdx >= 0 ? '<button type="button" class="wx2-btn" data-wx2-open-edit="' + unusedIdx + '">＋ 新增組 ' + (unusedIdx + 1) + '</button>' : '') +
         '<button type="button" class="wx2-btn" data-wx2-close-drawer="1">收合 ▴</button>' +
         '</div></div>';
 
@@ -33846,25 +34179,52 @@ ${incomingApiUrl}
           '<button type="button" class="wx2-btn" data-wx2-refresh="' + idx + '">重新嘗試</button>' +
           '</div>';
       } else if (st.data) {
-        body += '<div class="wx2-sec-label">未來 6 小時降雨機率</div><div class="wx2-hours">';
-        st.data.next6.forEach(h => {
-          const fillH = Math.max(4, h.pop);
+        const d = st.data;
+        body += '<div class="wx2-tip">💡 ' + esc(buildSmartTip(d)) + '</div>';
+
+        const windText = d.gusts > d.wind + 3 ? (d.wind + '/' + d.gusts) : String(d.wind);
+        body +=
+          '<div class="wx2-stats">' +
+          '<div class="wx2-stat"><div class="wx2-stat-lbl">體感溫度</div><div class="wx2-stat-val">' + d.feelsLike + '°C</div></div>' +
+          '<div class="wx2-stat"><div class="wx2-stat-lbl">相對濕度</div><div class="wx2-stat-val">' + d.humidity + '%</div></div>' +
+          '<div class="wx2-stat"><div class="wx2-stat-lbl">目前雨量</div><div class="wx2-stat-val">' + fmtMm(d.precip) + ' mm</div></div>' +
+          '<div class="wx2-stat"><div class="wx2-stat-lbl">風速/陣風</div><div class="wx2-stat-val">' + windText + ' km/h</div></div>' +
+          '<div class="wx2-stat"><div class="wx2-stat-lbl">紫外線</div><div class="wx2-stat-val">UV ' + d.uv + ' (' + uvLevel(d.uv) + ')</div></div>' +
+          '<div class="wx2-stat"><div class="wx2-stat-lbl">日出／日落</div><div class="wx2-stat-val">' + esc(d.sunrise) + '/' + esc(d.sunset) + '</div></div>' +
+          '</div>';
+
+        body += '<div class="wx2-sec-label">未來 12 小時逐時預報（左右滑動查看）</div><div class="wx2-hours-scroll">';
+        (d.next12 || []).forEach(h => {
+          const hInfo = wmoInfo(h.code, h.isDay);
+          const fillH = Math.max(6, h.pop);
           body +=
             '<div class="wx2-hour-col">' +
-            '<span class="wx2-hour-pct">' + h.pop + '%</span>' +
-            '<div class="wx2-hour-bar-track"><div class="wx2-hour-bar-fill' + (h.pop >= 50 ? ' is-high' : '') + '" style="height:' + fillH + '%;"></div></div>' +
             '<span class="wx2-hour-time">' + esc(h.hour) + '</span>' +
+            '<span class="wx2-hour-ico" aria-hidden="true" title="' + esc(hInfo.text) + '">' + hInfo.icon + '</span>' +
+            '<span class="wx2-hour-temp">' + h.temp + '°</span>' +
+            '<div class="wx2-hour-bar-track"><div class="wx2-hour-bar-fill' + (h.pop >= 50 ? ' is-high' : '') + '" style="height:' + fillH + '%;"></div></div>' +
+            '<span class="wx2-hour-pct">' + h.pop + '%</span>' +
+            '<span class="wx2-hour-mm">' + (h.precip >= 0.1 ? (fmtMm(h.precip) + 'mm') : '') + '</span>' +
             '</div>';
         });
-        body += '</div><div class="wx2-sec-label" style="margin-top:8px;">未來 3 天預報</div><div class="wx2-days">';
-        st.data.days.forEach(d => {
-          const info = wmoInfo(d.code);
+        body += '</div><div class="wx2-sec-label" style="margin-top:8px;">未來 3 天預報與每日提醒</div><div class="wx2-days">';
+        (d.days || []).forEach(day => {
+          const info = wmoInfo(day.code, 1);
+          const mmPart = day.precipSum >= 0.2 ? (' ' + fmtMm(day.precipSum) + 'mm') : '';
+          const rainCls = day.pop >= 50 ? 'wx2-day-rain is-high' : 'wx2-day-rain';
           body +=
             '<div class="wx2-day-card">' +
-            '<span class="wx2-day-lbl">' + esc(d.label) + '</span>' +
-            '<span style="font-size:1.1rem;line-height:1.2;" aria-hidden="true">' + info.icon + '</span>' +
-            '<span class="wx2-day-temp">' + d.tMin + '° / ' + d.tMax + '°</span>' +
-            '<span class="wx2-day-rain">☔ ' + d.pop + '%</span>' +
+            '<div class="wx2-day-top">' +
+            '<div class="wx2-day-left">' +
+            '<span class="wx2-day-ico" aria-hidden="true">' + info.icon + '</span>' +
+            '<span class="wx2-day-lbl">' + esc(day.label) + '</span>' +
+            '<span class="wx2-day-desc">' + esc(info.text) + '</span>' +
+            '</div>' +
+            '<div class="wx2-day-right">' +
+            '<span class="wx2-day-temp">' + day.tMin + '° / ' + day.tMax + '°</span>' +
+            '<span class="' + rainCls + '">☔' + day.pop + '%' + esc(mmPart) + '</span>' +
+            '</div></div>' +
+            '<div class="wx2-day-tip">💡 ' + esc(buildDayTip(day)) + '</div>' +
             '</div>';
         });
         body += '</div>';
@@ -33920,19 +34280,30 @@ ${incomingApiUrl}
       setModalStatus('', false);
     }
 
+    function refreshTabLabels() {
+      for (let i = 0; i < MAX_SLOTS; i++) {
+        const t = tabs[i];
+        if (!t) continue;
+        const used = !!(slots[i] && slots[i].enabled);
+        t.textContent = used ? ('組 ' + (i + 1)) : ('＋ 組 ' + (i + 1));
+        t.classList.toggle('is-unused', !used);
+        t.classList.toggle('is-active', editingSlot === i);
+        t.setAttribute('aria-selected', editingSlot === i ? 'true' : 'false');
+      }
+    }
+
     function loadSlotIntoModal(idx) {
-      editingSlot = idx === 1 ? 1 : 0;
+      editingSlot = Math.max(0, Math.min(MAX_SLOTS - 1, Number(idx) || 0));
       const slot = slots[editingSlot];
-      tab0.classList.toggle('is-active', editingSlot === 0);
-      tab1.classList.toggle('is-active', editingSlot === 1);
-      tab0.setAttribute('aria-selected', editingSlot === 0 ? 'true' : 'false');
-      tab1.setAttribute('aria-selected', editingSlot === 1 ? 'true' : 'false');
+      refreshTabLabels();
+      unusedNote.style.display = slot.enabled ? 'none' : 'block';
       populateSavedSelect(slot.savedId);
       manualInput.value = validCoord(slot.lat, slot.lng)
         ? (Number(slot.lat).toFixed(6) + ', ' + Number(slot.lng).toFixed(6))
         : '';
       labelInput.value = slot.label || '';
       disableBtn.style.display = slot.enabled ? 'inline-flex' : 'none';
+      saveBtn.textContent = slot.enabled ? '儲存設定' : '啟用並儲存';
       applyModalMode(slot.mode === 'saved' ? 'saved' : 'manual');
     }
 
@@ -33949,8 +34320,7 @@ ${incomingApiUrl}
     slotGrid.addEventListener('click', e => {
       const editBtn = e.target.closest('[data-wx2-open-edit]');
       if (editBtn) {
-        const idx = Number(editBtn.getAttribute('data-wx2-open-edit'));
-        openModal(idx);
+        openModal(Number(editBtn.getAttribute('data-wx2-open-edit')));
         return;
       }
       const toggleBtn = e.target.closest('[data-wx2-toggle]');
@@ -33980,8 +34350,7 @@ ${incomingApiUrl}
       }
       const refBtn = e.target.closest('[data-wx2-refresh]');
       if (refBtn) {
-        const idx = Number(refBtn.getAttribute('data-wx2-refresh'));
-        refreshSlot(idx, true);
+        refreshSlot(Number(refBtn.getAttribute('data-wx2-refresh')), true);
         return;
       }
       const editBtn = e.target.closest('[data-wx2-open-edit]');
@@ -34013,7 +34382,7 @@ ${incomingApiUrl}
       slots[editingSlot] = Object.assign({}, slots[editingSlot], { enabled: false });
       saveSlots();
       if (activeDrawerSlot === editingSlot) activeDrawerSlot = -1;
-      slotStates[editingSlot] = { loading: false, error: '', data: null, coords: null };
+      slotStates[editingSlot] = emptyState();
       render();
       closeModal();
     });
@@ -34055,7 +34424,7 @@ ${incomingApiUrl}
 
       slots[editingSlot] = nextSlot;
       saveSlots();
-      slotStates[editingSlot] = { loading: false, error: '', data: null, coords: null };
+      slotStates[editingSlot] = emptyState();
       closeModal();
       render();
       refreshSlot(editingSlot, true);
