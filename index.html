@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.54｜更新日期：2026-12-23｜由 v8.53 穩定基線升級：於「記位置頁」天氣區頂部新增固定四段切換列［即時｜今天｜明天｜後天］，點選任一天可一次總覽所有已啟用天氣位置（最多 3 組）該日的圖示、高低溫、降雨機率與雨量及專屬白話出門提醒；每次開啟預設停在「即時」避免誤看日期，純前端即時切換零額外 API 請求 -->
+<!-- 位置紀錄工作台 v8.58｜更新日期：2026-12-23｜由 v8.57 升級修復：1) 天氣「清空設定」改為「針對單一組別清除」（設定窗與展開明細皆提供「🧹 清除此組」，僅清空該組設定、取消該組請求並移除未被他組共用的座標快取，不影響其他組別與已儲存紀錄）；2) wx2 天氣快取新增自動清理機制（清除超過 7 天或無效項目，上限保留最新 30 筆座標）；3) loadData() 空資料與純 IndexedDB 指標早期返回分支補上 bumpWeatherSavedVersion() 通知，確保清除／還原後即時同步天氣按鈕與選單 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.54</title>
+  <title>位置紀錄工作台 v8.58</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.54" />
+  <meta property="og:title" content="位置紀錄工作台 v8.58" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -1896,6 +1896,8 @@
   html.ui-simple #page-list .record-item.is-pinned.is-selected { background: #ecfdf5 !important; border-color: #15803d !important; box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.2); }
   html.ui-simple #page-list .record-item.is-selectable .record-title,
   html.ui-simple #page-list .record-item.is-selectable .anchor-inline-date { cursor: pointer; }
+  html.ui-simple #page-list .record-item.is-selectable .wx2-rec-btn,
+  html.ui-simple #page-list .record-item.is-selectable .record-info-btn,
   html.ui-simple #page-list .record-item.is-selectable .more-btn,
   html.ui-simple #page-list .record-item.is-selectable .record-cloud-btn,
   html.ui-simple #page-list .record-item.is-selectable .record-cloud-synced-badge,
@@ -2913,8 +2915,9 @@
     transform: rotate(180deg);
   }
   .wx2-gear-btn {
-    flex: 0 0 38px;
-    width: 38px;
+    flex: 0 0 36px;
+    width: 36px;
+    min-height: 0;
     border: 0;
     border-left: 1px solid rgba(148, 163, 184, 0.35);
     background: transparent;
@@ -3373,7 +3376,8 @@
     background: var(--surface-soft, #f8fafc);
     color: var(--muted, #334155);
     border-radius: 10px;
-    padding: 7px 6px;
+    min-height: 34px;
+    padding: 6px 6px;
     font: inherit;
     font-size: 0.8rem;
     font-weight: 800;
@@ -3411,7 +3415,8 @@
     background: #ffffff;
     color: var(--text, #0f172a);
     border-radius: 9px;
-    padding: 8px;
+    min-height: 36px;
+    padding: 7px 8px;
     font: inherit;
     font-size: 0.82rem;
     font-weight: 700;
@@ -3471,24 +3476,574 @@
     padding-top: 10px;
     border-top: 1px solid var(--border, #cbd5e1);
   }
+  .wx2-modal-foot-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
   .wx2-modal-foot-right {
     display: flex;
     align-items: center;
     gap: 6px;
+    margin-left: auto;
+  }
+  /* v8.56: 修正全域 button min-height:42px 導致卡片 ⛅ 導入天氣與 ℹ️ 資訊按鈕過大，保留舒適透明點擊熱區 */
+  .wx2-rec-btn,
+  .record-info-btn {
+    position: relative;
+    border: 1px solid var(--border, #cbd5e1);
+    background: #f8fafc;
+    color: #0369a1;
+    border-radius: 7px;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+  }
+  .wx2-rec-btn::after,
+  .record-info-btn::after {
+    content: '';
+    position: absolute;
+    inset: -4px -2px;
+  }
+  .wx2-rec-btn:active,
+  .record-info-btn:active {
+    transform: scale(0.95);
+  }
+  .wx2-rec-btn:hover {
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+  }
+  .wx2-rec-btn.is-in-wx {
+    background: #e0f2fe;
+    border-color: #38bdf8;
+    color: #0c4a6e;
+  }
+  .record-info-btn {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+  }
+  .record-info-btn:hover {
+    background: #dbeafe;
+    border-color: #60a5fa;
+  }
+  html.ui-simple #page-list .record-item .wx2-rec-btn,
+  html.ui-simple #page-list .record-item .record-info-btn {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+  }
+  html.ui-simple #page-list .record-item .record-info-btn {
+    background: #ecfdf5;
+    border-color: #86efac;
+    color: #15803d;
+  }
+  @media (max-width: 340px) {
+    html.ui-simple #page-list .record-item .wx2-rec-btn,
+    html.ui-simple #page-list .record-item .record-info-btn {
+      width: 30px;
+      min-width: 30px;
+      height: 30px;
+      min-height: 30px;
+      font-size: 0.86rem;
+    }
+  }
+  .wx2-btn-danger-ghost {
+    background: transparent;
+    border-color: var(--danger-border, #fca5a5);
+    color: var(--danger-strong, #b91c1c);
+  }
+  .wx2-btn-danger-ghost:hover {
+    background: var(--danger-soft, #fef2f2);
+  }
+  .wx2-btn-danger-ghost.is-armed {
+    background: var(--danger, #dc2626);
+    border-color: var(--danger, #dc2626);
+    color: #ffffff;
+  }
+  .wx2-import-tip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--primary-soft, #eff6ff);
+    border: 1px solid var(--primary-border, #93c5fd);
+    color: #1e3a8a;
+    border-radius: 9px;
+    padding: 7px 9px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  html.ui-simple .wx2-import-tip {
+    background: #ecfdf5;
+    border-color: #86efac;
+    color: #14532d;
+  }
+  .wx2-drawer-import-hint {
+    margin-top: 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-subtle, #475569);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .wx2-link-btn {
+    border: 0;
+    background: transparent;
+    min-height: 0;
+    height: auto;
+    padding: 2px 0;
+    color: var(--primary, #1d4ed8);
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .wx2-replace-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 10px 0 4px;
+  }
+  .wx2-replace-item {
+    width: 100%;
+    text-align: left;
+    min-height: 38px;
+    border: 1px solid var(--border, #cbd5e1);
+    background: var(--surface-soft, #f8fafc);
+    color: var(--text, #0f172a);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .wx2-replace-item:hover {
+    border-color: var(--primary, #1d4ed8);
+    background: var(--primary-soft, #eff6ff);
+  }
+  .wx2-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 2200;
+    background: var(--toast-bg, rgba(15, 23, 42, 0.96));
+    color: var(--toast-fg, #f8fafc);
+    border: 1px solid var(--toast-border, rgba(255, 255, 255, 0.16));
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+    max-width: calc(100vw - 24px);
+  }
+  .wx2-toast.is-open {
+    display: flex;
+  }
+  .wx2-toast-act {
+    border: 0;
+    background: var(--toast-action-bg, #2563eb);
+    color: var(--toast-action-fg, #ffffff);
+    border-radius: 7px;
+    min-height: 28px;
+    padding: 4px 9px;
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   @media (prefers-reduced-motion: reduce) {
     .wx2-drawer-wrap,
     .wx2-chev,
-    .wx2-slot {
+    .wx2-slot,
+    .wx2-rec-btn,
+    .record-info-btn {
       transition: none !important;
     }
+  }
+  /* v8.56: 確保確認視窗永遠位於天氣／地點資訊彈窗之上 */
+  #confirmActionModal { z-index: 2150; }
+  /* v8.57 優化 1：共編資料卡片緊湊 ℹ️ 資訊按鈕 */
+  .cloud-compact-info-btn {
+    display: none;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    border-radius: 7px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.84rem;
+    line-height: 1;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+  .cloud-compact-info-btn:hover { background: #dbeafe; }
+  #cloudPageList.compact-cloud-view:not(.is-selecting) .cloud-record-card:not(.is-expanded) .cloud-compact-info-btn { display: inline-flex; }
+  html.ui-simple .cloud-compact-info-btn {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+    border-color: #86efac;
+    background: #ecfdf5;
+    color: #15803d;
+    font-size: 0.92rem;
+  }
+  #cloudPageList.is-selecting .cloud-record-card .cloud-compact-info-btn { display: none !important; }
+  /* v8.57 優化 2：簡易版窄螢幕（≤430px）將「☁️ 分享共編」收斂為緊湊圖示，避免右上角 4 顆按鈕擁擠 */
+  @media (max-width: 430px) {
+    html.ui-simple #page-list .record-item .record-cloud-btn {
+      width: 32px;
+      min-width: 32px;
+      height: 32px;
+      min-height: 32px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      gap: 0;
+    }
+    html.ui-simple #page-list .record-item .record-cloud-btn .record-cloud-txt {
+      display: none;
+    }
+    html.ui-simple #page-list .record-item .record-cloud-btn:disabled {
+      width: auto;
+      padding: 0 8px;
+      font-size: 0.78rem;
+    }
+  }
+  @media (max-width: 340px) {
+    html.ui-simple #page-list .record-item .record-cloud-btn {
+      width: 30px;
+      min-width: 30px;
+      height: 30px;
+      min-height: 30px;
+      font-size: 0.86rem;
+    }
+  }
+  /* v8.57 優化 3：#placeInfoModal 維基關鍵字手動微調列 */
+  .pi-search-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .pi-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 34px;
+    height: 34px;
+    padding: 4px 9px;
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--text, #0f172a);
+    font: inherit;
+    font-size: 0.82rem;
+    box-sizing: border-box;
+  }
+  .pi-search-input:focus {
+    outline: 2px solid var(--focus-ring, #1d4ed8);
+    outline-offset: -1px;
+  }
+  .pi-search-btn,
+  .pi-search-reset {
+    flex-shrink: 0;
+    min-height: 34px;
+    height: 34px;
+    padding: 0 9px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+  .pi-search-btn {
+    border: 1px solid var(--primary, #1d4ed8);
+    background: var(--primary, #1d4ed8);
+    color: #ffffff;
+  }
+  .pi-search-btn:hover { background: var(--primary-strong, #1e40af); }
+  html.ui-simple .pi-search-btn {
+    border-color: #166534;
+    background: #15803d;
+  }
+  .pi-search-reset {
+    border: 1px solid var(--border, #cbd5e1);
+    background: #ffffff;
+    color: var(--muted, #334155);
+    padding: 0 8px;
+  }
+  .pi-search-reset:hover { background: #eef2f6; }
+  /* 修正共編更多操作網格 5 顆按鈕時最後一顆跨欄對齊 */
+  .cloud-act-more-grid .cloud-act-span2 { grid-column: 1 / -1; }
+  /* v8.56: 方案 A「ℹ️ 地點資訊」彈窗（維基百科即時簡介＋一鍵外開真實評價） */
+  #placeInfoModal { z-index: 2120; }
+  #placeInfoModal .modal-card { max-width: 460px; }
+  .pi-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .pi-head-main { min-width: 0; flex: 1 1 auto; }
+  .pi-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    line-height: 1.32;
+    word-break: break-word;
+  }
+  .pi-sub {
+    margin-top: 3px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-subtle, #475569);
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  .pi-close-btn {
+    min-height: 32px;
+    min-width: 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid var(--border, #cbd5e1);
+    background: #f8fafc;
+    color: var(--text, #0f172a);
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .pi-close-btn:hover { background: #e2e8f0; }
+  .pi-section {
+    background: var(--surface-soft, #f8fafc);
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 11px;
+  }
+  .pi-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 7px;
+  }
+  .pi-sec-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--muted, #334155);
+  }
+  .pi-badge {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    white-space: nowrap;
+  }
+  .pi-badge.is-nearby {
+    background: #fffbeb;
+    border-color: #fcd34d;
+    color: #92400e;
+  }
+  .pi-wiki-body {
+    font-size: 0.86rem;
+    line-height: 1.58;
+    color: var(--text, #0f172a);
+    word-break: break-word;
+  }
+  .pi-wiki-title {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: var(--text, #0f172a);
+    margin: 0 0 5px;
+  }
+  .pi-wiki-thumb {
+    width: 100%;
+    max-height: 170px;
+    object-fit: cover;
+    border-radius: 9px;
+    border: 1px solid var(--border, #cbd5e1);
+    margin-bottom: 8px;
+    display: block;
+    background: #e2e8f0;
+  }
+  .pi-wiki-extract {
+    margin: 0;
+    color: #1e293b;
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+  .pi-wiki-empty {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-subtle, #475569);
+    line-height: 1.52;
+  }
+  .pi-wiki-retry {
+    margin-top: 8px;
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    border-radius: 8px;
+    border: 1px solid var(--border, #cbd5e1);
+    background: #ffffff;
+    color: var(--primary, #1d4ed8);
+    font-weight: 800;
+  }
+  .pi-related-wrap {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border, #cbd5e1);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .pi-related-lbl {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-subtle, #475569);
+    margin-right: 2px;
+  }
+  .pi-related-chip {
+    min-height: 26px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border, #cbd5e1);
+    background: #ffffff;
+    color: var(--text, #0f172a);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pi-related-chip.is-active {
+    background: var(--primary-soft, #eff6ff);
+    border-color: var(--primary, #1d4ed8);
+    color: var(--primary-strong, #1e40af);
+  }
+  .pi-links-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  @media (max-width: 360px) {
+    .pi-links-grid { grid-template-columns: 1fr; }
+  }
+  .pi-ext-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    min-height: 42px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    border: 1px solid var(--border, #cbd5e1);
+    background: #ffffff;
+    color: var(--text, #0f172a);
+    font-size: 0.82rem;
+    font-weight: 800;
+    line-height: 1.25;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+  }
+  .pi-ext-btn:hover { background: var(--surface-tint, #eef2f6); border-color: var(--border-strong, #94a3b8); }
+  .pi-ext-btn:active { transform: scale(0.98); }
+  .pi-ext-btn.is-primary {
+    background: var(--primary, #1d4ed8);
+    border-color: var(--primary, #1d4ed8);
+    color: #ffffff;
+  }
+  .pi-ext-btn.is-primary:hover { background: var(--primary-strong, #1e40af); }
+  html.ui-simple .pi-ext-btn.is-primary {
+    background: #15803d;
+    border-color: #166534;
+  }
+  html.ui-simple .pi-ext-btn.is-primary:hover { background: #166534; }
+  .pi-ext-btn.is-wiki {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+  }
+  .pi-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .pi-foot-note {
+    font-size: 0.7rem;
+    color: var(--text-subtle, #475569);
+    font-weight: 600;
+  }
+  .pi-foot .btn-outline {
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 0.84rem;
   }
 </style>
 </head>
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.54</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.58</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -5047,6 +5602,43 @@
     </div>
   </div>
 </div>
+<!-- v8.56: 方案 A「ℹ️ 地點資訊」彈窗（維基百科簡介＋一鍵外開評價） -->
+<div id="placeInfoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="placeInfoTitle">
+  <div class="modal-card">
+    <div class="pi-head">
+      <div class="pi-head-main">
+        <h2 id="placeInfoTitle" class="pi-title">ℹ️ 地點資訊</h2>
+        <div id="placeInfoSub" class="pi-sub"></div>
+      </div>
+      <button type="button" id="closePlaceInfoBtn" class="pi-close-btn" aria-label="關閉地點資訊視窗">✕</button>
+    </div>
+    <div class="pi-section">
+      <div class="pi-sec-head">
+        <span class="pi-sec-title">📖 維基百科簡介（繁體中文）</span>
+        <span id="placeInfoWikiBadge" class="pi-badge" style="display:none;"></span>
+      </div>
+      <form id="placeInfoWikiForm" class="pi-search-row" autocomplete="off">
+        <input id="placeInfoWikiQueryInput" class="pi-search-input" type="search" maxlength="60" placeholder="微調關鍵字重搜（例：去掉分店名）" aria-label="維基百科與評價搜尋關鍵字">
+        <button type="submit" id="placeInfoWikiSearchBtn" class="pi-search-btn">🔍 重搜</button>
+        <button type="button" id="placeInfoWikiResetBtn" class="pi-search-reset" title="還原為原始地點名稱" style="display:none;">↺</button>
+      </form>
+      <div id="placeInfoWikiBody" class="pi-wiki-body">
+        <div class="pi-wiki-empty">正在搜尋維基百科摘要…</div>
+      </div>
+      <div id="placeInfoRelatedWrap" class="pi-related-wrap" style="display:none;"></div>
+    </div>
+    <div class="pi-section" style="margin-bottom:10px;">
+      <div class="pi-sec-head">
+        <span class="pi-sec-title">🔗 一鍵查看真實評價與推薦</span>
+      </div>
+      <div id="placeInfoLinksGrid" class="pi-links-grid"></div>
+    </div>
+    <div class="pi-foot">
+      <span class="pi-foot-note">免金鑰查詢 · 簡介來源：Wikipedia</span>
+      <button type="button" id="placeInfoCloseFootBtn" class="btn-outline">關閉</button>
+    </div>
+  </div>
+</div>
 <div id="onboardingModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
   <div class="modal-card">
     <div id="onboardingTitle" class="modal-title">👋 歡迎使用位置紀錄工作台</div>
@@ -5171,7 +5763,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.54';
+  const APP_VERSION = 'v8.58';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -5191,6 +5783,29 @@
   const SAVED_ROUTES_MAX = 50;
   const SEARCH_HISTORY_MAX = 6;
   const QUICK_NAV_SLOT_COUNT = 9;
+  // v8.57：提前宣告天氣版本計數與地點資訊狀態（修復 v8.56 於 loadData() 觸發 TDZ ReferenceError 的致命錯誤）
+  let weatherSavedVer = 1;
+  const weatherSavedListeners = [];
+  function bumpWeatherSavedVersion() {
+    weatherSavedVer += 1;
+    if (weatherSavedListeners.length) {
+      weatherSavedListeners.forEach(fn => {
+        try { fn(); } catch (e) {}
+      });
+    }
+  }
+  const WIKI_API_ENDPOINT = 'https://zh.wikipedia.org/w/api.php';
+  const WIKI_CACHE_TTL_MS = 30 * 60 * 1000;
+  const WIKI_CACHE_MAX = 40;
+  const WIKI_TIMEOUT_MS = 8000;
+  const placeInfoWikiCache = new Map();
+  let placeInfoAbortCtrl = null;
+  let placeInfoReqSeq = 0;
+  let placeInfoCurrentRec = null;
+  let placeInfoCandidates = [];
+  let placeInfoActivePageId = null;
+  let placeInfoCustomQuery = '';
+  let relTimeTickTimer = null;
   const QUICK_NAV_PRIMARY_COUNT = 3;
   const IDB_NAME = 'NticeLocDB_v1';
   const IDB_VERSION = 1;
@@ -11049,7 +11664,10 @@
           <button class="sheet-tile" type="button" data-edit-act="show-on-map"><span class="sheet-tile-icon">🗺️</span><span>在地圖查看</span></button>
           <button class="sheet-tile" type="button" data-edit-act="assign-slot"><span class="sheet-tile-icon">⭐</span><span>${simpleSlotLabel}</span></button>
         </div>
-        <a class="sheet-item" href="${mapHref}" data-scheme="${esc(googleSchemeHref)}" target="_blank" rel="noopener noreferrer" style="text-align:center; justify-content:center;">🌐 開啟 Google 地圖</a>
+        <div class="sheet-grid-2" style="margin-bottom:8px;">
+          <button class="sheet-tile-row" type="button" data-edit-act="place-info">ℹ️ 地點資訊／評價</button>
+          <a class="sheet-tile-row" href="${mapHref}" data-scheme="${esc(googleSchemeHref)}" target="_blank" rel="noopener noreferrer">🌐 Google 地圖</a>
+        </div>
         <button class="sheet-item" type="button" data-edit-act="save-cloud">${item.cloudSynced ? '☁️ 此紀錄位於共編資料表' : '☁️ 分享到共編（獨立副本）'}</button>
         <button class="sheet-item danger" type="button" data-edit-act="delete">🗑️ 刪除這個地點</button>
         <button class="sheet-item cancel" type="button" data-edit-act="close">關閉</button>
@@ -11077,8 +11695,9 @@
       </div>
       <div class="sheet-grid-2">
         <button class="sheet-tile-row" type="button" data-edit-act="assign-slot">${fullSlotLabel}</button>
-        <button class="sheet-tile-row" type="button" data-edit-act="save-cloud">${item.cloudSynced ? '☁️ 已於共編表' : '☁️ 分享到共編'}</button>
+        <button class="sheet-tile-row" type="button" data-edit-act="place-info">ℹ️ 地點資訊與評價</button>
       </div>
+      <button class="sheet-item" type="button" data-edit-act="save-cloud">${item.cloudSynced ? '☁️ 此紀錄位於共編資料表' : '☁️ 分享到共編（獨立副本）'}</button>
       <button class="sheet-item danger" type="button" data-edit-act="delete">🗑️ 刪除紀錄</button>
       <button class="sheet-item cancel" type="button" data-edit-act="close">關閉</button>
     `;
@@ -19018,8 +19637,8 @@
       const icon = L.divIcon({ className: '', html: `<div class="num-pin" style="background:${esc(pinBg)};">${pinTxt}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] });
       const { preferredHref, preferredSchemeHref } = getItemNavAndMapLinks(pt);
       const editBtnHtml = pt.isLinked && pt.id
-        ? `<button type="button" class="map-popup-btn" data-map-act="drag-adjust" data-rec-id="${esc(pt.id)}">🎯 微調</button><button type="button" class="map-popup-btn" data-map-act="edit" data-rec-id="${esc(pt.id)}">✏️ 編輯紀錄</button>`
-        : `<button type="button" class="map-popup-btn" data-map-act="drag-adjust-fav" data-fav-idx="${pt.favIdx}">🎯 微調</button><button type="button" class="map-popup-btn" data-map-act="edit-fav" data-fav-idx="${pt.favIdx}">✏️ 編輯最愛</button>`;
+        ? `<button type="button" class="map-popup-btn" data-map-act="place-info" data-rec-id="${esc(pt.id)}">ℹ️ 資訊</button><button type="button" class="map-popup-btn" data-map-act="drag-adjust" data-rec-id="${esc(pt.id)}">🎯 微調</button><button type="button" class="map-popup-btn" data-map-act="edit" data-rec-id="${esc(pt.id)}">✏️ 編輯紀錄</button>`
+        : `<button type="button" class="map-popup-btn" data-map-act="place-info-fav" data-fav-idx="${pt.favIdx}">ℹ️ 資訊</button><button type="button" class="map-popup-btn" data-map-act="drag-adjust-fav" data-fav-idx="${pt.favIdx}">🎯 微調</button><button type="button" class="map-popup-btn" data-map-act="edit-fav" data-fav-idx="${pt.favIdx}">✏️ 編輯最愛</button>`;
       const addrLine = (pt.address && !String(pt.address).startsWith('（')) ? pt.address : `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
       const popupHtml = `
         <div class="map-popup-box">
@@ -19420,6 +20039,7 @@
             ${overlapLine}
             <div class="map-popup-actions">
               <a class="map-popup-nav" href="${preferredHref}" data-scheme="${esc(preferredSchemeHref)}" target="_blank" rel="noopener noreferrer">🧭 導航</a>
+              <button type="button" class="map-popup-btn" data-map-act="place-info" data-rec-id="${esc(item.id)}">ℹ️ 資訊</button>
               ${!item.cloudSynced ? `<button type="button" class="map-popup-btn" data-map-act="drag-adjust" data-rec-id="${esc(item.id)}">🎯 微調</button>` : ''}
               <button type="button" class="map-popup-btn" data-map-act="edit" data-rec-id="${esc(item.id)}">✏️ 編輯</button>
             </div>
@@ -19899,7 +20519,8 @@
               <span class="record-title" ${isSelecting ? '' : 'data-act="toggle-expand" title="點擊展開或收合完整資訊"'}>${esc(item.note)}${manualAdjustedMiniIco}</span>
             </div>
             <div class="record-top-acts">
-              ${!isSelecting ? '<button class="record-cloud-btn" type="button" data-act="save-cloud" aria-label="分享共編" title="複製獨立副本分享至外部共編資料表（不與本機連動）">☁️ 分享共編</button>' : ''}
+              ${!isSelecting ? '<button class="record-info-btn" type="button" data-act="place-info" aria-label="查看地點資訊與評價" title="維基百科簡介與 Google 評價">ℹ️</button>' : ''}
+              ${!isSelecting ? '<button class="record-cloud-btn" type="button" data-act="save-cloud" aria-label="分享共編" title="複製獨立副本分享至外部共編資料表（不與本機連動）"><span class="record-cloud-ico" aria-hidden="true">☁️</span><span class="record-cloud-txt"> 分享共編</span></button>' : ''}
               <button class="more-btn" type="button" data-act="more" aria-label="更多操作">⋯</button>
             </div>
           </div>
@@ -20062,6 +20683,7 @@
       `;
       const topActsHtml = isSelecting ? '' : `
         <div class="record-top-acts">
+          <button class="record-info-btn" type="button" data-fav-act="info" data-fav-idx="${idx}" aria-label="查看地點資訊與評價" title="維基百科簡介與 Google 評價">ℹ️</button>
           <button class="more-btn" type="button" data-fav-act="edit" data-fav-idx="${idx}" aria-label="編輯我的最愛" title="編輯我的最愛">⋯</button>
         </div>
       `;
@@ -20241,6 +20863,17 @@
         if (state.expandedFavIndices.has(idx)) state.expandedFavIndices.delete(idx);
         else state.expandedFavIndices.add(idx);
         renderMainList();
+      } else if (act === 'info') {
+        const resolved = resolveQuickNavSlotItem(state.quickNavSlots[idx], buildLocationIdMap());
+        if (resolved) {
+          openPlaceInfoModal({
+            note: String(resolved.label || resolved.fallbackNote || '未命名地點'),
+            tag: resolved.tag || '行程',
+            address: resolved.address || '',
+            lat: resolved.lat,
+            lng: resolved.lng
+          });
+        }
       } else if (act === 'edit') {
         openQuickNavSlotModal(idx);
       } else if (act === 'map') {
@@ -21632,6 +22265,7 @@
       return;
     }
     recordSearchIndexCache = new WeakMap();
+    if (typeof bumpWeatherSavedVersion === 'function') bumpWeatherSavedVersion();
     const seq = ++idbState.saveSeq;
     const jsonStr = JSON.stringify(state.locations);
     idbState.lastLocBytes = utf8BytesOf(jsonStr);
@@ -21752,6 +22386,7 @@
       if (!rawStr) {
         state.locations = [];
         idbState.lastLocBytes = 0;
+        bumpWeatherSavedVersion();
         return;
       }
       const ptr = parseIdbPointer(rawStr);
@@ -21761,6 +22396,7 @@
         idbState.pendingMarkerCount = Number(ptr.count) || 0;
         idbState.lastLocBytes = Number(ptr.bytes) || 0;
         idbState.lastMode = 'idb-only';
+        bumpWeatherSavedVersion();
         return;
       }
       const raw = JSON.parse(rawStr);
@@ -21769,6 +22405,7 @@
       idbState.lastLocBytes = utf8BytesOf(rawStr);
       idbState.lastMode = idbState.supported ? 'idb+ls' : 'localStorage';
     } catch (e) { state.locations = []; idbState.lastLocBytes = 0; }
+    if (typeof bumpWeatherSavedVersion === 'function') bumpWeatherSavedVersion();
   }
   function hydrateFromIdb(opts) {
     if (!idbState.supported) {
@@ -21829,6 +22466,7 @@
               adoptImportedTags(state.locations);
               idbState.lastLocBytes = utf8BytesOf(idbLocRaw);
               idbState.lastMode = lsPtr ? 'idb-only' : 'idb+ls';
+              if (typeof bumpWeatherSavedVersion === 'function') bumpWeatherSavedVersion();
               shouldRefresh = true;
             } catch (e) {}
           }
@@ -25207,7 +25845,7 @@ ${incomingApiUrl}
   }
   function closeAllModalsWithCleanup() {
     modalCleanupHandlers.forEach(({ modalEl, onDismiss }) => {
-      if (modalEl && modalEl.classList.contains('show')) {
+      if (modalEl && (modalEl.classList.contains('show') || modalEl.classList.contains('is-open'))) {
         onDismiss(true);
       }
     });
@@ -25352,18 +25990,34 @@ ${incomingApiUrl}
       }
       return;
     }
-    if (act === 'edit-fav' || act === 'drag-adjust-fav') {
+    if (act === 'edit-fav' || act === 'drag-adjust-fav' || act === 'place-info-fav') {
       const fIdx = parseInt(btn.getAttribute('data-fav-idx'), 10);
       if (leafletMap && typeof leafletMap.closePopup === 'function') leafletMap.closePopup();
       if (Number.isInteger(fIdx) && fIdx >= 0 && fIdx < state.quickNavSlots.length) {
         if (act === 'drag-adjust-fav') startMapDragAdjustFav(fIdx);
-        else openQuickNavSlotModal(fIdx);
+        else if (act === 'place-info-fav') {
+          const resolvedFav = resolveQuickNavSlotItem(state.quickNavSlots[fIdx], buildLocationIdMap());
+          if (resolvedFav) {
+            openPlaceInfoModal({
+              note: String(resolvedFav.label || resolvedFav.fallbackNote || '未命名地點'),
+              tag: resolvedFav.tag || '行程',
+              address: resolvedFav.address || '',
+              lat: resolvedFav.lat,
+              lng: resolvedFav.lng
+            });
+          }
+        } else openQuickNavSlotModal(fIdx);
       }
       return;
     }
     const recId = btn.getAttribute('data-rec-id');
     if (!recId) return;
     if (leafletMap && typeof leafletMap.closePopup === 'function') leafletMap.closePopup();
+    if (act === 'place-info') {
+      const rec = state.locations.find(x => x && x.id === recId);
+      if (rec) openPlaceInfoModal(rec);
+      return;
+    }
     if (act === 'drag-adjust') {
       startMapDragAdjust(recId);
       return;
@@ -27668,6 +28322,10 @@ ${incomingApiUrl}
       } else if (act === 'show-on-map') {
         closeAllRecordSwipes();
         focusSingleRecordOnMap(id);
+      } else if (act === 'place-info') {
+        closeAllRecordSwipes();
+        const rec = state.locations.find(x => x && x.id === id);
+        if (rec) openPlaceInfoModal(rec);
       }
       return;
     }
@@ -29456,6 +30114,10 @@ ${incomingApiUrl}
     if (act === 'assign-slot') openDirectSlotAssignModal(id);
     if (act === 'save-cloud') saveSavedRecordToCloudShortcut(id);
     if (act === 'show-on-map') focusSingleRecordOnMap(id);
+    if (act === 'place-info') {
+      const rec = state.locations.find(x => x && x.id === id);
+      if (rec) openPlaceInfoModal(rec);
+    }
     if (act === 'pin') togglePinState(id);
     if (act === 'share') shareSingleRecord(id);
     if (act === 'archive') toggleArchive(id);
@@ -29596,6 +30258,7 @@ ${incomingApiUrl}
       flushPendingSaveData();
       emergencyPersistPendingIdbToLs();
       if (persistGeoCacheTimer) persistGeoCacheNow();
+      if (typeof abortPlaceInfoWikiFetch === 'function') abortPlaceInfoWikiFetch();
       return;
     }
     if (document.visibilityState !== 'visible') return;
@@ -30788,6 +31451,9 @@ ${incomingApiUrl}
   window.addEventListener('pagehide', e => {
     // v8.11：離開頁面時確實停止地圖跟隨模式（clearWatch）
     if (typeof stopMapFollowMode === 'function' && isMapFollowMode) stopMapFollowMode(false);
+    // v8.56：離開頁面時清理定時器與進行中的維基百科請求
+    if (typeof stopRelTimeTick === 'function') stopRelTimeTick();
+    if (typeof abortPlaceInfoWikiFetch === 'function') abortPlaceInfoWikiFetch();
     flushPendingSaveData();
     emergencyPersistPendingIdbToLs();
     if (persistGeoCacheTimer) persistGeoCacheNow();
@@ -30890,7 +31556,23 @@ ${incomingApiUrl}
       renderProSmartReturnCard();
     }
   }
-  setInterval(refreshSimpleRelativeTimesOnTick, 60000);
+  // v8.56／v8.57：管理相對時間更新計時器（變數已前移至頂端避免 TDZ），於 pagehide 清除並在 bfcache 返回時恢復
+  function startRelTimeTick() {
+    if (relTimeTickTimer) return;
+    relTimeTickTimer = setInterval(refreshSimpleRelativeTimesOnTick, 60000);
+  }
+  function stopRelTimeTick() {
+    if (!relTimeTickTimer) return;
+    clearInterval(relTimeTickTimer);
+    relTimeTickTimer = null;
+  }
+  startRelTimeTick();
+  window.addEventListener('pageshow', e => {
+    startRelTimeTick();
+    if (e && e.persisted) {
+      refreshSimpleRelativeTimesOnTick();
+    }
+  });
   // =========================================================================
   // =========================================================================
   function isValidExternalHttpUrl(urlStr) {
@@ -31644,6 +32326,7 @@ ${incomingApiUrl}
                   <span class="cloud-record-title">${esc(item.note || '未命名地點')}</span>
                 </div>
                 ${distText ? `<span class="cloud-compact-dist" title="與目前參考位置之直線距離">${esc(distText)}</span>` : ''}
+                <button type="button" class="cloud-compact-info-btn" data-cloud-act="info" data-id="${esc(item.id)}" aria-label="查看地點資訊與評價" title="維基百科簡介與 Google 評價">ℹ️</button>
                 <button type="button" class="cloud-compact-map-btn${hasCoord ? '' : ' is-no-coord'}" data-cloud-act="map" data-id="${esc(item.id)}" title="${hasCoord ? '在內建地圖查看此筆共編紀錄' : '此筆尚缺座標，點此查看說明'}">🗺️ 地圖</button>
                 <span class="cloud-record-badge">☁️ 雲端</span>
               </div>
@@ -31662,10 +32345,11 @@ ${incomingApiUrl}
                 <details class="cloud-act-more"${cloudMoreExpandedIds.has(item.id) ? ' open' : ''}>
                   <summary>⋯ 更多操作</summary>
                   <div class="cloud-act-more-grid">
+                    <button type="button" class="btn-outline" data-cloud-act="info" data-id="${esc(item.id)}">ℹ️ 資訊／評價</button>
                     <a class="nav-link" href="${esc(gMapHref)}" target="_blank" rel="noopener noreferrer" style="background:#f1f5f9; border-color:#cbd5e1; color:#0f172a; box-shadow:none;">🌐 Google 地圖</a>
                     <button type="button" class="btn-outline" data-cloud-act="edit" data-id="${esc(item.id)}">✏️ 編輯</button>
                     <button type="button" class="btn-outline" data-cloud-act="copy-to-local" data-id="${esc(item.id)}">📥 轉存本機</button>
-                    <button type="button" class="btn-outline cloud-act-danger" data-cloud-act="delete" data-id="${esc(item.id)}">🗑️ 刪除</button>
+                    <button type="button" class="btn-outline cloud-act-danger cloud-act-span2" data-cloud-act="delete" data-id="${esc(item.id)}">🗑️ 刪除</button>
                   </div>
                 </details>
               </div>
@@ -32131,7 +32815,7 @@ ${incomingApiUrl}
       return { ok: false, noUrl: true };
     }
     const btnEl = (triggerBtn && typeof triggerBtn.disabled === 'boolean') ? triggerBtn : null;
-    const origText = btnEl ? btnEl.textContent : '';
+    const origHtml = btnEl ? btnEl.innerHTML : '';
     if (btnEl) {
       btnEl.disabled = true;
       btnEl.textContent = loadingLabel || '同步中...';
@@ -32163,7 +32847,7 @@ ${incomingApiUrl}
     } finally {
       if (btnEl) {
         btnEl.disabled = false;
-        btnEl.textContent = origText;
+        btnEl.innerHTML = origHtml;
       }
     }
   }
@@ -33157,7 +33841,9 @@ ${incomingApiUrl}
     const recId = actBtn.getAttribute('data-id');
     const item = getCloudSyncedRecords().find(x => x.id === recId);
     if (!item) return;
-    if (act === 'map') {
+    if (act === 'info') {
+      openPlaceInfoModal(item);
+    } else if (act === 'map') {
       focusSingleRecordOnMap(item.id, { fromCloud: true });
     } else if (act === 'edit') {
       openEditModal(item.id);
@@ -33558,6 +34244,539 @@ ${incomingApiUrl}
   const _hasExistingSavedData = (() => {
     return !!safeStorageGet(STORAGE_KEY, '') || state.locations.length > 0;
   })();
+  // =========================================================================
+  // v8.56：方案 A「ℹ️ 地點資訊」彈窗（免金鑰繁中維基百科摘要＋一鍵外開評價）
+  // =========================================================================
+  // v8.57：以上常數與狀態變數已前移至主程式頂端避免 TDZ
+
+  function isSafeHttpsUrl(u) {
+    const s = String(u || '').trim();
+    if (!s) return false;
+    try {
+      const parsed = new URL(s);
+      return parsed.protocol === 'https:';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function cleanPlaceNameForWiki(rawNote) {
+    let s = String(rawNote || '').trim();
+    if (!s) return '';
+    // 移除常見括號補充（例如車格、樓層、分店備註中的日期等）與多餘空白
+    s = s.replace(/[（(][^）)]*(?:B\d|樓|層|車格|停車|柱|號位|備註|\d{1,2}\/\d{1,2})[^）)]*[）)]/gi, ' ');
+    s = s.replace(/[（(]\s*[）)]/g, ' ');
+    s = s.replace(/\s+/g, ' ').trim();
+    if (/^(未命名地點|我的位置|目前位置|停車|停車位|停這裡|紀錄點|地點|家裡|家|公司|住家|辦公室)$/.test(s)) {
+      return '';
+    }
+    return s.slice(0, 60);
+  }
+
+  function extractRegionHintForSearch(address) {
+    const addr = String(address || '').trim();
+    if (!addr || addr.startsWith('（')) return '';
+    const m = addr.match(/([\u4e00-\u9fa5]{2,3}[市縣][\u4e00-\u9fa5]{1,3}[區鄉鎮市]?)/);
+    return m ? m[1] : '';
+  }
+
+  function abortPlaceInfoWikiFetch() {
+    if (placeInfoAbortCtrl) {
+      try { placeInfoAbortCtrl.abort(); } catch (e) {}
+      placeInfoAbortCtrl = null;
+    }
+  }
+
+  function getWikiCache(key) {
+    const hit = placeInfoWikiCache.get(key);
+    if (!hit) return null;
+    if (Date.now() - hit.at > WIKI_CACHE_TTL_MS) {
+      placeInfoWikiCache.delete(key);
+      return null;
+    }
+    return hit.val;
+  }
+
+  function setWikiCache(key, val) {
+    if (placeInfoWikiCache.size >= WIKI_CACHE_MAX) {
+      const oldestKey = placeInfoWikiCache.keys().next().value;
+      if (oldestKey !== undefined) placeInfoWikiCache.delete(oldestKey);
+    }
+    placeInfoWikiCache.set(key, { at: Date.now(), val });
+  }
+
+  async function fetchWikiApiJson(params, signal) {
+    const qs = new URLSearchParams(Object.assign({
+      action: 'query',
+      format: 'json',
+      origin: '*',
+      variant: 'zh-tw',
+      uselang: 'zh-tw',
+      utf8: '1'
+    }, params));
+    const url = WIKI_API_ENDPOINT + '?' + qs.toString();
+    const res = await fetch(url, signal ? { signal } : undefined);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  function scoreWikiTitleMatch(title, query) {
+    const t = String(title || '').toLowerCase().trim();
+    const q = String(query || '').toLowerCase().trim();
+    if (!t || !q) return 0;
+    if (t === q) return 100;
+    if (t.includes(q)) return 80 - Math.min(20, t.length - q.length);
+    if (q.includes(t) && t.length >= 2) return 60;
+    return 10;
+  }
+
+  function buildPlaceInfoLinks(rec, wikiArticle) {
+    const customKw = String(placeInfoCustomQuery || '').trim();
+    const rawNote = String((rec && rec.note) || '').trim();
+    const cleanAddr = (rec && typeof getCleanRecordAddress === 'function')
+      ? String(getCleanRecordAddress(rec) || '').trim()
+      : String((rec && rec.address) || '').trim();
+    const valid = rec && hasValidCoords(rec.lat, rec.lng);
+    const latStr = valid ? Number(rec.lat).toFixed(6) : '';
+    const lngStr = valid ? Number(rec.lng).toFixed(6) : '';
+    const regionHint = extractRegionHintForSearch(cleanAddr);
+    const isGenericNote = !rawNote || /^(未命名地點|我的位置|目前位置|停車|停車位|停這裡|紀錄點|地點)$/.test(rawNote);
+    const baseQuery = customKw
+      ? customKw
+      : (isGenericNote
+        ? (cleanAddr && !cleanAddr.startsWith('（') ? cleanAddr : (valid ? (latStr + ',' + lngStr) : ''))
+        : (rawNote + (regionHint && !rawNote.includes(regionHint) ? (' ' + regionHint) : '')));
+
+    const mapsQuery = baseQuery || (valid ? (latStr + ',' + lngStr) : '台灣');
+    const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapsQuery);
+    const featureUrl = 'https://www.google.com/search?q=' + encodeURIComponent((baseQuery || mapsQuery) + ' 特色 推薦 必吃');
+    const blogUrl = 'https://www.google.com/search?q=' + encodeURIComponent((baseQuery || mapsQuery) + ' 遊記 攻略');
+
+    const links = [
+      { cls: 'pi-ext-btn is-primary', href: mapsUrl, label: '🗺️ Google 地圖評價與照片' },
+      { cls: 'pi-ext-btn', href: featureUrl, label: '⭐ 搜「特色／推薦／必吃」' },
+      { cls: 'pi-ext-btn', href: blogUrl, label: '📝 搜「遊記／攻略」' }
+    ];
+    if (wikiArticle && wikiArticle.url && isSafeHttpsUrl(wikiArticle.url)) {
+      links.push({ cls: 'pi-ext-btn is-wiki', href: wikiArticle.url, label: '📖 維基百科全文' });
+    }
+    return links;
+  }
+
+  function renderPlaceInfoLinks(rec, wikiArticle) {
+    const grid = $('placeInfoLinksGrid');
+    if (!grid) return;
+    const links = buildPlaceInfoLinks(rec, wikiArticle);
+    grid.innerHTML = links.map(it =>
+      '<a class="' + esc(it.cls) + '" href="' + esc(it.href) + '" target="_blank" rel="noopener noreferrer">' + esc(it.label) + '</a>'
+    ).join('');
+  }
+
+  function renderPlaceInfoRelatedChips(candidates, activePageId) {
+    const wrap = $('placeInfoRelatedWrap');
+    if (!wrap) return;
+    const list = Array.isArray(candidates) ? candidates.slice(0, 3) : [];
+    if (list.length <= 1) {
+      wrap.style.display = 'none';
+      wrap.innerHTML = '';
+      return;
+    }
+    wrap.style.display = 'flex';
+    wrap.innerHTML = '<span class="pi-related-lbl">其他相關：</span>' + list.map(c => {
+      const act = String(c.pageid) === String(activePageId) ? ' is-active' : '';
+      const distTxt = Number.isFinite(c.dist) ? (' (' + Math.round(c.dist) + 'm)') : '';
+      return '<button type="button" class="pi-related-chip' + act + '" data-pi-pageid="' + esc(c.pageid) + '">' + esc(c.title + distTxt) + '</button>';
+    }).join('');
+  }
+
+  function renderPlaceInfoWikiCard(article) {
+    const bodyEl = $('placeInfoWikiBody');
+    const badgeEl = $('placeInfoWikiBadge');
+    if (!bodyEl) return;
+    if (badgeEl) {
+      if (article.isNearby && Number.isFinite(article.dist)) {
+        badgeEl.textContent = '距此約 ' + Math.round(article.dist) + ' 公尺 · 鄰近參考';
+        badgeEl.className = 'pi-badge is-nearby';
+        badgeEl.style.display = 'inline-flex';
+      } else {
+        badgeEl.textContent = '名稱符合';
+        badgeEl.className = 'pi-badge';
+        badgeEl.style.display = 'inline-flex';
+      }
+    }
+    const thumbHtml = (article.thumb && isSafeHttpsUrl(article.thumb))
+      ? '<img class="pi-wiki-thumb" src="' + esc(article.thumb) + '" alt="' + esc(article.title) + '" loading="lazy" referrerpolicy="no-referrer">'
+      : '';
+    const extractText = article.extract || '此條目暫無摘要內容，可點下方「維基百科全文」閱讀完整介紹。';
+    bodyEl.innerHTML = thumbHtml +
+      '<div class="pi-wiki-title">' + esc(article.title) + '</div>' +
+      '<p class="pi-wiki-extract">' + esc(extractText) + '</p>';
+    renderPlaceInfoLinks(placeInfoCurrentRec, article);
+    renderPlaceInfoRelatedChips(placeInfoCandidates, article.pageid);
+  }
+
+  function renderPlaceInfoEmpty(msg, showRetry) {
+    const bodyEl = $('placeInfoWikiBody');
+    const badgeEl = $('placeInfoWikiBadge');
+    const relWrap = $('placeInfoRelatedWrap');
+    if (badgeEl) badgeEl.style.display = 'none';
+    if (relWrap) { relWrap.style.display = 'none'; relWrap.innerHTML = ''; }
+    if (bodyEl) {
+      bodyEl.innerHTML = '<div class="pi-wiki-empty">' + esc(msg) + '</div>' +
+        (showRetry ? '<button type="button" class="pi-wiki-retry" id="placeInfoRetryBtn">↻ 重新查詢</button>' : '');
+    }
+    renderPlaceInfoLinks(placeInfoCurrentRec, null);
+  }
+
+  async function loadWikiSummaryForCandidate(cand, seq) {
+    if (!cand || !cand.pageid) return;
+    const sumKey = 'page:' + cand.pageid;
+    const cached = getWikiCache(sumKey);
+    if (cached) {
+      if (seq !== placeInfoReqSeq) return;
+      placeInfoActivePageId = cand.pageid;
+      renderPlaceInfoWikiCard(Object.assign({}, cached, { isNearby: !!cand.isNearby, dist: cand.dist }));
+      return;
+    }
+    const bodyEl = $('placeInfoWikiBody');
+    if (bodyEl) bodyEl.innerHTML = '<div class="pi-wiki-empty">正在讀取「' + esc(cand.title) + '」摘要…</div>';
+
+    abortPlaceInfoWikiFetch();
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    placeInfoAbortCtrl = ctrl;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, WIKI_TIMEOUT_MS) : null;
+    try {
+      const json = await fetchWikiApiJson({
+        pageids: String(cand.pageid),
+        prop: 'extracts|pageimages|info',
+        inprop: 'url',
+        exintro: '1',
+        explaintext: '1',
+        exchars: '450',
+        piprop: 'thumbnail',
+        pithumbsize: '480',
+        redirects: '1'
+      }, ctrl ? ctrl.signal : undefined);
+      if (seq !== placeInfoReqSeq) return;
+      const pages = (json && json.query && json.query.pages) ? json.query.pages : {};
+      const page = pages[String(cand.pageid)] || Object.values(pages)[0];
+      if (!page || page.missing !== undefined) {
+        renderPlaceInfoEmpty('維基百科暫無「' + cand.title + '」的詳細摘要，可改用下方 Google 按鈕查看評價與資訊。', false);
+        return;
+      }
+      const title = String(page.title || cand.title || '').trim();
+      const zhTwUrl = title
+        ? ('https://zh.wikipedia.org/zh-tw/' + encodeURIComponent(title.replace(/\s+/g, '_')))
+        : (isSafeHttpsUrl(page.fullurl) ? page.fullurl : '');
+      const article = {
+        pageid: page.pageid || cand.pageid,
+        title,
+        extract: String(page.extract || '').trim(),
+        thumb: (page.thumbnail && isSafeHttpsUrl(page.thumbnail.source)) ? page.thumbnail.source : '',
+        url: zhTwUrl
+      };
+      setWikiCache(sumKey, article);
+      placeInfoActivePageId = article.pageid;
+      renderPlaceInfoWikiCard(Object.assign({}, article, { isNearby: !!cand.isNearby, dist: cand.dist }));
+    } catch (err) {
+      if (seq !== placeInfoReqSeq) return;
+      const isAbort = err && err.name === 'AbortError';
+      renderPlaceInfoEmpty(
+        isAbort
+          ? '查詢維基百科逾時，請稍後重試，或直接點下方按鈕查看 Google 評價。'
+          : '目前無法連線查詢維基百科（可能離線或網路受限），仍可點下方按鈕查看 Google 評價。',
+        true
+      );
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (placeInfoAbortCtrl === ctrl) placeInfoAbortCtrl = null;
+    }
+  }
+
+  function syncPlaceInfoResetBtn() {
+    const resetBtn = $('placeInfoWikiResetBtn');
+    if (!resetBtn) return;
+    resetBtn.style.display = placeInfoCustomQuery ? 'inline-flex' : 'none';
+  }
+
+  async function runPlaceInfoWikiLookup(rec, forceRefresh, overrideQuery) {
+    const modal = $('placeInfoModal');
+    if (!modal || !rec) return;
+    const seq = ++placeInfoReqSeq;
+    abortPlaceInfoWikiFetch();
+
+    const manualKw = typeof overrideQuery === 'string' ? overrideQuery.trim().slice(0, 60) : String(placeInfoCustomQuery || '').trim().slice(0, 60);
+    const isManualSearch = !!manualKw;
+    const cleanName = isManualSearch ? manualKw : cleanPlaceNameForWiki(rec.note);
+    const valid = hasValidCoords(rec.lat, rec.lng);
+    const lat = valid ? Number(rec.lat) : 0;
+    const lng = valid ? Number(rec.lng) : 0;
+    const lookupKey = 'lookup:' + (isManualSearch ? 'manual:' : 'auto:') + cleanName + '|' + (valid ? (lat.toFixed(3) + ',' + lng.toFixed(3)) : 'nocoord');
+    renderPlaceInfoLinks(rec, null);
+
+    if (!forceRefresh) {
+      const cached = getWikiCache(lookupKey);
+      if (cached) {
+        if (seq !== placeInfoReqSeq) return;
+        placeInfoCandidates = cached.candidates || [];
+        if (cached.article) {
+          placeInfoActivePageId = cached.article.pageid;
+          renderPlaceInfoWikiCard(cached.article);
+        } else {
+          renderPlaceInfoEmpty(cached.emptyMsg || '維基百科目前查無此地點簡介，歡迎直接點下方按鈕查看 Google 真實評價與推薦！', false);
+        }
+        return;
+      }
+    }
+
+    const bodyEl = $('placeInfoWikiBody');
+    const badgeEl = $('placeInfoWikiBadge');
+    const relWrap = $('placeInfoRelatedWrap');
+    if (badgeEl) badgeEl.style.display = 'none';
+    if (relWrap) { relWrap.style.display = 'none'; relWrap.innerHTML = ''; }
+    if (bodyEl) bodyEl.innerHTML = '<div class="pi-wiki-empty">正在搜尋繁體中文維基百科簡介…</div>';
+
+    if (!cleanName && !valid) {
+      renderPlaceInfoEmpty('此筆紀錄缺少名稱與座標，無法查詢維基百科。', false);
+      return;
+    }
+
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    placeInfoAbortCtrl = ctrl;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, WIKI_TIMEOUT_MS) : null;
+
+    try {
+      let candidates = [];
+      let usedNearby = false;
+
+      if (cleanName) {
+        const srJson = await fetchWikiApiJson({
+          list: 'search',
+          srsearch: cleanName,
+          srlimit: '5',
+          srnamespace: '0'
+        }, ctrl ? ctrl.signal : undefined);
+        if (seq !== placeInfoReqSeq) return;
+        const hits = (srJson && srJson.query && Array.isArray(srJson.query.search)) ? srJson.query.search : [];
+        candidates = hits.map(h => ({
+          pageid: h.pageid,
+          title: String(h.title || '').trim(),
+          score: scoreWikiTitleMatch(h.title, cleanName),
+          isNearby: false,
+          dist: NaN
+        })).sort((a, b) => b.score - a.score);
+        // 自動查詢時若名稱匹配分數過低且有座標，改以座標鄰近地標補查；手動輸入則尊重使用者關鍵字
+        if (!isManualSearch && candidates.length && candidates[0].score < 60 && valid) {
+          candidates = [];
+        }
+      }
+
+      if (!candidates.length && !isManualSearch && valid) {
+        const geoJson = await fetchWikiApiJson({
+          list: 'geosearch',
+          gscoord: lat.toFixed(6) + '|' + lng.toFixed(6),
+          gsradius: '1200',
+          gslimit: '5'
+        }, ctrl ? ctrl.signal : undefined);
+        if (seq !== placeInfoReqSeq) return;
+        const geoHits = (geoJson && geoJson.query && Array.isArray(geoJson.query.geosearch)) ? geoJson.query.geosearch : [];
+        if (geoHits.length) {
+          usedNearby = true;
+          candidates = geoHits.map(g => ({
+            pageid: g.pageid,
+            title: String(g.title || '').trim(),
+            score: 0,
+            isNearby: true,
+            dist: Number(g.dist)
+          }));
+        }
+      }
+
+      if (!candidates.length) {
+        const emptyMsg = cleanName
+          ? ('維基百科尚未收錄「' + cleanName + '」（巷口小店或私人地點常見此情況）。您可以直接點下方按鈕查看 Google 真實評論與推薦！')
+          : '此座標周邊 1.2 公里內暫無維基百科條目，您可以直接點下方按鈕查看 Google 真實評論與推薦！';
+        setWikiCache(lookupKey, { candidates: [], article: null, emptyMsg });
+        renderPlaceInfoEmpty(emptyMsg, false);
+        return;
+      }
+
+      placeInfoCandidates = candidates;
+      const top = candidates[0];
+      const pageJson = await fetchWikiApiJson({
+        pageids: String(top.pageid),
+        prop: 'extracts|pageimages|info',
+        inprop: 'url',
+        exintro: '1',
+        explaintext: '1',
+        exchars: '450',
+        piprop: 'thumbnail',
+        pithumbsize: '480',
+        redirects: '1'
+      }, ctrl ? ctrl.signal : undefined);
+      if (seq !== placeInfoReqSeq) return;
+      const pages = (pageJson && pageJson.query && pageJson.query.pages) ? pageJson.query.pages : {};
+      const page = pages[String(top.pageid)] || Object.values(pages)[0];
+      if (!page || page.missing !== undefined) {
+        const emptyMsg = '維基百科暫無此地點摘要，歡迎直接點下方按鈕查看 Google 真實評價與推薦！';
+        setWikiCache(lookupKey, { candidates: [], article: null, emptyMsg });
+        renderPlaceInfoEmpty(emptyMsg, false);
+        return;
+      }
+      const title = String(page.title || top.title || '').trim();
+      const zhTwUrl = title
+        ? ('https://zh.wikipedia.org/zh-tw/' + encodeURIComponent(title.replace(/\s+/g, '_')))
+        : (isSafeHttpsUrl(page.fullurl) ? page.fullurl : '');
+      const article = {
+        pageid: page.pageid || top.pageid,
+        title,
+        extract: String(page.extract || '').trim(),
+        thumb: (page.thumbnail && isSafeHttpsUrl(page.thumbnail.source)) ? page.thumbnail.source : '',
+        url: zhTwUrl,
+        isNearby: usedNearby || !!top.isNearby,
+        dist: top.dist
+      };
+      setWikiCache('page:' + article.pageid, {
+        pageid: article.pageid,
+        title: article.title,
+        extract: article.extract,
+        thumb: article.thumb,
+        url: article.url
+      });
+      setWikiCache(lookupKey, { candidates, article, emptyMsg: '' });
+      placeInfoActivePageId = article.pageid;
+      renderPlaceInfoWikiCard(article);
+    } catch (err) {
+      if (seq !== placeInfoReqSeq) return;
+      const isAbort = err && err.name === 'AbortError';
+      renderPlaceInfoEmpty(
+        isAbort
+          ? '查詢維基百科逾時，請稍後重試，或直接點下方按鈕查看 Google 評價與推薦。'
+          : '目前無法連線查詢維基百科（可能離線或網路受限），仍可點下方按鈕查看 Google 真實評價。',
+        true
+      );
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (placeInfoAbortCtrl === ctrl) placeInfoAbortCtrl = null;
+    }
+  }
+
+  function openPlaceInfoModal(rec) {
+    const modal = $('placeInfoModal');
+    if (!modal || !rec) return;
+    placeInfoCurrentRec = rec;
+    placeInfoCandidates = [];
+    placeInfoActivePageId = null;
+    placeInfoCustomQuery = '';
+    const qInput = $('placeInfoWikiQueryInput');
+    if (qInput) {
+      qInput.value = cleanPlaceNameForWiki(rec.note) || String(rec.note || '').trim().slice(0, 60);
+    }
+    syncPlaceInfoResetBtn();
+
+    const st = getTagStyle(rec.tag || '行程');
+    const titleEl = $('placeInfoTitle');
+    const subEl = $('placeInfoSub');
+    if (titleEl) titleEl.textContent = st.icon + ' ' + String(rec.note || '未命名地點');
+    const cleanAddr = (typeof getCleanRecordAddress === 'function')
+      ? String(getCleanRecordAddress(rec) || '').trim()
+      : String(rec.address || '').trim();
+    const valid = hasValidCoords(rec.lat, rec.lng);
+    const coordTxt = valid ? (Number(rec.lat).toFixed(5) + ', ' + Number(rec.lng).toFixed(5)) : '尚無座標';
+    const subParts = [];
+    if (cleanAddr && !cleanAddr.startsWith('（')) subParts.push(cleanAddr);
+    subParts.push(coordTxt);
+    if (rec.parkSlot) subParts.push('🅿️ ' + rec.parkSlot);
+    if (subEl) subEl.textContent = subParts.join(' · ');
+
+    renderPlaceInfoLinks(rec, null);
+    modal.classList.add('show');
+    runPlaceInfoWikiLookup(rec, false);
+  }
+
+  bindModalDismiss('placeInfoModal', 'closePlaceInfoBtn', 'placeInfoCloseFootBtn', () => {
+    placeInfoReqSeq += 1;
+    abortPlaceInfoWikiFetch();
+  });
+  onEl('placeInfoWikiForm', 'submit', e => {
+    e.preventDefault();
+    if (!placeInfoCurrentRec) return;
+    const qInput = $('placeInfoWikiQueryInput');
+    const kw = qInput ? String(qInput.value || '').trim().slice(0, 60) : '';
+    const autoName = cleanPlaceNameForWiki(placeInfoCurrentRec.note);
+    if (!kw) {
+      placeInfoCustomQuery = '';
+      if (qInput) qInput.value = autoName;
+      syncPlaceInfoResetBtn();
+      runPlaceInfoWikiLookup(placeInfoCurrentRec, true, '');
+      return;
+    }
+    placeInfoCustomQuery = (kw === autoName) ? '' : kw;
+    syncPlaceInfoResetBtn();
+    runPlaceInfoWikiLookup(placeInfoCurrentRec, true, kw);
+  });
+  onEl('placeInfoWikiResetBtn', 'click', () => {
+    if (!placeInfoCurrentRec) return;
+    placeInfoCustomQuery = '';
+    const qInput = $('placeInfoWikiQueryInput');
+    if (qInput) {
+      qInput.value = cleanPlaceNameForWiki(placeInfoCurrentRec.note) || String(placeInfoCurrentRec.note || '').trim().slice(0, 60);
+    }
+    syncPlaceInfoResetBtn();
+    runPlaceInfoWikiLookup(placeInfoCurrentRec, false, '');
+  });
+  onEl('placeInfoModal', 'click', e => {
+    const retryBtn = e.target.closest('#placeInfoRetryBtn');
+    if (retryBtn && placeInfoCurrentRec) {
+      runPlaceInfoWikiLookup(placeInfoCurrentRec, true, placeInfoCustomQuery || undefined);
+      return;
+    }
+    const chip = e.target.closest('[data-pi-pageid]');
+    if (chip) {
+      const pid = chip.getAttribute('data-pi-pageid');
+      const cand = placeInfoCandidates.find(c => String(c.pageid) === String(pid));
+      if (cand) loadWikiSummaryForCandidate(cand, placeInfoReqSeq);
+    }
+  });
+
+  // v8.56：對外提供唯讀與共用生命週期橋接，供同檔內 wx2 天氣模組使用（支援純 IDB 模式、快取版本、寫入錯誤提示與統一 Escape 清理）
+  window.__nticeBridge = {
+    getSavedLocationsVersion: () => weatherSavedVer,
+    getWeatherSavedLocations: () => {
+      const list = Array.isArray(state.locations) ? state.locations : [];
+      const out = [];
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i];
+        if (!it || it.archived || it.cloudSynced) continue;
+        if (!hasValidCoords(it.lat, it.lng)) continue;
+        out.push({
+          id: String(it.id || ''),
+          note: String(it.note || '未命名地點').trim(),
+          address: String(it.address || '').trim(),
+          lat: Number(it.lat),
+          lng: Number(it.lng)
+        });
+      }
+      return out;
+    },
+    onSavedLocationsChanged: fn => {
+      if (typeof fn === 'function') weatherSavedListeners.push(fn);
+    },
+    warnStorageWriteFailure: () => {
+      if (typeof warnStorageWriteFailure === 'function') warnStorageWriteFailure();
+    },
+    openConfirmModal: opts => {
+      if (typeof openConfirmModal === 'function') openConfirmModal(opts);
+      else if (opts && typeof opts.onConfirm === 'function') opts.onConfirm();
+    },
+    registerExternalModalCleanup: (modalEl, onDismiss) => {
+      if (modalEl && typeof onDismiss === 'function') {
+        modalCleanupHandlers.push({ modalEl, onDismiss });
+      }
+    },
+    openPlaceInfoModal: rec => openPlaceInfoModal(rec)
+  };
+
   if (!_hasDoneOnboarding && !_hasExistingSavedData) {
     openOnboardingModal();
   } else if (settings.autoFetchGpsOnBoot !== false && navigator.geolocation) {
@@ -33578,6 +34797,10 @@ ${incomingApiUrl}
       <button type="button" id="wx2TabSlot2" class="wx2-slot-tab" data-wx2-slot="2" role="tab">＋ 組 3</button>
     </div>
     <div id="wx2UnusedNote" class="wx2-unused-note" style="display:none;">此組目前未使用，已於記位置頁隱藏。選擇地點或填入座標後按「啟用並儲存」即可顯示。</div>
+    <div class="wx2-import-tip">
+      <span>💡 也可從「已儲存紀錄」點 ⛅ 直接導入（最多 3 組）</span>
+      <button type="button" id="wx2GoListBtn" class="wx2-link-btn">前往挑選 ↗</button>
+    </div>
     <div class="wx2-mode-grid" role="group" aria-label="位置來源">
       <button type="button" class="wx2-mode-btn" data-wx2-mode="saved">📌 已儲存地點</button>
       <button type="button" class="wx2-mode-btn" data-wx2-mode="manual">✏️ 自訂座標</button>
@@ -33599,7 +34822,9 @@ ${incomingApiUrl}
       </div>
       <div id="wx2ModalStatus" class="wx2-status" role="status" aria-live="polite"></div>
       <div class="wx2-modal-foot">
-        <button type="button" id="wx2DisableSlotBtn" class="wx2-btn wx2-btn-danger">停用並隱藏</button>
+        <div class="wx2-modal-foot-left">
+          <button type="button" id="wx2DisableSlotBtn" class="wx2-btn wx2-btn-danger" title="僅清除目前選中組別的設定與該組未被共用的快取">🧹 清除此組</button>
+        </div>
         <div class="wx2-modal-foot-right">
           <button type="button" id="wx2CancelBtn" class="wx2-btn">取消</button>
           <button type="submit" id="wx2SaveBtn" class="wx2-btn wx2-btn-primary">儲存設定</button>
@@ -33607,6 +34832,23 @@ ${incomingApiUrl}
       </div>
     </form>
   </div>
+</div>
+<div id="wx2ReplaceModal" class="wx2-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wx2ReplaceTitle">
+  <div class="wx2-modal" style="max-width:380px;">
+    <div class="wx2-modal-head">
+      <h2 id="wx2ReplaceTitle" class="wx2-modal-title">⛅ 選擇要取代的天氣組別</h2>
+      <button type="button" id="wx2ReplaceCloseBtn" class="wx2-btn" aria-label="關閉">✕</button>
+    </div>
+    <div id="wx2ReplaceDesc" class="wx2-hint" style="margin-top:0;">目前已啟用 3 組天氣位置，請選擇要替換哪一組：</div>
+    <div id="wx2ReplaceList" class="wx2-replace-list"></div>
+    <div class="wx2-modal-foot" style="justify-content:flex-end;">
+      <button type="button" id="wx2ReplaceCancelBtn" class="wx2-btn">取消</button>
+    </div>
+  </div>
+</div>
+<div id="wx2Toast" class="wx2-toast" role="status" aria-live="polite">
+  <span id="wx2ToastMsg"></span>
+  <button type="button" id="wx2ToastAct" class="wx2-toast-act" style="display:none;">前往查看</button>
 </div>
 <script>
 (() => {
@@ -33617,6 +34859,8 @@ ${incomingApiUrl}
     const SAVED_KEY = 'saved_locations_v2';
     const MAX_SLOTS = 3;
     const CACHE_TTL_MS = 20 * 60 * 1000;
+    const CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+    const CACHE_MAX_ENTRIES = 30;
     const FETCH_TIMEOUT_MS = 7000;
     const CWA_WARN_URL = 'https://www.cwa.gov.tw/V8/C/P/Warning/FIFOWS.html';
 
@@ -33647,8 +34891,8 @@ ${incomingApiUrl}
     };
 
     const DEFAULT_SLOTS = [
-      { enabled: true, mode: 'manual', label: '台北市', lat: 25.0330, lng: 121.5654, savedId: '', savedName: '' },
-      { enabled: true, mode: 'manual', label: '高雄市', lat: 22.6273, lng: 120.3014, savedId: '', savedName: '' },
+      { enabled: false, mode: 'manual', label: '', lat: null, lng: null, savedId: '', savedName: '' },
+      { enabled: false, mode: 'manual', label: '', lat: null, lng: null, savedId: '', savedName: '' },
       { enabled: false, mode: 'manual', label: '', lat: null, lng: null, savedId: '', savedName: '' }
     ];
 
@@ -33678,6 +34922,17 @@ ${incomingApiUrl}
     ];
     const paneSaved = document.getElementById('wx2PaneSaved');
     const paneManual = document.getElementById('wx2PaneManual');
+    const goListBtn = document.getElementById('wx2GoListBtn');
+    const replaceModal = document.getElementById('wx2ReplaceModal');
+    const replaceDesc = document.getElementById('wx2ReplaceDesc');
+    const replaceList = document.getElementById('wx2ReplaceList');
+    const replaceCloseBtn = document.getElementById('wx2ReplaceCloseBtn');
+    const replaceCancelBtn = document.getElementById('wx2ReplaceCancelBtn');
+    const toastEl = document.getElementById('wx2Toast');
+    const toastMsgEl = document.getElementById('wx2ToastMsg');
+    const toastActEl = document.getElementById('wx2ToastAct');
+    let pendingImportRec = null;
+    let toastTimer = null;
 
     let slots = loadSlots();
     let cache = loadCache();
@@ -33687,6 +34942,16 @@ ${incomingApiUrl}
     let editingSlot = 0;
     let editingMode = 'saved';
     let inflight = [false, false, false];
+    let slotAborts = [null, null, null];
+    let lastPanelVisible = null;
+    let lastStorageWarnTs = 0;
+    let queuedCardSyncTimer = null;
+    let clearSlotArmedTimer = null;
+    let clearSlotArmedIdx = -1;
+    let savedCacheBridgeVer = -1;
+    let savedCacheRawLs = null;
+    let savedCacheList = [];
+    let savedCacheById = Object.create(null);
 
     function emptyState() {
       return { loading: false, error: '', data: null, coords: null };
@@ -33730,10 +34995,37 @@ ${incomingApiUrl}
       }
     }
 
+    function notifyWxStorageFailure(actionLabel) {
+      const now = Date.now();
+      if (now - lastStorageWarnTs < 10000) return;
+      lastStorageWarnTs = now;
+      try {
+        const b = window.__nticeBridge;
+        if (b && typeof b.warnStorageWriteFailure === 'function') b.warnStorageWriteFailure();
+      } catch (e) {}
+      try {
+        showWxToast('⚠️ 瀏覽器儲存空間已滿或受限，' + (actionLabel || '天氣設定') + '未能寫入', false);
+      } catch (e) {}
+    }
+
     function writeJsonStorage(key, val) {
       try {
         window.localStorage.setItem(key, JSON.stringify(val));
-      } catch (e) { /* storage full or restricted */ }
+        return true;
+      } catch (e) {
+        notifyWxStorageFailure('天氣設定');
+        return false;
+      }
+    }
+
+    function removeStorageKey(key) {
+      try {
+        window.localStorage.removeItem(key);
+        return true;
+      } catch (e) {
+        notifyWxStorageFailure('清除天氣快取');
+        return false;
+      }
     }
 
     function normalizeSlot(raw, fallback) {
@@ -33778,16 +35070,64 @@ ${incomingApiUrl}
       return DEFAULT_SLOTS.map(s => Object.assign({}, s));
     }
 
+    function hasSlotAnyData(slot) {
+      if (!slot) return false;
+      return !!(slot.enabled || validCoord(slot.lat, slot.lng) || String(slot.label || '').trim() || String(slot.savedId || '').trim());
+    }
+
+    function pruneWeatherCache(rawObj) {
+      const src = rawObj && typeof rawObj === 'object' ? rawObj : {};
+      const now = Date.now();
+      const validEntries = [];
+      let changed = false;
+      const keys = Object.keys(src);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const ent = src[k];
+        const fetchedAt = ent && ent.data ? Number(ent.data.fetchedAt) : NaN;
+        if (!ent || !ent.data || !Number.isFinite(fetchedAt) || (now - fetchedAt > CACHE_MAX_AGE_MS)) {
+          changed = true;
+          continue;
+        }
+        validEntries.push({ key: k, ent, fetchedAt });
+      }
+      if (validEntries.length > CACHE_MAX_ENTRIES) {
+        validEntries.sort((a, b) => b.fetchedAt - a.fetchedAt);
+        validEntries.length = CACHE_MAX_ENTRIES;
+        changed = true;
+      }
+      const next = {};
+      for (let i = 0; i < validEntries.length; i++) {
+        next[validEntries[i].key] = validEntries[i].ent;
+      }
+      return { cache: next, changed };
+    }
+
     function saveSlots() {
+      if (!slots.some(hasSlotAnyData)) {
+        removeStorageKey(SLOTS_KEY);
+        return;
+      }
       writeJsonStorage(SLOTS_KEY, slots);
     }
 
     function loadCache() {
       const raw = readJsonStorage(CACHE_KEY, {});
-      return raw && typeof raw === 'object' ? raw : {};
+      const res = pruneWeatherCache(raw);
+      if (res.changed) {
+        if (Object.keys(res.cache).length === 0) removeStorageKey(CACHE_KEY);
+        else writeJsonStorage(CACHE_KEY, res.cache);
+      }
+      return res.cache;
     }
 
     function saveCache() {
+      const res = pruneWeatherCache(cache);
+      cache = res.cache;
+      if (Object.keys(cache).length === 0) {
+        removeStorageKey(CACHE_KEY);
+        return;
+      }
       writeJsonStorage(CACHE_KEY, cache);
     }
 
@@ -33795,16 +35135,65 @@ ${incomingApiUrl}
       return Number(lat).toFixed(2) + ',' + Number(lng).toFixed(2);
     }
 
+    function rebuildSavedById(list) {
+      const map = Object.create(null);
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i];
+        if (it && it.id) map[it.id] = it;
+      }
+      return map;
+    }
+
+    // v8.56：優先透過主程式記憶體橋接讀取（支援純 IndexedDB 模式），並依版本快取避免重複 JSON.parse
+    function getSavedLocationsSnapshot() {
+      const b = window.__nticeBridge;
+      if (b && typeof b.getWeatherSavedLocations === 'function' && typeof b.getSavedLocationsVersion === 'function') {
+        const ver = b.getSavedLocationsVersion();
+        if (ver !== savedCacheBridgeVer) {
+          const list = b.getWeatherSavedLocations();
+          savedCacheList = Array.isArray(list) ? list : [];
+          savedCacheById = rebuildSavedById(savedCacheList);
+          savedCacheBridgeVer = ver;
+        }
+        return { list: savedCacheList, byId: savedCacheById };
+      }
+      try {
+        const raw = window.localStorage.getItem(SAVED_KEY);
+        if (raw === savedCacheRawLs) {
+          return { list: savedCacheList, byId: savedCacheById };
+        }
+        savedCacheRawLs = raw;
+        if (!raw) {
+          savedCacheList = [];
+          savedCacheById = Object.create(null);
+          return { list: savedCacheList, byId: savedCacheById };
+        }
+        const parsed = JSON.parse(raw);
+        // 若主程式處於純 IDB 指標模式（{ __idb: true }）則安全回傳空陣列不報錯
+        if (!Array.isArray(parsed)) {
+          savedCacheList = [];
+          savedCacheById = Object.create(null);
+          return { list: savedCacheList, byId: savedCacheById };
+        }
+        savedCacheList = parsed
+          .filter(it => it && !it.archived && !it.cloudSynced && validCoord(it.lat, it.lng))
+          .map(it => ({
+            id: String(it.id || ''),
+            note: String(it.note || '未命名地點').trim(),
+            address: String(it.address || '').trim(),
+            lat: Number(it.lat),
+            lng: Number(it.lng)
+          }));
+        savedCacheById = rebuildSavedById(savedCacheList);
+      } catch (e) {
+        savedCacheList = [];
+        savedCacheById = Object.create(null);
+      }
+      return { list: savedCacheList, byId: savedCacheById };
+    }
+
     function getSavedLocations() {
-      const arr = readJsonStorage(SAVED_KEY, []);
-      if (!Array.isArray(arr)) return [];
-      return arr.filter(it => it && validCoord(it.lat, it.lng)).map(it => ({
-        id: String(it.id || ''),
-        note: String(it.note || '未命名地點').trim(),
-        address: String(it.address || '').trim(),
-        lat: Number(it.lat),
-        lng: Number(it.lng)
-      }));
+      return getSavedLocationsSnapshot().list;
     }
 
     function getSlotDisplayName(slot, idx) {
@@ -33817,8 +35206,11 @@ ${incomingApiUrl}
     }
 
     function getSlotSourceLabel(slot) {
-      if (slot.mode === 'saved') return '已儲存地點';
-      return '座標 ' + (validCoord(slot.lat, slot.lng) ? Number(slot.lat).toFixed(4) + ', ' + Number(slot.lng).toFixed(4) : '--');
+      const coordTxt = validCoord(slot.lat, slot.lng)
+        ? (Number(slot.lat).toFixed(4) + ', ' + Number(slot.lng).toFixed(4))
+        : '--';
+      if (slot.mode === 'saved') return '已儲存地點 · ' + coordTxt;
+      return '座標 ' + coordTxt;
     }
 
     function wmoInfo(code, isDay) {
@@ -33864,7 +35256,7 @@ ${incomingApiUrl}
     function fmtMm(v) {
       const n = Number(v) || 0;
       if (n <= 0) return '0';
-      return n < 10 ? n.toFixed(1).replace(/.0$/, '') : String(Math.round(n));
+      return n < 10 ? n.toFixed(1).replace(/\.0$/, '') : String(Math.round(n));
     }
 
     function fmtClock(ts) {
@@ -33993,8 +35385,10 @@ ${incomingApiUrl}
 
     function syncVisibility(triggerFetch) {
       const vis = isPanelVisible();
+      const becameVisible = (lastPanelVisible === false && vis) || (lastPanelVisible === null && vis);
+      lastPanelVisible = vis;
       panel.classList.toggle('wx2-visible', vis);
-      if (vis && triggerFetch) {
+      if (vis && triggerFetch && becameVisible) {
         refreshAllSlots(false);
       }
     }
@@ -34080,7 +35474,25 @@ ${incomingApiUrl}
       };
     }
 
-    async function fetchWeatherByCoords(lat, lng, force) {
+    function abortSlotFetch(idx) {
+      const ctrl = slotAborts[idx];
+      if (ctrl) {
+        slotAborts[idx] = null;
+        try { ctrl.abort(); } catch (e) {}
+      }
+    }
+
+    function abortAllWeatherFetches() {
+      for (let i = 0; i < MAX_SLOTS; i++) {
+        abortSlotFetch(i);
+        inflight[i] = false;
+        if (slotStates[i] && slotStates[i].loading) {
+          slotStates[i].loading = false;
+        }
+      }
+    }
+
+    async function fetchWeatherByCoords(lat, lng, force, slotIdx) {
       const ck = coordCacheKey(lat, lng);
       const cached = cache[ck];
       if (!force && cached && cached.data && (Date.now() - Number(cached.data.fetchedAt || 0) < CACHE_TTL_MS)) {
@@ -34097,7 +35509,12 @@ ${incomingApiUrl}
 
       const hasAbort = typeof AbortController === 'function';
       const ctrl = hasAbort ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, FETCH_TIMEOUT_MS) : null;
+      let timedOut = false;
+      if (typeof slotIdx === 'number' && slotIdx >= 0 && slotIdx < MAX_SLOTS) {
+        abortSlotFetch(slotIdx);
+        slotAborts[slotIdx] = ctrl;
+      }
+      const timer = ctrl ? setTimeout(() => { timedOut = true; try { ctrl.abort(); } catch (e) {} }, FETCH_TIMEOUT_MS) : null;
       try {
         const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -34107,12 +35524,20 @@ ${incomingApiUrl}
         saveCache();
         return { data, stale: false };
       } catch (e) {
+        if (e && e.name === 'AbortError' && !timedOut) {
+          const abErr = new Error('aborted');
+          abErr.isUserAbort = true;
+          throw abErr;
+        }
         if (cached && cached.data) {
           return { data: cached.data, stale: true, errText: '離線顯示快取' };
         }
         throw new Error(e && e.name === 'AbortError' ? '連線逾時' : '暫無法連線取得天氣');
       } finally {
         if (timer) clearTimeout(timer);
+        if (typeof slotIdx === 'number' && slotAborts[slotIdx] === ctrl) {
+          slotAborts[slotIdx] = null;
+        }
       }
     }
 
@@ -34132,7 +35557,7 @@ ${incomingApiUrl}
       try {
         if (!validCoord(slot.lat, slot.lng)) throw new Error('座標無效，請點設定重新選擇');
         const coords = { lat: Number(slot.lat), lng: Number(slot.lng) };
-        const result = await fetchWeatherByCoords(coords.lat, coords.lng, force);
+        const result = await fetchWeatherByCoords(coords.lat, coords.lng, force, idx);
         slotStates[idx] = {
           loading: false,
           error: result.stale ? (result.errText || '顯示快取') : '',
@@ -34140,12 +35565,16 @@ ${incomingApiUrl}
           coords
         };
       } catch (err) {
-        slotStates[idx] = {
-          loading: false,
-          error: (err && err.message) ? String(err.message) : '無法取得天氣',
-          data: slotStates[idx].data,
-          coords: slotStates[idx].coords
-        };
+        if (err && err.isUserAbort) {
+          slotStates[idx].loading = false;
+        } else {
+          slotStates[idx] = {
+            loading: false,
+            error: (err && err.message) ? String(err.message) : '無法取得天氣',
+            data: slotStates[idx].data,
+            coords: slotStates[idx].coords
+          };
+        }
       } finally {
         inflight[idx] = false;
         render();
@@ -34187,7 +35616,7 @@ ${incomingApiUrl}
         slotGrid.setAttribute('data-day-mode', 'now');
         slotGrid.innerHTML =
           '<div class="wx2-slot is-empty">' +
-          '<button type="button" class="wx2-empty-btn" data-wx2-open-edit="0">＋ 新增天氣位置</button>' +
+          '<button type="button" class="wx2-empty-btn" data-wx2-open-edit="0">＋ 點此或從已儲存紀錄導入天氣位置</button>' +
           '</div>';
         return;
       }
@@ -34293,6 +35722,7 @@ ${incomingApiUrl}
         '<button type="button" class="wx2-btn" data-wx2-refresh="' + idx + '">↻ 更新</button>' +
         '<button type="button" class="wx2-btn" data-wx2-open-edit="' + idx + '">⚙️ 換位置</button>' +
         (unusedIdx >= 0 ? '<button type="button" class="wx2-btn" data-wx2-open-edit="' + unusedIdx + '">＋ 新增組 ' + (unusedIdx + 1) + '</button>' : '') +
+        '<button type="button" class="wx2-btn wx2-btn-danger-ghost" data-wx2-clear-slot="' + idx + '" title="僅清除組 ' + (idx + 1) + ' 的設定與未被共用的快取">🧹 清除此組</button>' +
         '<button type="button" class="wx2-btn" data-wx2-close-drawer="1">收合 ▴</button>' +
         '</div></div>';
 
@@ -34354,6 +35784,15 @@ ${incomingApiUrl}
         body += '</div>';
       }
 
+      if (unusedIdx >= 0) {
+        const rem = slots.filter(s => !s || !s.enabled).length;
+        body +=
+          '<div class="wx2-drawer-import-hint">' +
+          '<span>💡 也可至「已儲存紀錄」按 ⛅ 直接導入（尚可加 ' + rem + ' 組）</span>' +
+          '<button type="button" class="wx2-link-btn" data-wx2-go-list="1">前往挑選 ↗</button>' +
+          '</div>';
+      }
+
       body +=
         '<div class="wx2-drawer-foot">' +
         '<span>' + (st.data ? ('更新於 ' + esc(fmtClock(st.data.fetchedAt)) + (st.error ? '（' + esc(st.error) + '）' : ' · Open-Meteo')) : 'Open-Meteo 即時預報') + '</span>' +
@@ -34368,6 +35807,7 @@ ${incomingApiUrl}
     function render() {
       renderSlots();
       renderDrawer();
+      try { if (typeof syncSavedCardButtons === 'function') syncSavedCardButtons(); } catch (e) {}
     }
 
     function setModalStatus(msg, ok) {
@@ -34426,18 +35866,90 @@ ${incomingApiUrl}
         ? (Number(slot.lat).toFixed(6) + ', ' + Number(slot.lng).toFixed(6))
         : '';
       labelInput.value = slot.label || '';
-      disableBtn.style.display = slot.enabled ? 'inline-flex' : 'none';
+      resetClearSlotBtnArm();
+      disableBtn.style.display = hasSlotAnyData(slot) ? 'inline-flex' : 'none';
+      disableBtn.textContent = '🧹 清除組 ' + (editingSlot + 1);
       saveBtn.textContent = slot.enabled ? '儲存設定' : '啟用並儲存';
       applyModalMode(slot.mode === 'saved' ? 'saved' : 'manual');
     }
 
+    function resetClearSlotBtnArm() {
+      if (clearSlotArmedTimer) { clearTimeout(clearSlotArmedTimer); clearSlotArmedTimer = null; }
+      clearSlotArmedIdx = -1;
+      if (disableBtn) {
+        disableBtn.classList.remove('is-armed');
+        disableBtn.textContent = '🧹 清除組 ' + (editingSlot + 1);
+      }
+    }
+
+    function removeSlotCoordCacheIfUnused(oldSlot, skipIdx) {
+      if (!oldSlot || !validCoord(oldSlot.lat, oldSlot.lng)) return;
+      const ck = coordCacheKey(oldSlot.lat, oldSlot.lng);
+      const stillUsed = slots.some((s, i) => i !== skipIdx && s && s.enabled && validCoord(s.lat, s.lng) && coordCacheKey(s.lat, s.lng) === ck);
+      if (!stillUsed && cache && Object.prototype.hasOwnProperty.call(cache, ck)) {
+        delete cache[ck];
+        saveCache();
+      }
+    }
+
+    // v8.58：針對單一組別清除設定與未被共用的快取（保留其他組別與已儲存紀錄）
+    function performClearSingleSlot(idx) {
+      if (typeof idx !== 'number' || idx < 0 || idx >= MAX_SLOTS) return;
+      const prevSlot = slots[idx];
+      const dispName = getSlotDisplayName(prevSlot, idx);
+      abortSlotFetch(idx);
+      inflight[idx] = false;
+      slots[idx] = Object.assign({}, DEFAULT_SLOTS[idx]);
+      slotStates[idx] = emptyState();
+      if (activeDrawerSlot === idx) activeDrawerSlot = -1;
+      if (!slots.some(s => s && s.enabled)) selectedDay = 'now';
+      removeSlotCoordCacheIfUnused(prevSlot, idx);
+      saveSlots();
+      resetClearSlotBtnArm();
+      if (modal.classList.contains('is-open') && editingSlot === idx) {
+        closeModal();
+      }
+      render();
+      showWxToast('🧹 已清除組 ' + (idx + 1) + '（' + dispName + '）的天氣設定', false);
+    }
+
+    function requestClearSingleSlot(idx, fromModalBtn) {
+      if (typeof idx !== 'number' || idx < 0 || idx >= MAX_SLOTS) return;
+      const slot = slots[idx];
+      if (!hasSlotAnyData(slot)) return;
+      const dispName = getSlotDisplayName(slot, idx);
+      const b = window.__nticeBridge;
+      if (b && typeof b.openConfirmModal === 'function') {
+        b.openConfirmModal({
+          title: '🧹 清除單組天氣設定',
+          msg: '確定要清除「組 ' + (idx + 1) + '｜' + dispName + '」的天氣設定嗎？\n\n其他組別與已儲存地點紀錄皆會保留。',
+          cancelLabel: '取消',
+          confirmLabel: '清除此組',
+          onConfirm: () => performClearSingleSlot(idx)
+        });
+        return;
+      }
+      // 無主橋接時採用兩段點擊防呆，避免使用 window.confirm
+      if (fromModalBtn && disableBtn && clearSlotArmedIdx !== idx) {
+        clearSlotArmedIdx = idx;
+        disableBtn.classList.add('is-armed');
+        disableBtn.textContent = '再點一次確認清除';
+        if (clearSlotArmedTimer) clearTimeout(clearSlotArmedTimer);
+        clearSlotArmedTimer = setTimeout(resetClearSlotBtnArm, 4000);
+        return;
+      }
+      performClearSingleSlot(idx);
+    }
+
     function openModal(idx) {
+      resetClearSlotBtnArm();
       loadSlotIntoModal(idx);
       modal.classList.add('is-open');
       setTimeout(() => { try { labelInput.focus(); } catch (e) {} }, 20);
     }
 
     function closeModal() {
+      resetClearSlotBtnArm();
       modal.classList.remove('is-open');
     }
 
@@ -34487,6 +35999,15 @@ ${incomingApiUrl}
         refreshSlot(Number(refBtn.getAttribute('data-wx2-refresh')), true);
         return;
       }
+      if (e.target.closest('[data-wx2-go-list]')) {
+        goToSavedListTab();
+        return;
+      }
+      const clearBtn = e.target.closest('[data-wx2-clear-slot]');
+      if (clearBtn) {
+        requestClearSingleSlot(Number(clearBtn.getAttribute('data-wx2-clear-slot')), false);
+        return;
+      }
       const editBtn = e.target.closest('[data-wx2-open-edit]');
       if (editBtn) {
         openModal(Number(editBtn.getAttribute('data-wx2-open-edit')));
@@ -34513,12 +36034,7 @@ ${incomingApiUrl}
     cancelBtn.addEventListener('click', closeModal);
 
     disableBtn.addEventListener('click', () => {
-      slots[editingSlot] = Object.assign({}, slots[editingSlot], { enabled: false });
-      saveSlots();
-      if (activeDrawerSlot === editingSlot) activeDrawerSlot = -1;
-      slotStates[editingSlot] = emptyState();
-      render();
-      closeModal();
+      requestClearSingleSlot(editingSlot, true);
     });
 
     form.addEventListener('submit', e => {
@@ -34564,11 +36080,15 @@ ${incomingApiUrl}
       refreshSlot(editingSlot, true);
     });
 
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && modal.classList.contains('is-open')) {
-        closeModal();
-      }
-    });
+    if (window.__nticeBridge && typeof window.__nticeBridge.registerExternalModalCleanup === 'function') {
+      window.__nticeBridge.registerExternalModalCleanup(modal, closeModal);
+    } else {
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+          closeModal();
+        }
+      });
+    }
 
     if (typeof MutationObserver === 'function') {
       const obs = new MutationObserver(() => syncVisibility(true));
@@ -34586,6 +36106,230 @@ ${incomingApiUrl}
     if (modeBtn) {
       modeBtn.addEventListener('click', () => setTimeout(() => syncVisibility(true), 0));
     }
+
+    function switchToMainTab(pageId) {
+      try {
+        const tab = document.querySelector('.tab-btn[data-page="' + pageId + '"]');
+        if (tab && typeof tab.click === 'function') tab.click();
+      } catch (e) {}
+    }
+
+    function goToSavedListTab() {
+      closeModal();
+      closeReplaceModal();
+      switchToMainTab('page-list');
+    }
+
+    function showWxToast(msg, showGoRecord) {
+      if (!toastEl || !toastMsgEl) return;
+      toastMsgEl.textContent = msg || '';
+      if (toastActEl) {
+        toastActEl.style.display = showGoRecord ? 'inline-flex' : 'none';
+      }
+      toastEl.classList.add('is-open');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        try { toastEl.classList.remove('is-open'); } catch (e) {}
+      }, 3600);
+    }
+
+    function closeReplaceModal() {
+      pendingImportRec = null;
+      if (replaceModal) replaceModal.classList.remove('is-open');
+    }
+
+    function findExistingSlotForRec(rec) {
+      for (let i = 0; i < MAX_SLOTS; i++) {
+        const s = slots[i];
+        if (!s || !s.enabled) continue;
+        if (s.mode === 'saved' && s.savedId && rec.id && s.savedId === rec.id) return i;
+        if (validCoord(s.lat, s.lng) && Math.abs(s.lat - rec.lat) < 0.0001 && Math.abs(s.lng - rec.lng) < 0.0001) return i;
+      }
+      return -1;
+    }
+
+    function applyImportedRecToSlot(rec, idx) {
+      slots[idx] = {
+        enabled: true,
+        mode: 'saved',
+        label: '',
+        lat: Number(rec.lat),
+        lng: Number(rec.lng),
+        savedId: String(rec.id || ''),
+        savedName: String(rec.note || '未命名地點').trim().slice(0, 30)
+      };
+      saveSlots();
+      slotStates[idx] = emptyState();
+      render();
+      refreshSlot(idx, true);
+      showWxToast('✅ 已將「' + slots[idx].savedName + '」導入組 ' + (idx + 1) + ' 天氣', true);
+    }
+
+    function openReplaceModalForRec(rec) {
+      if (!replaceModal || !replaceList) return;
+      pendingImportRec = rec;
+      if (replaceDesc) {
+        replaceDesc.textContent = '要將「' + rec.note + '」取代哪一組天氣位置？';
+      }
+      let out = '';
+      for (let i = 0; i < MAX_SLOTS; i++) {
+        const nm = getSlotDisplayName(slots[i], i);
+        out +=
+          '<button type="button" class="wx2-replace-item" data-wx2-replace="' + i + '">' +
+          '<span>組 ' + (i + 1) + '｜' + esc(nm) + '</span>' +
+          '<span style="font-size:0.75rem;color:#1d4ed8;">取代 →</span>' +
+          '</button>';
+      }
+      replaceList.innerHTML = out;
+      replaceModal.classList.add('is-open');
+    }
+
+    function importSavedRecordById(recId) {
+      const list = getSavedLocations();
+      const rec = list.find(it => it.id === recId);
+      if (!rec) {
+        showWxToast('⚠️ 此地點尚無有效座標，無法導入天氣', false);
+        return;
+      }
+      const dupIdx = findExistingSlotForRec(rec);
+      if (dupIdx >= 0) {
+        showWxToast('ℹ️ 「' + rec.note + '」已在組 ' + (dupIdx + 1) + ' 天氣顯示中', true);
+        return;
+      }
+      const emptyIdx = findFirstUnusedSlot();
+      if (emptyIdx >= 0) {
+        applyImportedRecToSlot(rec, emptyIdx);
+        return;
+      }
+      openReplaceModalForRec(rec);
+    }
+
+    function syncSavedCardButtons() {
+      const listEl = document.getElementById('recordList');
+      if (!listEl || !listEl.querySelectorAll) return;
+      const byId = getSavedLocationsSnapshot().byId;
+
+      const cards = listEl.querySelectorAll('.record-item[data-id]');
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        const recId = card.getAttribute('data-id');
+        const topActs = card.querySelector ? card.querySelector('.record-top-acts') : null;
+        if (!recId || !topActs) continue;
+        const rec = byId[recId];
+        const existing = topActs.querySelector ? topActs.querySelector('[data-wx2-import-id]') : null;
+        if (!rec) {
+          if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+          continue;
+        }
+        const matchIdx = findExistingSlotForRec(rec);
+        let btn = existing;
+        if (!btn && document.createElement) {
+          btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'wx2-rec-btn';
+          btn.setAttribute('data-wx2-import-id', recId);
+          btn.textContent = '⛅';
+          topActs.insertBefore(btn, topActs.firstChild || null);
+        }
+        if (btn) {
+          btn.setAttribute('data-wx2-import-id', recId);
+          btn.classList.toggle('is-in-wx', matchIdx >= 0);
+          btn.setAttribute('title', matchIdx >= 0 ? ('已在組 ' + (matchIdx + 1) + ' 天氣顯示中') : '導入到記位置頁天氣');
+          btn.setAttribute('aria-label', matchIdx >= 0 ? ('已在組 ' + (matchIdx + 1) + ' 天氣顯示中') : ('將「' + rec.note + '」導入天氣'));
+        }
+      }
+    }
+
+    if (goListBtn) {
+      goListBtn.addEventListener('click', goToSavedListTab);
+    }
+    if (toastActEl) {
+      toastActEl.addEventListener('click', () => {
+        if (toastEl) toastEl.classList.remove('is-open');
+        switchToMainTab('page-record');
+      });
+    }
+    if (replaceCloseBtn) replaceCloseBtn.addEventListener('click', closeReplaceModal);
+    if (replaceCancelBtn) replaceCancelBtn.addEventListener('click', closeReplaceModal);
+    if (replaceModal) {
+      replaceModal.addEventListener('click', e => {
+        if (e.target === replaceModal) {
+          closeReplaceModal();
+          return;
+        }
+        const repBtn = e.target.closest('[data-wx2-replace]');
+        if (repBtn && pendingImportRec) {
+          const idx = Number(repBtn.getAttribute('data-wx2-replace'));
+          const rec = pendingImportRec;
+          closeReplaceModal();
+          applyImportedRecToSlot(rec, idx);
+        }
+      });
+    }
+
+    const recordListEl = document.getElementById('recordList');
+    if (recordListEl) {
+      // capture 階段攔截，避免誤觸卡片展開或選取模式
+      recordListEl.addEventListener('click', e => {
+        const btn = e.target && e.target.closest ? e.target.closest('[data-wx2-import-id]') : null;
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        importSavedRecordById(btn.getAttribute('data-wx2-import-id'));
+      }, true);
+      if (typeof MutationObserver === 'function') {
+        const listObs = new MutationObserver(() => {
+          if (queuedCardSyncTimer) return;
+          queuedCardSyncTimer = setTimeout(() => {
+            queuedCardSyncTimer = null;
+            syncSavedCardButtons();
+          }, 0);
+        });
+        listObs.observe(recordListEl, { childList: true });
+      }
+    }
+
+    if (window.__nticeBridge && typeof window.__nticeBridge.onSavedLocationsChanged === 'function') {
+      window.__nticeBridge.onSavedLocationsChanged(() => {
+        savedCacheBridgeVer = -1;
+        syncSavedCardButtons();
+      });
+    }
+
+    if (replaceModal) {
+      if (window.__nticeBridge && typeof window.__nticeBridge.registerExternalModalCleanup === 'function') {
+        window.__nticeBridge.registerExternalModalCleanup(replaceModal, closeReplaceModal);
+      } else {
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && replaceModal.classList.contains('is-open')) {
+            closeReplaceModal();
+          }
+        });
+      }
+    }
+
+    // v8.56：切至背景與離開頁面時取消進行中的天氣 fetch 與計時器；回前景時若可見再依快取判斷補更新
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        abortAllWeatherFetches();
+        if (queuedCardSyncTimer) { clearTimeout(queuedCardSyncTimer); queuedCardSyncTimer = null; }
+        return;
+      }
+      if (document.visibilityState === 'visible' && isPanelVisible()) {
+        refreshAllSlots(false);
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      abortAllWeatherFetches();
+      if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+      if (clearSlotArmedTimer) { clearTimeout(clearSlotArmedTimer); clearSlotArmedTimer = null; }
+      if (queuedCardSyncTimer) { clearTimeout(queuedCardSyncTimer); queuedCardSyncTimer = null; }
+    });
+    window.addEventListener('pageshow', e => {
+      if (e && e.persisted && isPanelVisible()) {
+        refreshAllSlots(false);
+      }
+    });
 
     render();
     syncVisibility(true);
