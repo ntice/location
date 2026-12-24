@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.64｜更新日期：2026-12-24｜由 v8.63 升級：全面優化「附近公廁」手機版操作動線：1) 改為「地圖優先」配置（將公廁面板移至地圖正下方），開啟公廁模式時自動隱藏無關的已儲存／路線橫幅，讓手機第一屏同時呈現互動地圖與清單；2) 地圖頂部中央新增浮動「🎯 搜此區公廁」膠囊按鈕（拖曳／縮放超過 120m 自動浮現，原地重排免來回捲動）；3) 重整公廁面板層級（主要篩選＋筆數徽章／搜尋＋一鍵收起清單／精簡輔助資訊與更新圖資列），修正小螢幕控制列多餘換行；4) 新增地圖圖釘↔清單雙向高亮聯動、點「📍 地圖定位」自動捲回地圖視野，並新增「🔍 搜地址」備援按鈕 -->
+<!-- 位置紀錄工作台 v8.65｜更新日期：2026-12-24｜由 v8.64 升級：大幅放大地圖可視面積並支援全螢幕沉浸瀏覽：1) 手機版改為「全幅滿版地圖」（消除外層框中框與左右 46px 留白，地圖與公廁面板直接貼齊螢幕兩側），同步拉高一般／公廁展開／公廁收起三種狀態高度；2) 桌面版地圖於卡片內橫向滿版並拉高至 560px；3) 地圖右上角新增一鍵「⛶ 全螢幕／✕ 縮小」浮動按鈕（支援安全區邊距 safe-area-inset、背景鎖定捲動、按 Esc 或切換分頁自動退出並即時校正圖磚尺寸） -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.64</title>
+  <title>位置紀錄工作台 v8.65</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.64" />
+  <meta property="og:title" content="位置紀錄工作台 v8.65" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -410,8 +410,8 @@
   #page-map.is-toilet-mode #mapHelp { display: none !important; }
   @media (max-width: 640px) {
     .map-quick-ctrl-bar { grid-template-columns: auto minmax(0, 1fr); }
-    #page-map.is-toilet-mode #mapContainer { height: clamp(270px, 43dvh, 380px); }
-    #page-map.is-toilet-mode.is-toilet-collapsed #mapContainer { height: clamp(360px, 60dvh, 520px); }
+    #page-map.is-toilet-mode #mapContainer { height: clamp(310px, 50dvh, 460px); }
+    #page-map.is-toilet-mode.is-toilet-collapsed #mapContainer { height: clamp(420px, 68dvh, 640px); }
   }
   .map-float-toilet-center-btn { display: none; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 470; align-items: center; gap: 4px; min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid #0f766e; background: rgba(255, 255, 255, 0.96); color: #0f766e; font-size: 0.78rem; font-weight: 800; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22); cursor: pointer; white-space: nowrap; touch-action: manipulation; }
   .map-float-toilet-center-btn.is-show { display: inline-flex; }
@@ -463,6 +463,48 @@
   .toilet-map-pin.is-selected { transform: scale(1.22); background: #0d9488; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.32), 0 3px 8px rgba(15, 23, 42, 0.35); }
   .toilet-map-pin.is-diaper::after { content: '👶'; position: absolute; right: -5px; bottom: -5px; width: 14px; height: 14px; border-radius: 50%; background: #ffffff; font-size: 9px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(15,23,42,0.25); }
   .toilet-popup-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; font-size: 12px; }
+  /* v8.65：全幅滿版地圖（消除框中框留白）與右上角一鍵全螢幕沉浸模式 */
+  #page-map > .card .map-canvas-wrap { margin-left: calc(-1 * var(--card-px)); margin-right: calc(-1 * var(--card-px)); width: calc(100% + 2 * var(--card-px)); }
+  #page-map > .card #mapContainer { border-radius: 0; border-left: none; border-right: none; }
+  .map-float-fs-btn { position: absolute; top: 10px; right: 10px; z-index: 475; min-width: 36px; height: 36px; padding: 0 9px; border-radius: 9px; border: 1.5px solid #cbd5e1; background: rgba(255, 255, 255, 0.96); color: #0f172a; font-size: 1rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 3px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22); cursor: pointer; line-height: 1; white-space: nowrap; touch-action: manipulation; }
+  .map-float-fs-btn:hover { background: #f1f5f9; border-color: #60a5fa; color: #1d4ed8; }
+  .map-float-fs-btn:active { transform: scale(0.95); }
+  @media (max-width: 640px) {
+    #page-map > .card { margin: 0 -10px 8px; width: calc(100% + 20px); max-width: none; padding: 8px 0 0; border-left: none; border-right: none; border-radius: 0; box-shadow: none; }
+    #page-map > .card .map-section-head { padding: 0 10px; margin-bottom: 6px; }
+    #page-map > .card .map-quick-ctrl-bar { padding: 0 10px; margin-bottom: 6px; }
+    #page-map > .card .map-dyn-acts-row { padding: 0 10px; }
+    #page-map > .card .map-canvas-wrap { margin-left: 0; margin-right: 0; width: 100%; }
+    #page-map > .card #mapContainer { height: clamp(380px, 56dvh, 560px); }
+    #page-map > .card #mapSourceSwitchBar,
+    #page-map > .card #mapRoutePickerBar,
+    #page-map > .card #mapRouteCompareLegend,
+    #page-map > .card #mapFilterActiveBanner,
+    #page-map > .card #mapSelectFirstBanner,
+    #page-map > .card #mapSelectionBanner,
+    #page-map > .card #mapRenderCapBanner,
+    #page-map > .card #mapGeocodeProgressBar,
+    #page-map > .card #offlineTileWarn,
+    #page-map > .card #mapDragAdjustBanner,
+    #page-map > .card #mapFavAddrSyncBar,
+    #page-map > .card #mapOfflinePanel,
+    #page-map > .card #mapGeocodeResumeBar { margin-left: 10px; margin-right: 10px; }
+    #page-map > .card #mapHelp { padding: 4px 10px 8px; }
+    #page-map > .card #mapOsmAttrib { margin: 0; padding: 2px 8px; font-size: 0.68rem; line-height: 1.25; }
+    #page-map > .card #mapToiletBar { margin: 0; border-radius: 0; border-left: none; border-right: none; border-bottom: none; padding: 8px 10px 10px; }
+  }
+  @media (min-width: 900px) {
+    #page-map > .card #mapContainer { height: 560px; }
+  }
+  body.is-map-fs { overflow: hidden !important; }
+  #page-map.is-map-fullscreen .map-canvas-wrap { position: fixed !important; inset: 0 !important; z-index: 950 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; margin: 0 !important; padding: 0 !important; background: #e2e8f0; }
+  #page-map.is-map-fullscreen #mapContainer { width: 100% !important; height: 100% !important; border: none !important; border-radius: 0 !important; }
+  #page-map.is-map-fullscreen .map-float-fs-btn { top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); background: rgba(15, 23, 42, 0.9); color: #ffffff; border-color: rgba(255, 255, 255, 0.4); font-size: 0.8rem; padding: 0 11px; }
+  #page-map.is-map-fullscreen .map-float-toilet-center-btn { top: calc(10px + env(safe-area-inset-top, 0px)); }
+  #page-map.is-map-fullscreen .map-float-locate-btn { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  #page-map.is-map-fullscreen .map-float-fit-btn { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  #page-map.is-map-fullscreen .leaflet-top.leaflet-left { top: env(safe-area-inset-top, 0px); left: env(safe-area-inset-left, 0px); }
+  #page-map.is-map-fullscreen .leaflet-bottom.leaflet-left { bottom: env(safe-area-inset-bottom, 0px); left: env(safe-area-inset-left, 0px); }
   .map-osm-attrib { display: none; justify-content: flex-end; align-items: center; margin-top: 4px; font-size: 0.72rem; color: #64748b; }
   .map-osm-attrib.is-visible { display: flex; }
   .map-osm-attrib a { color: #475569; text-decoration: underline; text-underline-offset: 2px; }
@@ -4113,7 +4155,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.64</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.65</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -4766,6 +4808,7 @@
           </span>
         </div>
         <button id="mapFloatToiletCenterBtn" class="map-float-toilet-center-btn" type="button" title="改以目前地圖視野中心重新搜尋最近公廁">🎯 搜此區公廁</button>
+        <button id="mapFloatFullscreenBtn" class="map-float-fs-btn" type="button" aria-pressed="false" aria-label="切換全螢幕地圖" title="放大全螢幕瀏覽地圖">⛶</button>
         <button id="mapFloatFitAllBtn" class="map-float-fit-btn is-empty" type="button" aria-label="縮放至全部標記範圍" title="全覽：縮放以顯示目前全部標記或路線範圍">⤢</button>
         <button id="mapFloatLocateBtn" class="map-float-locate-btn" type="button" aria-label="定位到目前位置（長按切換跟隨移動）" aria-pressed="false" title="點一下：定位到目前位置｜長按或雙擊：切換跟隨移動">◎</button>
       </div>
@@ -5861,7 +5904,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.64';
+  const APP_VERSION = 'v8.65';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -7172,6 +7215,7 @@
     state.mapCompareLegendCollapsed = false;
     if (state.mapCompareHiddenRouteIds && typeof state.mapCompareHiddenRouteIds.clear === 'function') state.mapCompareHiddenRouteIds.clear();
     if (typeof stopMapFollowMode === 'function' && isMapFollowMode) stopMapFollowMode(false);
+    if (typeof setMapFullscreen === 'function' && isMapFullscreen) setMapFullscreen(false);
     if (typeof syncMapBackButtonUI === 'function') syncMapBackButtonUI();
     if (!(opts && opts.skipScrollTop)) {
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
@@ -19311,6 +19355,7 @@
     cloudSearchDebouncer.cancel();
     importPreviewFilterDebouncer.cancel();
     if (typeof cancelToiletPending === 'function') cancelToiletPending();
+    if (typeof isMapFullscreen !== 'undefined' && isMapFullscreen && typeof setMapFullscreen === 'function') setMapFullscreen(false);
   });
   window.addEventListener('offline', () => {
     clearMapTileRetryTimers();
@@ -30298,6 +30343,10 @@ ${incomingApiUrl}
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    if (typeof isMapFullscreen !== 'undefined' && isMapFullscreen && typeof setMapFullscreen === 'function') {
+      setMapFullscreen(false);
+      return;
+    }
     closeActionSheet();
     closeQuickTagPopover();
     closeAllRecordSwipes();
@@ -34853,6 +34902,33 @@ ${incomingApiUrl}
   const TOILET_LIST_BATCH = 50;
   const TOILET_MAP_PIN_LIMIT = 60;
   const TOILET_MOVE_HINT_DIST_M = 120;
+  // v8.65：一鍵全螢幕沉浸地圖狀態與切換（進入／退出即時校正 Leaflet 尺寸）
+  let isMapFullscreen = false;
+  function setMapFullscreen(next) {
+    const on = !!next;
+    isMapFullscreen = on;
+    const page = $('page-map');
+    const btn = $('mapFloatFullscreenBtn');
+    if (page) page.classList.toggle('is-map-fullscreen', on);
+    if (document.body) document.body.classList.toggle('is-map-fs', on);
+    if (btn) {
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', on ? '退出全螢幕地圖' : '切換全螢幕地圖');
+      btn.setAttribute('title', on ? '退出全螢幕並返回標準檢視' : '放大全螢幕瀏覽地圖');
+      btn.textContent = on ? '✕ 縮小' : '⛶';
+    }
+    if (leafletMap) {
+      const recalc = () => {
+        try {
+          if (typeof refreshMapSizeIfNeeded === 'function') refreshMapSizeIfNeeded(true);
+          else leafletMap.invalidateSize(false);
+        } catch (e) {}
+      };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(recalc);
+      setTimeout(recalc, 90);
+    }
+  }
+  onEl('mapFloatFullscreenBtn', 'click', () => setMapFullscreen(!isMapFullscreen));
   let toiletEnabled = false;
   let toiletListCollapsed = false;
   let toiletDiaperOnly = false;
