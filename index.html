@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.60｜更新日期：2026-12-23｜由 v8.59 修復：1) Overpass 公廁查詢改用純 GET 請求（無自訂標頭避免 CORS 預檢與 POST 逾時）；2) 擴充為三端點自動切換（線上：overpass-api.de → maps.mail.ru → overpass.kumi.systems；本機單檔 file: 則優先 maps.mail.ru 避開 406）；3) 友善化 Failed to fetch 錯誤文案；4) 修正 OSM 底圖時下方重複顯示 © OpenStreetMap contributors 署名 -->
+<!-- 位置紀錄工作台 v8.62｜更新日期：2026-12-23｜由 v8.61 升級：1) 附近公廁新增「🎯 依地圖中心」按鈕，拖曳地圖查看其他縣市時免切離視野即可重排最近公廁；2) 新增 Cache API 24 小時離線快取（僅存約 0.9MB gzip 回應，不佔 localStorage 空間，重開免重抓，不支援環境自動退回記憶體快取）；3) 順手移除已停用的舊版 ntice_osm_toilets_v1 殘留鍵 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.60</title>
+  <title>位置紀錄工作台 v8.62</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.60" />
+  <meta property="og:title" content="位置紀錄工作台 v8.62" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -398,26 +398,46 @@
   .map-quick-ctrl-bar .map-layer-select { width: 100%; min-width: 0; }
   .map-dyn-acts-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .map-dyn-acts-row:empty { display: none; }
-  /* v8.59：附近公廁查詢控制列、圖釘與 OSM 署名樣式（精簡、相容手機 RWD） */
+  /* v8.61：附近公廁查詢控制列、列表、圖釘與 OSM 署名樣式 */
   .map-quick-ctrl-bar { grid-template-columns: auto auto minmax(0, 1fr); }
   #mapToiletToggleBtn.is-active { background: #0f766e; border-color: #0f766e; color: #ffffff; }
-  .map-toilet-bar { display: none; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; padding: 7px 8px; border: 1px solid #99f6e4; border-radius: 10px; background: #f0fdfa; font-size: 0.78rem; color: #134e4a; }
+  .map-toilet-bar { display: none; flex-direction: column; gap: 6px; margin-bottom: 8px; padding: 8px; border: 1px solid #99f6e4; border-radius: 10px; background: #f0fdfa; font-size: 0.78rem; color: #134e4a; }
   .map-toilet-bar.is-open { display: flex; }
+  .map-toilet-top-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
   .map-toilet-filters { display: inline-flex; flex-wrap: wrap; gap: 4px; }
   .map-toilet-filter-btn { min-height: 30px; padding: 3px 9px; border-radius: 8px; border: 1px solid #99f6e4; background: #ffffff; color: #115e59; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
   .map-toilet-filter-btn.is-active { background: #0f766e; border-color: #0f766e; color: #ffffff; }
-  .map-toilet-radius-sel { min-height: 30px; padding: 2px 6px; border-radius: 8px; border: 1px solid #99f6e4; background: #ffffff; color: #134e4a; font-size: 0.76rem; font-weight: 700; width: auto; }
-  .map-toilet-ref-btn { min-height: 30px; width: 30px; padding: 0; border-radius: 8px; border: 1px solid #99f6e4; background: #ffffff; color: #0f766e; font-size: 0.9rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
-  .map-toilet-status { flex: 1 1 100%; font-size: 0.74rem; line-height: 1.35; color: #115e59; }
+  .map-toilet-ref-btn { min-height: 30px; width: 30px; padding: 0; border-radius: 8px; border: 1px solid #99f6e4; background: #ffffff; color: #0f766e; font-size: 0.9rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-left: auto; }
+  .map-toilet-search-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+  .map-toilet-search-wrap input { width: 100%; min-height: 34px; padding: 4px 32px 4px 9px; border: 1px solid #99f6e4; border-radius: 8px; background: #ffffff; font-size: 0.82rem; color: #0f172a; }
+  .map-toilet-search-clr { position: absolute; right: 4px; width: 24px; height: 24px; min-height: 24px; padding: 0; border: none; border-radius: 50%; background: #e2e8f0; color: #334155; font-size: 0.74rem; font-weight: 800; display: none; align-items: center; justify-content: center; cursor: pointer; }
+  .map-toilet-search-clr.is-show { display: inline-flex; }
+  .map-toilet-status { font-size: 0.74rem; line-height: 1.38; color: #115e59; }
   .map-toilet-status.is-err { color: #b91c1c; }
-  .toilet-map-pin { width: 28px; height: 28px; border-radius: 50%; background: #0f766e; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3); display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; position: relative; }
-  .toilet-map-pin.is-paid { border-color: #f59e0b; }
-  .toilet-map-pin.is-wc::after { content: '♿'; position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; border-radius: 50%; background: #2563eb; color: #fff; font-size: 8px; display: flex; align-items: center; justify-content: center; border: 1px solid #fff; }
+  .map-toilet-list { display: flex; flex-direction: column; gap: 5px; max-height: 260px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .map-toilet-list:empty { display: none; }
+  .toilet-item { background: #ffffff; border: 1px solid #ccfbf1; border-radius: 8px; padding: 7px 9px; cursor: pointer; transition: border-color 0.12s ease; }
+  .toilet-item:hover { border-color: #14b8a6; }
+  .toilet-item.is-open { border-color: #0f766e; background: #f8fffe; }
+  .toilet-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .toilet-item-name { font-size: 0.84rem; font-weight: 800; color: #0f172a; line-height: 1.28; min-width: 0; word-break: break-word; }
+  .toilet-item-dist { font-size: 0.76rem; font-weight: 800; color: #0f766e; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .toilet-item-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; font-size: 0.72rem; align-items: center; }
+  .toilet-badge { padding: 1px 5px; border-radius: 5px; font-weight: 700; border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155; }
+  .toilet-badge.is-g-best { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .toilet-badge.is-g-good { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .toilet-badge.is-g-bad { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .toilet-badge.is-diaper { background: #fdf4ff; color: #86198f; border-color: #f0abfc; }
+  .toilet-item-type { font-size: 0.72rem; color: #475569; margin-top: 2px; line-height: 1.3; }
+  .toilet-item-addr { font-size: 0.72rem; color: #64748b; margin-top: 1px; line-height: 1.3; word-break: break-word; }
+  .toilet-item-acts { display: none; flex-wrap: wrap; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1; }
+  .toilet-item.is-open .toilet-item-acts { display: flex; }
+  .toilet-act-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 3px 9px; border-radius: 7px; font-size: 0.75rem; font-weight: 700; text-decoration: none; border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a; cursor: pointer; }
+  .toilet-act-btn.is-primary { background: #0f766e; border-color: #0f766e; color: #ffffff; }
+  .toilet-more-btn { min-height: 32px; padding: 4px 10px; border-radius: 8px; border: 1px dashed #14b8a6; background: #ffffff; color: #0f766e; font-size: 0.76rem; font-weight: 700; cursor: pointer; text-align: center; }
+  .toilet-map-pin { width: 26px; height: 26px; border-radius: 50%; background: #0f766e; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3); display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1; position: relative; }
+  .toilet-map-pin.is-diaper::after { content: '👶'; position: absolute; right: -5px; bottom: -5px; width: 14px; height: 14px; border-radius: 50%; background: #ffffff; font-size: 9px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(15,23,42,0.25); }
   .toilet-popup-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; font-size: 12px; }
-  .toilet-popup-tag { padding: 1px 6px; border-radius: 6px; background: #f1f5f9; color: #334155; font-weight: 700; border: 1px solid #cbd5e1; }
-  .toilet-popup-tag.is-free { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
-  .toilet-popup-tag.is-paid { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
-  .toilet-popup-tag.is-wc { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
   .map-osm-attrib { display: none; justify-content: flex-end; align-items: center; margin-top: 4px; font-size: 0.72rem; color: #64748b; }
   .map-osm-attrib.is-visible { display: flex; }
   .map-osm-attrib a { color: #475569; text-decoration: underline; text-underline-offset: 2px; }
@@ -4071,7 +4091,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.60</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.62</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -4617,7 +4637,7 @@
       </div>
       <div class="map-quick-ctrl-bar">
         <button id="mapLocateMeBtn" class="btn-outline btn-xs" type="button" title="取得最新 GPS 並移動至我的目前位置">🎯 定位</button>
-        <button id="mapToiletToggleBtn" class="btn-outline btn-xs" type="button" aria-pressed="false" aria-controls="mapToiletBar" title="顯示或隱藏附近公共廁所（OpenStreetMap Overpass）">🚻 附近公廁</button>
+        <button id="mapToiletToggleBtn" class="btn-outline btn-xs" type="button" aria-pressed="false" aria-controls="mapToiletBar" title="顯示或隱藏附近公共廁所（全台公廁資料）">🚻 附近公廁</button>
         <select id="mapBaseLayerSelect" class="map-layer-select" aria-label="切換地圖底圖圖層" title="切換地圖底圖圖層（含內政部國土測繪圖資服務雲）">
           <option value="osm">🗺️ OSM 標準</option>
           <option value="nlsc_emap">🇹🇼 國土測繪電子圖</option>
@@ -4625,18 +4645,20 @@
         </select>
       </div>
       <div id="mapToiletBar" class="map-toilet-bar" aria-live="polite">
-        <div class="map-toilet-filters" role="group" aria-label="公廁篩選條件">
-          <button type="button" class="map-toilet-filter-btn is-active" data-toilet-filter="all" aria-pressed="true">全部公廁</button>
-          <button type="button" class="map-toilet-filter-btn" data-toilet-filter="free" aria-pressed="false">免費</button>
-          <button type="button" class="map-toilet-filter-btn" data-toilet-filter="wheelchair" aria-pressed="false">無障礙</button>
+        <div class="map-toilet-top-row">
+          <div class="map-toilet-filters" role="group" aria-label="公廁篩選條件">
+            <button type="button" class="map-toilet-filter-btn is-active" data-toilet-diaper="all" aria-pressed="true">全部公廁</button>
+            <button type="button" class="map-toilet-filter-btn" data-toilet-diaper="1" aria-pressed="false">👶 有尿布檯</button>
+          </div>
+          <button id="mapToiletCenterBtn" class="map-toilet-filter-btn" type="button" aria-pressed="false" title="改以目前地圖視野中心重新計算距離並排序（不移動地圖）">🎯 依地圖中心</button>
+          <button id="mapToiletRefreshBtn" class="map-toilet-ref-btn" type="button" title="重新定位並更新附近公廁排序" aria-label="重新定位並更新公廁">↻</button>
         </div>
-        <select id="mapToiletRadiusSelect" class="map-toilet-radius-sel" aria-label="公廁查詢半徑">
-          <option value="500">500m</option>
-          <option value="1000" selected>1000m</option>
-          <option value="2000">2000m</option>
-        </select>
-        <button id="mapToiletRefreshBtn" class="map-toilet-ref-btn" type="button" title="重新查詢目前範圍公廁" aria-label="重新查詢公廁">↻</button>
-        <div id="mapToiletStatus" class="map-toilet-status">開啟後依目前地圖範圍查詢（縮放需 ≥ 13）。</div>
+        <div class="map-toilet-search-wrap">
+          <input type="text" id="mapToiletSearchInput" placeholder="🔍 搜尋名稱、地址、類型或等級…" autocomplete="off" aria-label="搜尋附近公廁">
+          <button type="button" id="mapToiletSearchClearBtn" class="map-toilet-search-clr" aria-label="清除公廁搜尋">✕</button>
+        </div>
+        <div id="mapToiletStatus" class="map-toilet-status">點選開啟後載入全台公廁資料並依距離排序。</div>
+        <div id="mapToiletList" class="map-toilet-list" role="list"></div>
       </div>
       <div class="map-dyn-acts-row">
         <button id="mapToggleScopeBtn" class="btn-outline btn-xs init-hidden" type="button">切換全部篩選</button>
@@ -5807,7 +5829,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.60';
+  const APP_VERSION = 'v8.62';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -19202,12 +19224,10 @@
         leafletMap.on('zoomend', () => {
           clearMapZoomingGuard();
           syncMapNlscScopeHint();
-          if (typeof scheduleToiletQuery === 'function') scheduleToiletQuery();
         });
         leafletMap.on('moveend', () => {
           clearMapZoomingGuard();
           syncMapNlscScopeHint();
-          if (typeof scheduleToiletQuery === 'function') scheduleToiletQuery();
         });
         bindMapResizeObserver();
       } else if (activeMapTileMode !== preferredTileMode) {
@@ -34789,56 +34809,42 @@ ${incomingApiUrl}
     }
   });
 
-  // v8.59：附近公廁查詢（OpenStreetMap Overpass API，主備端點切換＋24h 快取＋獨立圖層）
-  const TOILET_CACHE_KEY = 'ntice_osm_toilets_v1';
+  // v8.61：附近公廁查詢（https://ntice.github.io/location/toilets.json，記憶體快取＋GPS 排序＋尿布檯／關鍵字篩選＋獨立圖層）
+  const TOILET_DATA_URL = 'https://ntice.github.io/location/toilets.json';
+  const TOILET_CACHE_NAME = 'ntice-toilets-v1';
+  const TOILET_CACHE_TS_KEY = 'ntice_toilets_cache_at_v1';
   const TOILET_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-  const TOILET_CACHE_MAX_ENTRIES = 12;
-  const TOILET_DEBOUNCE_MS = 600;
-  const TOILET_TIMEOUT_MS = 9000;
-  const TOILET_MIN_ZOOM = 13;
-  const TOILET_ENDPOINTS = [
-    { id: 'de', url: 'https://overpass-api.de/api/interpreter', label: 'overpass-api.de' },
-    { id: 'mailru', url: 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', label: 'maps.mail.ru' },
-    { id: 'kumi', url: 'https://overpass.kumi.systems/api/interpreter', label: 'kumi.systems' }
-  ];
-  function getOrderedToiletEndpoints() {
-    const isNullOrigin = (typeof location !== 'undefined') && (location.protocol === 'file:' || location.origin === 'null');
-    if (isNullOrigin) {
-      return [TOILET_ENDPOINTS[1], TOILET_ENDPOINTS[0], TOILET_ENDPOINTS[2]];
-    }
-    return TOILET_ENDPOINTS;
-  }
-  function formatToiletError(err) {
-    const raw = String((err && err.message) || err || '').trim();
-    if (/failed to fetch|load failed|networkerror/i.test(raw)) {
-      return '公開伺服器忙碌或跨站連線受阻';
-    }
-    return raw || '網路異常';
-  }
-  function syncOsmAttribVisibility(tileMode) {
-    const el = $('mapOsmAttrib');
-    if (!el) return;
-    const mode = tileMode || activeMapTileMode || 'osm';
-    // OSM 底圖右下角 Leaflet 已內建 © OpenStreetMap contributors，僅在切換為國土測繪底圖時顯示額外署名避免重複
-    el.classList.toggle('is-visible', mode !== 'osm');
-  }
+  const TOILET_FETCH_TIMEOUT_MS = 20000;
+  const TOILET_LIST_BATCH = 50;
+  const TOILET_MAP_PIN_LIMIT = 60;
   let toiletEnabled = false;
-  let toiletFilter = 'all';
-  let toiletRadius = 1000;
+  let toiletDiaperOnly = false;
+  let toiletUseMapCenter = false;
+  let toiletLegacyCleaned = false;
+  let toiletKeyword = '';
+  let toiletDisplayLimit = TOILET_LIST_BATCH;
+  let toiletExpandedIdx = -1;
   let toiletLayerGroup = null;
-  let toiletDebounceTimer = null;
+  let toiletDataset = null; // 記憶體快取（避免將 6MB+ JSON 塞入 localStorage）
+  let toiletFetchPromise = null;
   let toiletAbortCtrl = null;
-  let toiletReqSeq = 0;
-  let toiletItems = [];
-  let toiletQueryCenter = null;
-  let toiletLastQueryKey = '';
-  let toiletMemCache = null;
+  let toiletSearchTimer = null;
+  let toiletRefCoords = null;
+  let toiletRefLabel = '';
+  let toiletSortedRows = [];
+  let toiletMarkerMap = new Map();
 
   function setToiletStatus(msg, isErr) {
     const el = $('mapToiletStatus');
     if (!el) return;
     el.textContent = msg || '';
     el.classList.toggle('is-err', !!isErr);
+  }
+  function syncOsmAttribVisibility(tileMode) {
+    const el = $('mapOsmAttrib');
+    if (!el) return;
+    const mode = tileMode || activeMapTileMode || 'osm';
+    el.classList.toggle('is-visible', mode !== 'osm');
   }
   function ensureToiletLayer() {
     if (!leafletMap || typeof L === 'undefined') return null;
@@ -34854,244 +34860,310 @@ ${incomingApiUrl}
       try { toiletAbortCtrl.abort(); } catch (e) {}
       toiletAbortCtrl = null;
     }
+    toiletFetchPromise = null;
   }
   function cancelToiletPending() {
-    if (toiletDebounceTimer) {
-      clearTimeout(toiletDebounceTimer);
-      toiletDebounceTimer = null;
-    }
-    toiletReqSeq++;
+    if (toiletSearchTimer) { clearTimeout(toiletSearchTimer); toiletSearchTimer = null; }
     abortToiletFetch();
   }
-  function pruneToiletCache(raw) {
-    const src = raw && typeof raw === 'object' ? raw : {};
-    const now = Date.now();
-    const list = [];
-    let changed = false;
-    Object.keys(src).forEach(k => {
-      const ent = src[k];
-      const ts = ent ? Number(ent.ts) : NaN;
-      if (!ent || !Array.isArray(ent.items) || !Number.isFinite(ts) || (now - ts >= TOILET_CACHE_TTL_MS) || (ts > now + 300000)) {
-        changed = true;
-        return;
-      }
-      list.push({ k, ent, ts });
-    });
-    if (list.length > TOILET_CACHE_MAX_ENTRIES) {
-      list.sort((a, b) => b.ts - a.ts);
-      list.length = TOILET_CACHE_MAX_ENTRIES;
-      changed = true;
-    }
-    const next = {};
-    list.forEach(x => { next[x.k] = x.ent; });
-    return { cache: next, changed };
-  }
-  function loadToiletCache() {
-    if (toiletMemCache) return toiletMemCache;
-    const raw = safeJsonStorageGet(TOILET_CACHE_KEY, {});
-    const res = pruneToiletCache(raw);
-    toiletMemCache = res.cache;
-    if (res.changed) {
-      if (Object.keys(res.cache).length === 0) {
-        try { localStorage.removeItem(TOILET_CACHE_KEY); } catch (e) {}
-      } else {
-        safeSetStorage(TOILET_CACHE_KEY, JSON.stringify(res.cache));
-      }
-    }
-    return toiletMemCache;
-  }
-  function saveToiletCache(key, items, center) {
-    const c = loadToiletCache();
-    c[key] = { ts: Date.now(), center: center || null, items: Array.isArray(items) ? items : [] };
-    const res = pruneToiletCache(c);
-    toiletMemCache = res.cache;
-    if (Object.keys(res.cache).length === 0) {
-      try { localStorage.removeItem(TOILET_CACHE_KEY); } catch (e) {}
-    } else {
-      safeSetStorage(TOILET_CACHE_KEY, JSON.stringify(res.cache));
-    }
-  }
-  function normalizeOsmToilets(elements) {
-    const seen = new Set();
+  function normalizeToiletDataset(rawArr) {
+    if (!Array.isArray(rawArr)) throw new Error('公廁資料格式異常');
     const out = [];
-    for (let i = 0; i < (elements || []).length; i++) {
-      const el = elements[i];
-      if (!el || !el.id) continue;
-      const type = (el.type === 'way' || el.type === 'relation') ? el.type : 'node';
-      const lat = Number(el.lat != null ? el.lat : (el.center && el.center.lat));
-      const lng = Number(el.lon != null ? el.lon : (el.center && el.center.lon));
+    for (let i = 0; i < rawArr.length; i++) {
+      const it = rawArr[i];
+      if (!it) continue;
+      const lat = Number(it.lat);
+      const lng = Number(it.lng);
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || !hasValidCoords(lat, lng)) continue;
-      const uid = type + ':' + el.id;
-      if (seen.has(uid)) continue;
-      seen.add(uid);
-      const tags = el.tags || {};
-      out.push({
-        id: String(el.id),
-        type,
-        lat: Number(lat.toFixed(5)),
-        lng: Number(lng.toFixed(5)),
-        name: String(tags['name:zh-Hant'] || tags['name:zh'] || tags.name || '').trim(),
-        fee: String(tags.fee || '').trim().toLowerCase(),
-        charge: String(tags.charge || '').trim(),
-        wc: String(tags.wheelchair || '').trim().toLowerCase(),
-        hours: String(tags.opening_hours || '').trim()
-      });
+      const n = String(it.n || '公共廁所').trim() || '公共廁所';
+      const t = String(it.t || '').trim();
+      const g = String(it.g || '').trim();
+      const a = String(it.a || '').trim();
+      const d = Number(it.d) === 1 ? 1 : 0;
+      out.push({ n, lat, lng, t, g, d, a, _q: (n + ' ' + a + ' ' + t + ' ' + g).toLowerCase() });
     }
     return out;
   }
-  function buildToiletCacheKey(lat, lng, radius) {
-    return lat.toFixed(2) + ',' + lng.toFixed(2) + ':' + radius;
+  function syncToiletCenterBtn() {
+    const btn = $('mapToiletCenterBtn');
+    if (!btn) return;
+    btn.classList.toggle('is-active', !!toiletUseMapCenter);
+    btn.setAttribute('aria-pressed', toiletUseMapCenter ? 'true' : 'false');
   }
-  function matchToiletFilter(t, filterMode) {
-    if (filterMode === 'free') return t.fee === 'no';
-    if (filterMode === 'wheelchair') return t.wc === 'yes' || t.wc === 'designated';
-    return true;
+  function cleanupLegacyOsmToiletKey() {
+    if (toiletLegacyCleaned) return;
+    toiletLegacyCleaned = true;
+    try { localStorage.removeItem('ntice_osm_toilets_v1'); } catch (e) {}
   }
-  function renderToiletMarkers(suffixMsg) {
-    const layer = ensureToiletLayer();
-    if (!layer) return;
-    layer.clearLayers();
-    if (!toiletEnabled) return;
-    const filtered = toiletItems.filter(t => matchToiletFilter(t, toiletFilter));
-    const userPos = (state.currentRefCoords && hasValidCoords(state.currentRefCoords.lat, state.currentRefCoords.lng))
-      ? state.currentRefCoords
-      : null;
-    const refPt = userPos || toiletQueryCenter;
-    const distPrefix = userPos ? '距目前位置' : '距地圖中心';
-    filtered.forEach(t => {
-      const dispName = t.name || '公共廁所';
-      const isFree = t.fee === 'no';
-      const isPaid = t.fee === 'yes' || (!!t.charge && !isFree);
-      const feeText = isFree ? '免費' : (isPaid ? ('收費' + (t.charge ? '（' + t.charge + '）' : '')) : '收費未標示');
-      const feeCls = isFree ? 'is-free' : (isPaid ? 'is-paid' : '');
-      const isWc = t.wc === 'yes' || t.wc === 'designated';
-      const wcText = isWc ? '♿ 無障礙' : (t.wc === 'limited' ? '♿ 部分無障礙' : (t.wc === 'no' ? '無無障礙' : '無障礙未標示'));
-      const pinCls = 'toilet-map-pin' + (isPaid ? ' is-paid' : '') + (isWc ? ' is-wc' : '');
-      const icon = L.divIcon({ className: '', html: '<div class="' + pinCls + '">🚻</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
-      const distStr = (refPt && typeof calcDistanceMeters === 'function' && typeof formatDist === 'function')
-        ? formatDist(calcDistanceMeters(refPt.lat, refPt.lng, t.lat, t.lng))
-        : '';
-      const navLinks = getItemNavAndMapLinks({ note: dispName, address: '', lat: String(t.lat), lng: String(t.lng) });
-      const osmUrl = 'https://www.openstreetmap.org/' + t.type + '/' + encodeURIComponent(t.id);
-      const popupHtml =
-        '<div class="map-popup-box">' +
-        '<b class="map-popup-title">🚻 ' + esc(dispName) + '</b>' +
-        '<div class="toilet-popup-tags">' +
-        '<span class="toilet-popup-tag ' + feeCls + '">' + esc(feeText) + '</span>' +
-        '<span class="toilet-popup-tag ' + (isWc ? 'is-wc' : '') + '">' + esc(wcText) + '</span>' +
-        '</div>' +
-        (t.hours ? '<span class="map-popup-addr">🕒 開放時間：' + esc(t.hours) + '</span>' : '') +
-        (distStr ? '<span class="map-popup-addr">📏 ' + distPrefix + '約 ' + esc(distStr) + '</span>' : '') +
-        '<div class="map-popup-actions">' +
-        '<a class="map-popup-btn is-primary" href="' + navLinks.preferredHref + '" data-scheme="' + esc(navLinks.preferredSchemeHref) + '" target="_blank" rel="noopener noreferrer">🧭 設為導航目標</a>' +
-        '<a class="map-popup-btn" href="' + osmUrl + '" target="_blank" rel="noopener noreferrer">在 OpenStreetMap 查看 ↗</a>' +
-        '</div></div>';
-      L.marker([t.lat, t.lng], { icon, zIndexOffset: 220 }).bindPopup(popupHtml, { maxWidth: 270 }).addTo(layer);
-    });
-    const unknownFee = toiletItems.filter(t => !t.fee).length;
-    let msg = '顯示 ' + filtered.length + ' 處公廁';
-    if (toiletFilter !== 'all') msg += '（共 ' + toiletItems.length + ' 處' + (toiletFilter === 'free' && unknownFee ? '，' + unknownFee + ' 處未標示收費' : '') + '）';
-    if (toiletItems.length === 0) msg = '此範圍 ' + toiletRadius + 'm 內暫無 OSM 公廁資料';
-    if (suffixMsg) msg += ' ' + suffixMsg;
-    setToiletStatus(msg, false);
+  async function readToiletHttpCache() {
+    try {
+      if (typeof caches === 'undefined' || !caches || typeof caches.open !== 'function') return null;
+      const tsRaw = localStorage.getItem(TOILET_CACHE_TS_KEY);
+      const ts = Number(tsRaw);
+      const now = Date.now();
+      if (!Number.isFinite(ts) || ts <= 0 || (now - ts >= TOILET_CACHE_TTL_MS) || (ts > now + 300000)) return null;
+      const cache = await caches.open(TOILET_CACHE_NAME);
+      const hit = await cache.match(TOILET_DATA_URL);
+      if (!hit) return null;
+      const json = await hit.json();
+      return normalizeToiletDataset(json);
+    } catch (e) {
+      return null;
+    }
   }
-  async function fetchOverpassToilets(lat, lng, radius, signal) {
-    // v8.60：改用純 GET（無自訂標頭）避免 POST 逾時與 CORS 預檢；並依來源環境自動調整端點順序
-    const q = '[out:json][timeout:10];(node["amenity"="toilets"](around:' + radius + ',' + lat.toFixed(5) + ',' + lng.toFixed(5) + ');way["amenity"="toilets"](around:' + radius + ',' + lat.toFixed(5) + ',' + lng.toFixed(5) + '););out center tags 120;';
-    const qs = '?data=' + encodeURIComponent(q);
-    const eps = getOrderedToiletEndpoints();
-    let lastErr = null;
-    for (let i = 0; i < eps.length; i++) {
-      const ep = eps[i];
-      const hasAbort = typeof AbortController === 'function';
-      const epCtrl = hasAbort ? new AbortController() : null;
-      let timedOut = false;
-      const onOuterAbort = () => { if (epCtrl) try { epCtrl.abort(); } catch (e) {} };
-      if (signal) {
-        if (signal.aborted) {
-          const ab = new Error('aborted');
-          ab.isUserAbort = true;
-          throw ab;
-        }
-        signal.addEventListener('abort', onOuterAbort, { once: true });
-      }
-      const timer = epCtrl ? setTimeout(() => { timedOut = true; try { epCtrl.abort(); } catch (e) {} }, TOILET_TIMEOUT_MS) : null;
-      try {
-        const res = await fetch(ep.url + qs, epCtrl ? { signal: epCtrl.signal } : undefined);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const json = await res.json();
-        if (!json || !Array.isArray(json.elements)) throw new Error('回應格式異常');
-        return { items: normalizeOsmToilets(json.elements), usedFallback: i > 0, endpointLabel: ep.label };
-      } catch (err) {
-        if (signal && signal.aborted) {
-          const ab = new Error('aborted');
-          ab.isUserAbort = true;
-          throw ab;
-        }
-        lastErr = timedOut ? new Error(ep.label + ' 連線逾時') : err;
-      } finally {
-        if (timer) clearTimeout(timer);
-        if (signal) signal.removeEventListener('abort', onOuterAbort);
-      }
-    }
-    throw lastErr || new Error('暫無法取得公廁資料');
+  async function writeToiletHttpCache(resClone) {
+    try {
+      if (!resClone || typeof caches === 'undefined' || !caches || typeof caches.open !== 'function') return;
+      const cache = await caches.open(TOILET_CACHE_NAME);
+      await cache.put(TOILET_DATA_URL, resClone);
+      try { localStorage.setItem(TOILET_CACHE_TS_KEY, String(Date.now())); } catch (e) {}
+    } catch (e) {}
   }
-  async function runToiletQuery(force) {
-    if (!toiletEnabled) return;
-    if (!leafletMap || typeof isMapTabActive !== 'function' || !isMapTabActive()) return;
-    const zoom = typeof leafletMap.getZoom === 'function' ? leafletMap.getZoom() : TOILET_MIN_ZOOM;
-    if (zoom < TOILET_MIN_ZOOM) {
-      if (toiletLayerGroup) toiletLayerGroup.clearLayers();
-      setToiletStatus('🔍 請放大地圖至街道層級（縮放 ≥ ' + TOILET_MIN_ZOOM + '，目前 ' + zoom + '）以查詢附近公廁。', false);
-      return;
-    }
-    const c = leafletMap.getCenter();
-    const lat = c && Number.isFinite(c.lat) ? c.lat : (state.currentRefCoords && state.currentRefCoords.lat);
-    const lng = c && Number.isFinite(c.lng) ? c.lng : (state.currentRefCoords && state.currentRefCoords.lng);
-    if (!hasValidCoords(lat, lng)) {
-      setToiletStatus('⚠️ 無法取得有效查詢座標，請先移動地圖或定位。', true);
-      return;
-    }
-    const key = buildToiletCacheKey(lat, lng, toiletRadius);
-    if (!force && key === toiletLastQueryKey && toiletQueryCenter && typeof calcDistanceMeters === 'function' && calcDistanceMeters(toiletQueryCenter.lat, toiletQueryCenter.lng, lat, lng) < Math.max(120, toiletRadius * 0.18)) {
-      renderToiletMarkers('');
-      return;
-    }
-    const cacheObj = loadToiletCache();
-    if (!force && cacheObj[key]) {
-      toiletItems = cacheObj[key].items;
-      toiletQueryCenter = cacheObj[key].center || { lat, lng };
-      toiletLastQueryKey = key;
-      renderToiletMarkers('（快取）');
-      return;
-    }
+  async function loadToiletDataset(forceReload) {
+    if (toiletDataset && !forceReload) return toiletDataset;
+    if (toiletFetchPromise && !forceReload) return toiletFetchPromise;
+    cleanupLegacyOsmToiletKey();
     abortToiletFetch();
-    const seq = ++toiletReqSeq;
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     toiletAbortCtrl = ctrl;
-    setToiletStatus('⏳ 查詢半徑 ' + toiletRadius + 'm 公廁中…', false);
-    try {
-      const result = await fetchOverpassToilets(lat, lng, toiletRadius, ctrl ? ctrl.signal : null);
-      if (seq !== toiletReqSeq || !toiletEnabled) return;
-      toiletItems = result.items;
-      toiletQueryCenter = { lat, lng };
-      toiletLastQueryKey = key;
-      saveToiletCache(key, toiletItems, toiletQueryCenter);
-      renderToiletMarkers(result.usedFallback ? ('（備用：' + result.endpointLabel + '）') : '');
-    } catch (e) {
-      if (seq !== toiletReqSeq || (e && e.isUserAbort)) return;
-      setToiletStatus('⚠️ 暫無法連線公廁資料（' + formatToiletError(e) + '），可點 ↻ 重試。', true);
-    } finally {
-      if (toiletAbortCtrl === ctrl) toiletAbortCtrl = null;
+    let timedOut = false;
+    const timer = ctrl ? setTimeout(() => { timedOut = true; try { ctrl.abort(); } catch (e) {} }, TOILET_FETCH_TIMEOUT_MS) : null;
+    const p = (async () => {
+      try {
+        if (!forceReload) {
+          const cached = await readToiletHttpCache();
+          if (cached && cached.length) {
+            toiletDataset = cached;
+            return cached;
+          }
+        }
+        const res = await fetch(TOILET_DATA_URL, ctrl ? { signal: ctrl.signal } : undefined);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const cloneForCache = typeof res.clone === 'function' ? res.clone() : null;
+        const json = await res.json();
+        const norm = normalizeToiletDataset(json);
+        toiletDataset = norm;
+        if (cloneForCache) await writeToiletHttpCache(cloneForCache);
+        return norm;
+      } catch (err) {
+        if (err && err.name === 'AbortError' && !timedOut) {
+          const ab = new Error('aborted');
+          ab.isUserAbort = true;
+          throw ab;
+        }
+        throw new Error(timedOut ? '下載逾時，請確認網路' : ((err && /failed to fetch|load failed|networkerror/i.test(err.message)) ? '網路或跨站連線失敗' : (err && err.message || '載入失敗')));
+      } finally {
+        if (timer) clearTimeout(timer);
+        if (toiletAbortCtrl === ctrl) toiletAbortCtrl = null;
+        if (toiletFetchPromise === p) toiletFetchPromise = null;
+      }
+    })();
+    toiletFetchPromise = p;
+    return p;
+  }
+  function getGeoErrorText(err) {
+    if (!err) return '無法偵測位置';
+    if (err.code === 1) return '定位權限被拒';
+    if (err.code === 2) return '目前無法取得訊號';
+    if (err.code === 3) return '定位逾時';
+    return '定位失敗';
+  }
+  function acquireToiletRefCoords(forceGps) {
+    return new Promise(resolve => {
+      if (!forceGps && state.currentRefCoords && hasValidCoords(state.currentRefCoords.lat, state.currentRefCoords.lng)) {
+        const age = Date.now() - (Number(state.currentRefCoordsAt) || 0);
+        if (age < 180000) {
+          resolve({ coords: { lat: Number(state.currentRefCoords.lat), lng: Number(state.currentRefCoords.lng) }, label: '目前 GPS 位置', geoErr: '' });
+          return;
+        }
+      }
+      if (typeof navigator === 'undefined' || !navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
+        const mc = leafletMap && typeof leafletMap.getCenter === 'function' ? leafletMap.getCenter() : null;
+        if (mc && hasValidCoords(mc.lat, mc.lng)) {
+          resolve({ coords: { lat: mc.lat, lng: mc.lng }, label: '地圖中心', geoErr: '裝置不支援定位' });
+        } else {
+          resolve({ coords: null, label: '', geoErr: '裝置不支援定位' });
+        }
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos && pos.coords ? Number(pos.coords.latitude) : NaN;
+          const lng = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
+          if (hasValidCoords(lat, lng)) {
+            resolve({ coords: { lat, lng }, label: '目前 GPS 位置', geoErr: '' });
+          } else {
+            resolve({ coords: null, label: '', geoErr: 'GPS 座標無效' });
+          }
+        },
+        err => {
+          const mc = leafletMap && typeof leafletMap.getCenter === 'function' ? leafletMap.getCenter() : null;
+          const msg = getGeoErrorText(err);
+          if (mc && hasValidCoords(mc.lat, mc.lng)) {
+            resolve({ coords: { lat: mc.lat, lng: mc.lng }, label: '地圖中心', geoErr: msg });
+          } else {
+            resolve({ coords: null, label: '', geoErr: msg });
+          }
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+      );
+    });
+  }
+  function getToiletGradeCls(g) {
+    if (g === '特優級') return 'is-g-best';
+    if (g === '優等級') return 'is-g-good';
+    if (g === '不合格') return 'is-g-bad';
+    return '';
+  }
+  function filterAndSortToilets() {
+    if (!Array.isArray(toiletDataset)) return [];
+    const kw = toiletKeyword.trim().toLowerCase();
+    const ref = toiletRefCoords;
+    const out = [];
+    for (let i = 0; i < toiletDataset.length; i++) {
+      const it = toiletDataset[i];
+      if (toiletDiaperOnly && it.d !== 1) continue;
+      if (kw && it._q.indexOf(kw) === -1) continue;
+      const dist = (ref && typeof calcDistanceMeters === 'function')
+        ? calcDistanceMeters(ref.lat, ref.lng, it.lat, it.lng)
+        : NaN;
+      out.push({ item: it, dist });
+    }
+    if (ref) out.sort((a, b) => a.dist - b.dist);
+    return out;
+  }
+  function renderToiletMapPins(rows) {
+    const layer = ensureToiletLayer();
+    toiletMarkerMap.clear();
+    if (!layer) return;
+    layer.clearLayers();
+    if (!toiletEnabled || !Array.isArray(rows)) return;
+    const count = Math.min(rows.length, TOILET_MAP_PIN_LIMIT);
+    for (let i = 0; i < count; i++) {
+      const row = rows[i];
+      const t = row.item;
+      const pinCls = 'toilet-map-pin' + (t.d === 1 ? ' is-diaper' : '');
+      const icon = L.divIcon({ className: '', html: '<div class="' + pinCls + '">🚻</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+      const distStr = (Number.isFinite(row.dist) && typeof formatDist === 'function') ? formatDist(row.dist) : '';
+      const navLinks = getItemNavAndMapLinks({ note: t.n, address: t.a, lat: String(t.lat), lng: String(t.lng) });
+      const popupHtml =
+        '<div class="map-popup-box">' +
+        '<b class="map-popup-title">🚻 ' + esc(t.n) + '</b>' +
+        '<div class="toilet-popup-tags">' +
+        (t.g ? '<span class="toilet-badge ' + getToiletGradeCls(t.g) + '">' + esc(t.g) + '</span>' : '') +
+        (t.d === 1 ? '<span class="toilet-badge is-diaper">👶 有尿布檯</span>' : '<span class="toilet-badge">無尿布檯</span>') +
+        '</div>' +
+        (distStr ? '<span class="map-popup-addr">📏 ' + esc(toiletRefLabel || '距離') + '：約 ' + esc(distStr) + '</span>' : '') +
+        (t.t ? '<span class="map-popup-addr">🏷️ ' + esc(t.t) + '</span>' : '') +
+        (t.a ? '<span class="map-popup-addr">📍 ' + esc(t.a) + '</span>' : '') +
+        '<div class="map-popup-actions">' +
+        '<a class="map-popup-btn is-primary" href="' + navLinks.preferredHref + '" data-scheme="' + esc(navLinks.preferredSchemeHref) + '" target="_blank" rel="noopener noreferrer">🧭 導航前往</a>' +
+        '<a class="map-popup-btn" href="' + navLinks.mapHref + '" target="_blank" rel="noopener noreferrer">🗺️ 地圖查看</a>' +
+        '</div></div>';
+      const mk = L.marker([t.lat, t.lng], { icon, zIndexOffset: 220 }).bindPopup(popupHtml, { maxWidth: 270 }).addTo(layer);
+      toiletMarkerMap.set(i, mk);
     }
   }
-  function scheduleToiletQuery() {
+  function renderToiletUI(geoWarnMsg) {
+    const listEl = $('mapToiletList');
     if (!toiletEnabled) return;
-    if (toiletDebounceTimer) clearTimeout(toiletDebounceTimer);
-    toiletDebounceTimer = setTimeout(() => {
-      toiletDebounceTimer = null;
-      runToiletQuery(false);
-    }, TOILET_DEBOUNCE_MS);
+    toiletSortedRows = filterAndSortToilets();
+    const total = toiletSortedRows.length;
+    const shown = Math.min(total, toiletDisplayLimit);
+    let statusMsg = total === 0
+      ? '找不到符合條件的公廁，請試試放寬關鍵字或切換篩選。'
+      : ('共 ' + total + ' 筆（顯示最近 ' + shown + ' 筆，地圖標示前 ' + Math.min(total, TOILET_MAP_PIN_LIMIT) + ' 處 · 依' + (toiletRefLabel || '目前座標') + '排序）');
+    if (geoWarnMsg) statusMsg = '⚠️ ' + geoWarnMsg + '，改以' + (toiletRefLabel || '預設順序') + '顯示。' + (total ? ' ' + statusMsg : '');
+    setToiletStatus(statusMsg, !!geoWarnMsg);
+
+    if (listEl) {
+      let htmlOut = '';
+      for (let i = 0; i < shown; i++) {
+        const row = toiletSortedRows[i];
+        const t = row.item;
+        const distStr = (Number.isFinite(row.dist) && typeof formatDist === 'function') ? formatDist(row.dist) : '—';
+        const isOpen = toiletExpandedIdx === i;
+        const navLinks = getItemNavAndMapLinks({ note: t.n, address: t.a, lat: String(t.lat), lng: String(t.lng) });
+        htmlOut +=
+          '<div class="toilet-item' + (isOpen ? ' is-open' : '') + '" role="listitem" data-toilet-idx="' + i + '">' +
+          '<div class="toilet-item-head">' +
+          '<span class="toilet-item-name">' + esc(t.n) + '</span>' +
+          '<span class="toilet-item-dist">' + esc(distStr) + '</span>' +
+          '</div>' +
+          '<div class="toilet-item-meta">' +
+          (t.g ? '<span class="toilet-badge ' + getToiletGradeCls(t.g) + '">' + esc(t.g) + '</span>' : '') +
+          (t.d === 1 ? '<span class="toilet-badge is-diaper">👶 有尿布檯</span>' : '') +
+          '</div>' +
+          (t.t ? '<div class="toilet-item-type">' + esc(t.t) + '</div>' : '') +
+          (t.a ? '<div class="toilet-item-addr">' + esc(t.a) + '</div>' : '') +
+          '<div class="toilet-item-acts">' +
+          '<a class="toilet-act-btn is-primary" href="' + navLinks.preferredHref + '" data-scheme="' + esc(navLinks.preferredSchemeHref) + '" target="_blank" rel="noopener noreferrer">🧭 導航前往</a>' +
+          '<button type="button" class="toilet-act-btn" data-toilet-pan="' + i + '">📍 在地圖查看</button>' +
+          '<a class="toilet-act-btn" href="' + navLinks.mapHref + '" target="_blank" rel="noopener noreferrer">🗺️ Google 地圖</a>' +
+          '</div></div>';
+      }
+      if (total > shown) {
+        htmlOut += '<button type="button" class="toilet-more-btn" data-toilet-more="1">顯示更多（剩餘 ' + (total - shown) + ' 筆）</button>';
+      }
+      listEl.innerHTML = htmlOut;
+    }
+    renderToiletMapPins(toiletSortedRows);
+  }
+  function getMapCenterCoords() {
+    const mc = leafletMap && typeof leafletMap.getCenter === 'function' ? leafletMap.getCenter() : null;
+    return (mc && hasValidCoords(mc.lat, mc.lng)) ? { lat: Number(mc.lat), lng: Number(mc.lng) } : null;
+  }
+  async function resortToiletsByMapCenter() {
+    if (!toiletEnabled) return;
+    toiletUseMapCenter = true;
+    syncToiletCenterBtn();
+    const mc = getMapCenterCoords();
+    if (!mc) {
+      setToiletStatus('⚠️ 地圖尚未就緒，無法取得目前視野中心。', true);
+      return;
+    }
+    if (!toiletDataset) {
+      setToiletStatus('⏳ 正在讀取全台公廁資料（壓縮約 0.9 MB，快取 24 小時）…', false);
+      try {
+        await loadToiletDataset(false);
+        if (!toiletEnabled) return;
+      } catch (e) {
+        if (!toiletEnabled || (e && e.isUserAbort)) return;
+        setToiletStatus('⚠️ 公廁資料載入失敗（' + (e && e.message ? e.message : '網路異常') + '），請點 ↻ 重試。', true);
+        return;
+      }
+    }
+    toiletRefCoords = mc;
+    toiletRefLabel = '地圖中心';
+    toiletExpandedIdx = -1;
+    toiletDisplayLimit = TOILET_LIST_BATCH;
+    renderToiletUI('');
+  }
+  async function openAndLoadToilets(forceGps, forceFetch) {
+    if (!toiletEnabled) return;
+    toiletUseMapCenter = false;
+    syncToiletCenterBtn();
+    if (!toiletDataset || forceFetch) {
+      setToiletStatus('⏳ 正在讀取全台公廁資料（首次約 0.9 MB，快取 24 小時免重抓）…', false);
+    } else {
+      setToiletStatus('📡 正在取得目前 GPS 位置…', false);
+    }
+    try {
+      const dsPromise = loadToiletDataset(!!forceFetch);
+      const gpsPromise = acquireToiletRefCoords(!!forceGps);
+      const [_, gpsRes] = await Promise.all([dsPromise, gpsPromise]);
+      if (!toiletEnabled) return;
+      toiletRefCoords = gpsRes.coords;
+      toiletRefLabel = gpsRes.label;
+      toiletUseMapCenter = gpsRes.label === '地圖中心';
+      syncToiletCenterBtn();
+      toiletExpandedIdx = -1;
+      toiletDisplayLimit = TOILET_LIST_BATCH;
+      renderToiletUI(gpsRes.geoErr);
+    } catch (e) {
+      if (!toiletEnabled || (e && e.isUserAbort)) return;
+      setToiletStatus('⚠️ 公廁資料載入失敗（' + (e && e.message ? e.message : '網路異常') + '），請點 ↻ 重試。', true);
+    }
   }
   function setToiletEnabled(next) {
     toiletEnabled = !!next;
@@ -35109,29 +35181,77 @@ ${incomingApiUrl}
       return;
     }
     ensureToiletLayer();
-    runToiletQuery(false);
+    openAndLoadToilets(false, false);
   }
   onEl('mapToiletToggleBtn', 'click', () => setToiletEnabled(!toiletEnabled));
-  onEl('mapToiletRefreshBtn', 'click', () => runToiletQuery(true));
-  onEl('mapToiletRadiusSelect', 'change', e => {
-    const r = Number(e.target.value);
-    if (r === 500 || r === 1000 || r === 2000) {
-      toiletRadius = r;
-      toiletLastQueryKey = '';
-      if (toiletEnabled) scheduleToiletQuery();
-    }
+  onEl('mapToiletCenterBtn', 'click', () => resortToiletsByMapCenter());
+  onEl('mapToiletRefreshBtn', 'click', () => openAndLoadToilets(true, !toiletDataset));
+  onEl('mapToiletSearchInput', 'input', e => {
+    const val = String((e && e.target && e.target.value) || '');
+    const clr = $('mapToiletSearchClearBtn');
+    if (clr) clr.classList.toggle('is-show', !!val);
+    if (toiletSearchTimer) clearTimeout(toiletSearchTimer);
+    toiletSearchTimer = setTimeout(() => {
+      toiletSearchTimer = null;
+      toiletKeyword = val;
+      toiletDisplayLimit = TOILET_LIST_BATCH;
+      toiletExpandedIdx = -1;
+      if (toiletEnabled && toiletDataset) renderToiletUI('');
+    }, 180);
+  });
+  onEl('mapToiletSearchClearBtn', 'click', () => {
+    const inp = $('mapToiletSearchInput');
+    const clr = $('mapToiletSearchClearBtn');
+    if (inp) inp.value = '';
+    if (clr) clr.classList.remove('is-show');
+    if (toiletSearchTimer) { clearTimeout(toiletSearchTimer); toiletSearchTimer = null; }
+    toiletKeyword = '';
+    toiletDisplayLimit = TOILET_LIST_BATCH;
+    toiletExpandedIdx = -1;
+    if (toiletEnabled && toiletDataset) renderToiletUI('');
   });
   onEl('mapToiletBar', 'click', e => {
-    const fb = e.target.closest('[data-toilet-filter]');
-    if (!fb) return;
-    const mode = fb.getAttribute('data-toilet-filter');
-    toiletFilter = (mode === 'free' || mode === 'wheelchair') ? mode : 'all';
-    document.querySelectorAll('.map-toilet-filter-btn').forEach(el => {
-      const on = el.getAttribute('data-toilet-filter') === toiletFilter;
-      el.classList.toggle('is-active', on);
-      el.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    if (toiletEnabled) renderToiletMarkers('');
+    const fb = e.target.closest('[data-toilet-diaper]');
+    if (fb) {
+      toiletDiaperOnly = fb.getAttribute('data-toilet-diaper') === '1';
+      document.querySelectorAll('[data-toilet-diaper]').forEach(el => {
+        const on = (el.getAttribute('data-toilet-diaper') === '1') === toiletDiaperOnly;
+        el.classList.toggle('is-active', on);
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      toiletDisplayLimit = TOILET_LIST_BATCH;
+      toiletExpandedIdx = -1;
+      if (toiletEnabled && toiletDataset) renderToiletUI('');
+      return;
+    }
+    const moreBtn = e.target.closest('[data-toilet-more]');
+    if (moreBtn) {
+      toiletDisplayLimit += TOILET_LIST_BATCH;
+      if (toiletEnabled && toiletDataset) renderToiletUI('');
+      return;
+    }
+    const panBtn = e.target.closest('[data-toilet-pan]');
+    if (panBtn) {
+      e.stopPropagation();
+      const idx = Number(panBtn.getAttribute('data-toilet-pan'));
+      const row = toiletSortedRows[idx];
+      if (row && leafletMap) {
+        const targetZoom = Math.max(leafletMap.getZoom() || 15, 16);
+        leafletMap.setView([row.item.lat, row.item.lng], targetZoom);
+        const mk = toiletMarkerMap.get(idx);
+        if (mk && typeof mk.openPopup === 'function') {
+          setTimeout(() => { try { mk.openPopup(); } catch (err) {} }, 120);
+        }
+      }
+      return;
+    }
+    if (e.target.closest('a.toilet-act-btn')) return;
+    const card = e.target.closest('[data-toilet-idx]');
+    if (card) {
+      const idx = Number(card.getAttribute('data-toilet-idx'));
+      toiletExpandedIdx = toiletExpandedIdx === idx ? -1 : idx;
+      if (toiletEnabled && toiletDataset) renderToiletUI('');
+    }
   });
 
   // v8.56：對外提供唯讀與共用生命週期橋接，供同檔內 wx2 天氣模組使用（支援純 IDB 模式、快取版本、寫入錯誤提示與統一 Escape 清理）
