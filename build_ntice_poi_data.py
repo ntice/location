@@ -185,36 +185,105 @@ def overpass_query(query: str, max_rounds: int = 2) -> dict:
 
 
 # ==================== 1. 環境部公廁 + OSM 景區補漏 ====================
+def fetch_moenv_api_all_pages() -> List[dict]:
+    """環境部 OpenData API v2 分頁抓取（自動處理單頁筆數上限，避免只抓到第一頁 1,000～3,000 筆）。"""
+    base_url = "https://data.moenv.gov.tw/api/v2/FAC_P_07"
+    page_limit = 1000
+    max_pages = 150
+    offset = 0
+    all_records: List[dict] = []
+    seen_page_sigs = set()
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; ntice-location-poi-builder/8.68)"}
+
+    for page_idx in range(1, max_pages + 1):
+        params = {
+            "format": "json",
+            "limit": page_limit,
+            "offset": offset,
+            "sort": "ImportDate desc",
+        }
+        if MOENV_API_KEY:
+            params["api_key"] = MOENV_API_KEY
+
+        data = None
+        last_err = None
+        for attempt in range(3):
+            try:
+                res = requests.get(base_url, params=params, timeout=(15, 60), headers=headers)
+                res.raise_for_status()
+                data = res.json()
+                break
+            except Exception as e:
+                last_err = e
+                print(f"  [環境部第 {page_idx} 頁重試 {attempt+1}/3] {e}")
+                time.sleep(2.0 * (attempt + 1))
+        if data is None:
+            if page_idx == 1:
+                raise RuntimeError(f"環境部 API 第 1 頁失敗：{last_err}")
+            print(f"  [警告] 第 {page_idx} 頁失敗（{last_err}），結束分頁。")
+            break
+
+        if isinstance(data, dict):
+            records = data.get("records") or data.get("data") or []
+        elif isinstance(data, list):
+            records = data
+        else:
+            records = []
+
+        if not records:
+            print(f"  環境部分頁抓取完成：共 {page_idx - 1} 頁，合計 {len(all_records):,} 筆")
+            break
+
+        sig = json.dumps(records[0], sort_keys=True, ensure_ascii=False)[:160] + f"|{len(records)}"
+        if offset > 0 and sig in seen_page_sigs:
+            print(f"  [保護] 偵測到重複分頁，停止抓取（累計 {len(all_records):,} 筆）")
+            break
+        seen_page_sigs.add(sig)
+
+        all_records.extend(records)
+        if page_idx == 1 or page_idx % 5 == 0 or len(records) < page_limit:
+            print(f"  已抓環境部第 {page_idx} 頁（本頁 {len(records):,} 筆，累計 {len(all_records):,} 筆）")
+
+        offset += len(records)
+        time.sleep(0.25)
+
+    return all_records
+
+
 def load_moenv_raw(headless: bool = False) -> List[dict]:
     if os.path.exists(MOENV_LOCAL_FALLBACK):
         print(f"從本機檔案讀取環境部公廁：{MOENV_LOCAL_FALLBACK}")
         with open(MOENV_LOCAL_FALLBACK, "r", encoding="utf-8-sig") as f:
             data = json.load(f)
-    else:
-        print("嘗試從環境部 OpenData 下載 FAC_P_07.json…")
+        if isinstance(data, dict):
+            data = data.get("records") or data.get("data") or []
+        if not isinstance(data, list):
+            raise ValueError("FAC_P_07 JSON 格式異常")
+        return data
+
+    key_hint = "有設定 MOENV_API_KEY" if MOENV_API_KEY else "未設定 MOENV_API_KEY"
+    print(f"嘗試從環境部 OpenData API v2 分頁下載 FAC_P_07（{key_hint}）…")
+    try:
+        return fetch_moenv_api_all_pages()
+    except Exception as e:
+        print(f"[提示] 自動下載失敗（{e}）。")
+        if headless:
+            raise
+        print("請至 https://data.moenv.gov.tw/dataset/detail/FAC_P_07 下載 JSON 改名為 FAC_P_07.json 後重跑。")
+        # Google Colab 互動上傳支援
         try:
-            res = requests.get(MOENV_URL, timeout=(15, 60), headers={"User-Agent": "Mozilla/5.0"})
-            res.raise_for_status()
-            data = res.json()
-        except Exception as e:
-            print(f"[提示] 自動下載失敗（{e}）。")
-            if headless:
-                raise
-            print("請至 https://data.moenv.gov.tw/dataset/detail/FAC_P_07 下載 JSON 改名為 FAC_P_07.json 後重跑。")
-            # Google Colab 互動上傳支援
-            try:
-                from google.colab import files  # type: ignore
-                print("偵測到 Colab 環境，請選擇 FAC_P_07.json 上傳：")
-                uploaded = files.upload()
-                first_name = next(iter(uploaded.keys()))
-                data = json.loads(uploaded[first_name].decode("utf-8-sig"))
-            except Exception:
-                raise
-    if isinstance(data, dict):
-        data = data.get("records") or data.get("data") or []
-    if not isinstance(data, list):
-        raise ValueError("FAC_P_07 JSON 格式異常")
-    return data
+            from google.colab import files  # type: ignore
+            print("偵測到 Colab 環境，請選擇 FAC_P_07.json 上傳：")
+            uploaded = files.upload()
+            first_name = next(iter(uploaded.keys()))
+            data = json.loads(uploaded[first_name].decode("utf-8-sig"))
+            if isinstance(data, dict):
+                data = data.get("records") or data.get("data") or []
+            if not isinstance(data, list):
+                raise ValueError("FAC_P_07 JSON 格式異常")
+            return data
+        except Exception:
+            raise
 
 
 def load_existing_moenv_from_toilets_json(path: str) -> List[dict]:
@@ -247,22 +316,25 @@ def dedup_moenv_records(raw_records: List[dict]) -> List[dict]:
     by_key: Dict[str, List[int]] = defaultdict(list)
 
     for r in raw_records:
+        if not isinstance(r, dict):
+            continue
+        rl = {str(k).lower(): v for k, v in r.items()}
         try:
-            lat = float(r.get("latitude") or r.get("lat") or 0)
-            lng = float(r.get("longitude") or r.get("lng") or 0)
+            lat = float(rl.get("latitude") or rl.get("lat") or 0)
+            lng = float(rl.get("longitude") or rl.get("lng") or 0)
         except Exception:
             continue
         if not valid_tw_coord(lat, lng):
             continue
 
-        raw_name = str(r.get("name") or r.get("n") or "").strip()
-        addr = str(r.get("address") or r.get("a") or "").strip()
-        grade = str(r.get("grade") or r.get("g") or "").strip()
-        t_type = str(r.get("type") or r.get("t") or "").strip()
-        t_type2 = str(r.get("type2") or "").strip()
+        raw_name = str(rl.get("name") or rl.get("n") or "").strip()
+        addr = str(rl.get("address") or rl.get("a") or "").strip()
+        grade = str(rl.get("grade") or rl.get("g") or "").strip()
+        t_type = str(rl.get("type") or rl.get("t") or "").strip()
+        t_type2 = str(rl.get("type2") or "").strip()
         if t_type2 and t_type2 not in t_type:
             t_type = f"{t_type}、{t_type2}" if t_type else t_type2
-        diaper = 1 if str(r.get("diaper") or r.get("d") or "").strip() in ("1", "Y", "y", "是", "有", "True", "true") else 0
+        diaper = 1 if str(rl.get("diaper") or rl.get("d") or "").strip() in ("1", "Y", "y", "是", "有", "True", "true") else 0
 
         bname = base_toilet_name(raw_name)
         naddr = normalize_addr(addr)
@@ -566,6 +638,8 @@ def main():
     try:
         moenv_raw = load_moenv_raw(headless=headless)
         moenv_clean = dedup_moenv_records(moenv_raw)
+        if existing_toilet_cnt > 1000 and len(moenv_clean) < int(existing_toilet_cnt * 0.5):
+            raise RuntimeError(f"環境部僅回傳去重後 {len(moenv_clean):,} 筆（異常偏少），改沿用既有基底")
     except Exception as err:
         fallback_base = load_existing_moenv_from_toilets_json(args.existing_toilets)
         if fallback_base:
