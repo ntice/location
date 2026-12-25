@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.69｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.73｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.69</title>
+  <title>位置紀錄工作台 v8.73</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.69" />
+  <meta property="og:title" content="位置紀錄工作台 v8.73" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -394,8 +394,9 @@
     .inline-clear-wrap input { padding-right: 42px; width: 100%; }
     .inline-clear-x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 50%; background: #e2e8f0; color: #334155; font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
   /* v8.28：地圖單行快捷控制條、備份進階折疊區與臨時路線彈窗一致化樣式 */
-  .map-quick-ctrl-bar { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: center; gap: 5px; margin-bottom: 8px; }
+  .map-quick-ctrl-bar { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 6px; margin-bottom: 8px; }
   .map-quick-ctrl-bar .map-layer-select { width: 100%; min-width: 0; }
+  .map-section-head .row-acts:empty { display: none; }
   .map-dyn-acts-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .map-dyn-acts-row:empty { display: none; }
   /* v8.64：附近公廁地圖優先專注模式、浮動搜此區膠囊、精簡操作列與雙向聯動樣式 */
@@ -463,8 +464,6 @@
   .toilet-badge.is-g-good { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
   .toilet-badge.is-g-bad { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
   .toilet-badge.is-diaper { background: #fdf4ff; color: #86198f; border-color: #f0abfc; }
-  .toilet-badge.is-osm { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
-  .toilet-badge.is-scenic { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
   .toilet-item-type { font-size: 0.72rem; color: #475569; margin-top: 2px; line-height: 1.3; }
   .toilet-item-addr { font-size: 0.72rem; color: #64748b; margin-top: 1px; line-height: 1.3; word-break: break-word; }
   .toilet-item-acts { display: none; flex-wrap: wrap; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1; }
@@ -472,11 +471,9 @@
   .toilet-act-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 3px 9px; border-radius: 7px; font-size: 0.74rem; font-weight: 700; text-decoration: none; border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a; cursor: pointer; }
   .toilet-act-btn.is-primary { background: #0f766e; border-color: #0f766e; color: #ffffff; }
   .toilet-more-btn { min-height: 34px; padding: 5px 10px; border-radius: 8px; border: 1px dashed #14b8a6; background: #ffffff; color: #0f766e; font-size: 0.76rem; font-weight: 700; cursor: pointer; text-align: center; }
-  .toilet-map-pin { width: 26px; height: 26px; border-radius: 50%; background: #0f766e; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3); display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1; position: relative; transition: transform 0.12s ease; }
-  .toilet-map-pin.is-osm { background: #b45309; border-color: #fef3c7; }
-  .toilet-map-pin.is-selected { transform: scale(1.22); background: #0d9488; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.32), 0 3px 8px rgba(15, 23, 42, 0.35); }
-  .toilet-map-pin.is-osm.is-selected { background: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.34), 0 3px 8px rgba(15, 23, 42, 0.35); }
-  .toilet-map-pin.is-diaper::after { content: '👶'; position: absolute; right: -5px; bottom: -5px; width: 14px; height: 14px; border-radius: 50%; background: #ffffff; font-size: 9px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(15,23,42,0.25); }
+  .toilet-map-pin { width: 19px; height: 19px; border-radius: 50%; background: #0f766e; border: 1.5px solid #ffffff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28); display: flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; position: relative; transition: transform 0.12s ease; }
+  .toilet-map-pin.is-selected { transform: scale(1.28); background: #0d9488; box-shadow: 0 0 0 2.5px rgba(15, 118, 110, 0.34), 0 2px 6px rgba(15, 23, 42, 0.32); }
+  .toilet-map-pin.is-diaper::after { content: '👶'; position: absolute; right: -3px; bottom: -3px; width: 10px; height: 10px; border-radius: 50%; background: #ffffff; font-size: 7px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(15,23,42,0.24); }
   .toilet-popup-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; font-size: 12px; }
   /* v8.65：全幅滿版地圖（消除框中框留白）與右上角一鍵全螢幕沉浸模式 */
   #page-map > .card .map-canvas-wrap { margin-left: calc(-1 * var(--card-px)); margin-right: calc(-1 * var(--card-px)); width: calc(100% + 2 * var(--card-px)); }
@@ -495,7 +492,6 @@
     #page-map > .card #mapRoutePickerBar,
     #page-map > .card #mapRouteCompareLegend,
     #page-map > .card #mapFilterActiveBanner,
-    #page-map > .card #mapSelectFirstBanner,
     #page-map > .card #mapSelectionBanner,
     #page-map > .card #mapRenderCapBanner,
     #page-map > .card #mapGeocodeProgressBar,
@@ -585,10 +581,10 @@
   .parking-item.is-open .parking-item-acts { display: flex; }
   .parking-act-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 3px 9px; border-radius: 7px; font-size: 0.74rem; font-weight: 700; text-decoration: none; border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a; cursor: pointer; }
   .parking-act-btn.is-primary { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
-  .parking-map-pin { width: 26px; height: 26px; border-radius: 7px; background: #1d4ed8; border: 2px solid #ffffff; color: #ffffff; font-size: 13px; font-weight: 900; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3); display: flex; align-items: center; justify-content: center; line-height: 1; position: relative; transition: transform 0.12s ease; }
+  .parking-map-pin { width: 19px; height: 19px; border-radius: 5px; background: #1d4ed8; border: 1.5px solid #ffffff; color: #ffffff; font-size: 10px; font-weight: 900; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28); display: flex; align-items: center; justify-content: center; line-height: 1; position: relative; transition: transform 0.12s ease; }
   .parking-map-pin.is-free { background: #059669; }
   .parking-map-pin.is-private { background: #64748b; }
-  .parking-map-pin.is-selected { transform: scale(1.22); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.32), 0 3px 8px rgba(15, 23, 42, 0.35); }
+  .parking-map-pin.is-selected { transform: scale(1.28); box-shadow: 0 0 0 2.5px rgba(29, 78, 216, 0.34), 0 2px 6px rgba(15, 23, 42, 0.32); }
   .map-osm-attrib { display: none; justify-content: flex-end; align-items: center; margin-top: 4px; font-size: 0.72rem; color: #64748b; }
   .map-osm-attrib.is-visible { display: flex; }
   .map-osm-attrib a { color: #475569; text-decoration: underline; text-underline-offset: 2px; }
@@ -811,12 +807,17 @@
     /* 地圖頁增強 */
     .map-mode-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; border-radius: 9px; padding: 8px 10px; font-size: 0.85rem; font-weight: 700; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .map-cap-banner { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; border-radius: 9px; padding: 7px 10px; font-size: 0.8rem; font-weight: 700; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-    /* v8.46：取消預設全覽，改以單點／多點選擇後全覽之引導列 */
-    .map-select-first-banner { display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; padding: 9px 11px; border-radius: 10px; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; font-size: 0.83rem; font-weight: 700; line-height: 1.38; }
-    .map-select-first-banner.show { display: flex; }
-    .map-select-first-banner.is-manual-all { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
-    .map-select-first-banner-acts { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    html.ui-simple .map-select-first-banner { background: #f0fdf4; border-color: #86efac; color: #166534; font-size: 0.9rem; padding: 10px 12px; }
+    /* v8.70 M1a：移除佔位大橫幅，改為地圖畫布上方精簡浮動膠囊列 */
+    .map-select-first-banner { display: none; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 465; align-items: center; justify-content: center; gap: 6px; max-width: calc(100% - 116px); margin: 0; padding: 4px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid #cbd5e1; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16); color: #0f172a; font-size: 0.76rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+    .map-select-first-banner.show { display: inline-flex; }
+    .map-select-first-banner.is-manual-all { background: rgba(255, 251, 235, 0.96); border-color: #f59e0b; color: #92400e; }
+    #mapSelectFirstText { display: inline-flex; align-items: center; gap: 3px; padding: 0 4px 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #mapSelectFirstText:empty { display: none; }
+    .map-select-first-banner-acts { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .map-select-first-banner .btn-xs { min-height: 28px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; line-height: 1; display: inline-flex; align-items: center; gap: 3px; }
+    .map-select-first-banner.is-manual-all #mapShowAllManualBtn { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    #page-map.is-map-fullscreen .map-select-first-banner { top: calc(10px + env(safe-area-inset-top, 0px)); }
+    html.ui-simple .map-select-first-banner { background: rgba(240, 253, 244, 0.96); border-color: #86efac; color: #166534; }
     html.ui-simple #mapShowAllManualBtn { display: none; }
     #mapContainer { height: 400px; width: 100%; border-radius: 10px; border: 1px solid var(--border); z-index: 1; background: #e2e8f0; }
     .map-canvas-wrap .leaflet-container { background: #e2e8f0; font-family: inherit; }
@@ -838,13 +839,13 @@
     .map-popup-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
     .map-popup-nav { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; background: #15803d; color: #ffffff !important; border: 1px solid #166534; padding: 6px 10px; min-height: 36px; border-radius: 7px; font-size: 13px; font-weight: 700; line-height: 1.2; }
     .map-popup-btn { display: inline-flex; align-items: center; justify-content: center; background: #f8fafc; color: #0f172a; border: 1px solid #94a3b8; padding: 6px 10px; min-height: 36px; border-radius: 7px; font-size: 13px; font-weight: 700; line-height: 1.2; cursor: pointer; }
-    .num-pin { background: var(--primary); color: #fff; border-radius: 50%; width: 28px; height: 28px; line-height: 24px; text-align: center; font-size: 0.84rem; font-weight: 800; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.45); }
+    .num-pin { background: var(--primary); color: #fff; border-radius: 50%; width: 22px; height: 22px; line-height: 19px; text-align: center; font-size: 0.72rem; font-weight: 800; border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.38); }
     @keyframes userLocPulse {
       0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.52); }
       70% { box-shadow: 0 0 0 14px rgba(37, 99, 235, 0); }
       100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
     }
-    .user-loc-pin { background: #2563eb; border-radius: 50%; width: 18px; height: 18px; border: 3px solid #fff; box-sizing: border-box; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28); animation: userLocPulse 2s ease-out infinite; }
+    .user-loc-pin { background: #2563eb; border-radius: 50%; width: 14px; height: 14px; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25); animation: userLocPulse 2s ease-out infinite; }
     /* v8.30：地圖來源切換支援「收藏路線」（共編關閉顯示 2 欄，開啟顯示 4 欄） */
     .map-source-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0 0 8px; padding: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; }
     html.cloud-enabled .map-source-switch { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -856,10 +857,10 @@
     .map-route-picker-bar select { flex: 1 1 160px; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid #93c5fd; background: #fff; font-size: 0.84rem; font-weight: 700; color: #0f172a; }
     .map-route-picker-acts { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .map-route-picker-empty { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; font-weight: 700; color: #1e40af; }
-    .rt-map-pin { width: 28px; height: 28px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 0.8rem; background: #2563eb; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35); }
+    .rt-map-pin { width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 0.7rem; background: #2563eb; border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.32); }
     .rt-map-pin.is-start { background: #15803d; }
     .rt-map-pin.is-end { background: #e11d48; }
-    .rt-map-pin.is-cur { background: #0284c7; font-size: 0.88rem; }
+    .rt-map-pin.is-cur { background: #0284c7; font-size: 0.76rem; }
     .rt-compare-pin { width: 24px; height: 24px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 0.68rem; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35); }
     .rt-compare-pin.is-endpoint { width: 28px; height: 28px; font-size: 0.72rem; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.48); }
     .rt-compare-pin.is-overlap { box-shadow: 0 0 0 3px #fde047, 0 0 0 5px #b45309, 0 3px 9px rgba(15, 23, 42, 0.5); }
@@ -2372,13 +2373,13 @@
   /* v8.12：介面順序調整（停車卡置於最新紀錄點上方、目前位址併入一鍵快速紀錄區塊、地圖拖曳微調橫幅與圖釘） */
   .pro-smart-return-card.has-latest-below { margin-bottom: 10px; }
   .simple-park-return-card.has-latest-below { margin-bottom: 10px; }
-  .quick-record-card .current-addr-box { margin-top: 0; margin-bottom: 10px; }
+  .quick-record-card .current-addr-box { margin-top: 10px; margin-bottom: 0; }
   .smart-latest-subhead { display: inline-flex; align-items: center; margin: 2px 0 6px; font-size: 0.78rem; font-weight: 800; color: #475569; }
   html.ui-simple .smart-latest-subhead { font-size: 0.88rem; margin: 2px 0 8px; }
   .map-drag-adjust-banner { display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 11px; margin-bottom: 8px; border-radius: 10px; background: #fff7ed; border: 1.5px solid #fb923c; color: #9a3412; font-size: 0.82rem; font-weight: 700; }
   .map-drag-adjust-banner.show { display: flex; }
   .map-drag-adjust-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .drag-adjust-pin { width: 34px; height: 34px; border-radius: 50%; background: #ea580c; border: 3px solid #fff; color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 12px rgba(234, 88, 12, 0.5), 0 0 0 5px rgba(251, 146, 60, 0.32); cursor: grab; touch-action: none; }
+  .drag-adjust-pin { width: 24px; height: 24px; border-radius: 50%; background: #ea580c; border: 2px solid #fff; color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.45), 0 0 0 4px rgba(251, 146, 60, 0.28); cursor: grab; touch-action: none; }
   .drag-adjust-pin:active { cursor: grabbing; transform: scale(1.08); }
   .pro-smart-empty-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; font-size: 0.8rem; color: #475569; line-height: 1.45; }
   .pro-smart-empty-hint .btn-xs { min-height: 30px; padding: 3px 9px; font-size: 0.76rem; flex-shrink: 0; }
@@ -3749,11 +3750,71 @@
   .tools-cloud-state-off { display: none; }
   html:not(.cloud-enabled) .tools-cloud-state-on { display: none; }
   html:not(.cloud-enabled) .tools-cloud-state-off { display: inline; }
-  .wx2-top-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .wx2-gps-quick-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid #0284c7; background: #f0f9ff; color: #0369a1; font: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: background-color 0.14s ease, transform 0.12s ease; }
+  /* v8.70 W1：頂部地點分頁膠囊＋兩行日期分頁＋單一聚焦主畫面 */
+  .wx2-top-toolbar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  /* v8.71 C1：等寬膠囊列（最多 3 地一眼全見，長地名自動省略） */
+  .wx2-chip-bar { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 5px; padding: 2px 0; }
+  .wx2-chip-bar[data-count="1"] { grid-template-columns: minmax(0, 1fr) auto; }
+  .wx2-chip-bar[data-count="2"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .wx2-chip-bar[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wx2-chip-bar.is-empty { display: block; }
+  .wx2-loc-chip { width: 100%; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; padding: 4px 8px; border-radius: 999px; border: 1.5px solid var(--border, #cbd5e1); background: var(--surface-soft, #f8fafc); color: var(--muted, #334155); font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap; overflow: hidden; transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease; }
+  .wx2-chip-bar[data-count="3"] .wx2-loc-chip { padding: 4px 6px; gap: 3px; font-size: 0.77rem; }
+  .wx2-loc-chip:hover { border-color: #93c5fd; background: #f1f5f9; }
+  .wx2-loc-chip.is-active { background: var(--primary, #1d4ed8); border-color: var(--primary, #1d4ed8); color: #ffffff; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.24); }
+  html.ui-simple .wx2-loc-chip.is-active { background: #15803d; border-color: #15803d; color: #ffffff; box-shadow: 0 2px 6px rgba(21, 128, 61, 0.24); }
+  .wx2-loc-chip-ico { font-size: 0.88rem; line-height: 1; flex-shrink: 0; }
+  .wx2-chip-bar[data-count="3"] .wx2-loc-chip-ico { display: none; }
+  .wx2-loc-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .wx2-loc-chip-temp { font-size: 0.74rem; font-weight: 800; opacity: 0.88; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .wx2-loc-chip.is-add { width: 34px; min-width: 34px; padding: 0; justify-content: center; border-style: dashed; background: transparent; color: var(--text-subtle, #475569); }
+  .wx2-loc-chip.is-add:hover { border-color: var(--primary, #1d4ed8); color: var(--primary, #1d4ed8); background: #eff6ff; }
+  .wx2-gps-quick-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; min-width: 36px; padding: 0 11px; border-radius: 999px; border: 1.5px solid #0284c7; background: #f0f9ff; color: #0369a1; font: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: background-color 0.14s ease, transform 0.12s ease; }
+  @media (max-width: 460px) {
+    .wx2-gps-quick-btn { width: 36px; padding: 0; }
+    .wx2-gps-lbl { display: none; }
+  }
+  .wx2-hero-tag-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .wx2-hero-back-btn { border: 1px solid rgba(29, 78, 216, 0.3); background: rgba(255, 255, 255, 0.85); color: #1d4ed8; border-radius: 999px; font: inherit; font-size: 0.72rem; font-weight: 800; padding: 2px 9px; cursor: pointer; white-space: nowrap; }
+  html.ui-simple .wx2-hero-back-btn { border-color: rgba(21, 128, 61, 0.35); color: #15803d; }
+  /* v8.73：放大地圖縮放鈕並移至左下拇指區，避免誤觸與上方膠囊重疊 */
+  .map-canvas-wrap .leaflet-bottom.leaflet-left { z-index: 460; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 6px; padding-left: 10px; padding-bottom: 14px; }
+  .map-canvas-wrap .leaflet-bottom.leaflet-left .leaflet-control { margin: 0 !important; }
+  .map-canvas-wrap .leaflet-control-zoom { border: 1.5px solid #cbd5e1 !important; border-radius: 11px !important; overflow: hidden; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22) !important; background: rgba(255, 255, 255, 0.96); }
+  .map-canvas-wrap .leaflet-control-zoom a { width: 42px !important; height: 42px !important; line-height: 40px !important; font-size: 22px !important; font-weight: 800 !important; color: #0f172a !important; background: transparent !important; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .map-canvas-wrap .leaflet-control-zoom a:first-child { border-bottom: 1px solid #cbd5e1 !important; }
+  .map-canvas-wrap .leaflet-control-zoom a:active { background: #dbeafe !important; color: #1d4ed8 !important; }
+  .map-canvas-wrap .leaflet-control-zoom a.leaflet-disabled { opacity: 0.42; color: #64748b !important; }
+  .map-canvas-wrap .leaflet-control-scale { margin-bottom: 0 !important; }
+  #page-map.is-map-fullscreen .leaflet-bottom.leaflet-left { padding-left: calc(10px + env(safe-area-inset-left, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .wx2-day-card-btn.is-compact { padding: 8px 10px; }
+  .wx2-day-card-btn { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease; }
+  .wx2-day-card-btn:hover { border-color: #93c5fd; background: #f0f7ff; }
+  .wx2-day-card-btn:active { transform: scale(0.992); }
+  .wx2-day-card-btn:focus-visible { outline: 2px solid var(--focus-ring, #1d4ed8); outline-offset: -2px; }
+  .wx2-hours-grid-8 { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+  @media (max-width: 390px) {
+    .wx2-hours-grid-8 { display: flex; gap: 5px; }
+    .wx2-hours-grid-8 .wx2-hour-col { flex: 0 0 46px; }
+  }
   .wx2-gps-quick-btn:hover { background: #e0f2fe; }
   .wx2-gps-quick-btn:active { transform: scale(0.97); }
   .wx2-gps-quick-btn:disabled { opacity: 0.6; cursor: wait; }
+  .wx2-day-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.18; min-height: 40px; padding: 4px 4px; }
+  .wx2-day-md { font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .wx2-day-wk { font-size: 0.67rem; font-weight: 700; opacity: 0.78; margin-top: 1px; }
+  .wx2-day-tab.is-active .wx2-day-wk { opacity: 0.92; }
+  .wx2-focus-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .wx2-focus-head-info { min-width: 0; flex: 1 1 auto; }
+  .wx2-focus-head-title { font-size: 1.02rem; font-weight: 800; color: var(--text, #0f172a); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wx2-focus-head-sub { font-size: 0.74rem; color: var(--text-subtle, #475569); font-weight: 600; margin-top: 1px; }
+  .wx2-focus-head-acts { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .wx2-icon-pill { min-height: 32px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border, #cbd5e1); background: var(--card, #ffffff); color: var(--muted, #334155); font: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
+  .wx2-icon-pill:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .wx2-icon-pill.is-active { background: #eff6ff; border-color: #60a5fa; color: #1d4ed8; }
+  .wx2-manage-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 7px 9px; margin-bottom: 8px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--border, #cbd5e1); }
+  #page-weather #wx2DrawerBody { margin-top: 6px; padding: 10px 0 0; border: 0; border-top: 1px solid rgba(203, 213, 225, 0.75); border-radius: 0; background: transparent; }
+  html.ui-simple #page-weather #wx2DrawerBody { background: transparent; border-top-color: #bbf7d0; }
   #page-weather #recordWeatherPanel { display: block !important; margin: 0; }
   #page-weather .wx2-panel-inner { margin: 0; }
   .wx2-rec-btn,
@@ -4324,7 +4385,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.69</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.73</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -4357,7 +4418,7 @@
     <div class="workspace-grid">
     <!-- v8.16：調整介面順序：1. 搜尋位置 → 2. 目前位置＋一鍵快速紀錄（合併） → 3. 一鍵導航（停車位在上、最新紀錄點在下）；我的最愛已移至「已儲存紀錄」最上方 -->
     <div class="workspace-col-side">
-    <form id="searchAndDetailForm" class="card search-card-collapsible" autocomplete="off">
+    <form id="searchAndDetailForm" class="card search-card-collapsible is-expanded" autocomplete="off">
       <div id="searchCardCollapsedRow" class="search-card-collapsed-row">
         <button type="button" id="searchCardCollapsedBar" class="search-card-collapsed-bar" aria-expanded="false">
           <span id="searchCardCollapsedText" class="search-card-collapsed-text">🔍 搜尋地點、手動補登或多點貼上...</span>
@@ -4499,14 +4560,20 @@
     </div>
     <div class="card quick-record-card">
       <div class="section-head">
-        <div class="section-title">⚡ 目前位置與一鍵快速紀錄</div>
+        <div class="section-title">⚡ 一鍵記位置</div>
       </div>
+      <div class="quick-record-combo">
+        <button id="recordBtn" class="quick-record-hero is-primary" type="button">📍 記目前位置</button>
+        <button id="recordParkBtn" class="quick-record-hero is-park" type="button">🅿️ 記停車位</button>
+      </div>
+      <div id="statusMsg" class="status"></div>
+      <div id="recordRescueBar" class="geo-rescue-bar" aria-live="polite"></div>
       <div id="currentAddrBox" class="current-addr-box" aria-live="polite">
         <div class="current-addr-title"></div>
         <div class="current-addr-compact-row">
-          <button id="showCurrentAddrBtn" class="btn-outline btn-xs current-addr-trigger-btn" type="button" title="定位並查詢目前所在位址">🧭 目前位址</button>
+          <button id="showCurrentAddrBtn" class="btn-outline btn-xs current-addr-trigger-btn" type="button" title="僅查詢目前門牌／路名，不自動儲存">🔍 查地址</button>
           <button id="stopCurrentAddrBtn" class="btn-xs btn-stop-inline" type="button" title="停止目前位置查詢">⏹ 停止</button>
-          <div id="currentAddrText" class="current-addr-text is-placeholder">點「目前位址」查詢位置</div>
+          <div id="currentAddrText" class="current-addr-text is-placeholder">查詢目前門牌／路名（不自動存檔）</div>
           <button type="button" id="saveCurrentAddrInlineCloudBtn" class="btn-primary btn-xs current-addr-cloud-btn" title="將目前定位與地址寫入外部 Google 試算表">☁️ 一鍵存入</button>
           <button type="button" id="retryCurrentAddrInlineBtn" class="btn-outline btn-xs current-addr-retry-btn" title="重新取得目前位置">🔄 重試</button>
           <button type="button" id="toggleCurrentAddrDetailsBtn" class="btn-outline btn-xs current-addr-more-btn" aria-haspopup="true" aria-expanded="false">更多 ▾</button>
@@ -4525,12 +4592,6 @@
           </div>
         </div>
       </div>
-      <div class="quick-record-combo">
-        <button id="recordBtn" class="quick-record-hero is-primary" type="button">📍 記目前位置</button>
-        <button id="recordParkBtn" class="quick-record-hero is-park" type="button">🅿️ 記停車位</button>
-      </div>
-      <div id="statusMsg" class="status"></div>
-      <div id="recordRescueBar" class="geo-rescue-bar" aria-live="polite"></div>
     </div>
     </div>
     <div class="workspace-col-main">
@@ -4845,14 +4906,13 @@
   <section id="page-map" class="page">
     <div class="card">
       <div class="section-head map-section-head">
-        <div class="section-title">🗺️ 地圖總覽</div>
+        <div class="section-title">🗺️ 地圖</div>
         <div class="row-acts">
           <button id="jumpBackToCloudFromMapBtn" class="btn-outline btn-xs init-hidden" type="button" hidden>← 返回</button>
-          <button id="jumpBackToListFromMapBtn" class="btn-outline btn-xs" type="button" title="返回已儲存紀錄">← 返回</button>
+          <button id="jumpBackToListFromMapBtn" class="btn-outline btn-xs init-hidden" type="button" hidden title="返回來源頁">← 返回</button>
         </div>
       </div>
       <div class="map-quick-ctrl-bar">
-        <button id="mapLocateMeBtn" class="btn-outline btn-xs" type="button" title="取得最新 GPS 並移動至我的目前位置">🎯 定位</button>
         <button id="mapToiletToggleBtn" class="btn-outline btn-xs" type="button" aria-pressed="false" aria-controls="mapToiletBar" title="顯示或隱藏附近公共廁所（全台公廁資料）">🚻 附近公廁</button>
         <button id="mapParkingToggleBtn" class="btn-outline btn-xs" type="button" aria-pressed="false" aria-controls="mapParkingBar" title="搜尋附近停車場（OpenStreetMap 即時查詢，含免費／公開篩選與 Google 備援）">🅿️ 停車場</button>
         <select id="mapBaseLayerSelect" class="map-layer-select" aria-label="切換地圖底圖圖層" title="切換地圖底圖圖層（含內政部國土測繪圖資服務雲）">
@@ -4898,13 +4958,6 @@
       <div id="mapFilterActiveBanner" class="map-filter-banner init-hidden" hidden aria-live="polite">
         <span id="mapFilterActiveText"></span>
         <button id="mapClearFilterBtn" class="btn-outline btn-xs" type="button">✕ 清除篩選看全部</button>
-      </div>
-      <div id="mapSelectFirstBanner" class="map-select-first-banner" role="status" aria-live="polite">
-        <span id="mapSelectFirstText">📍 已取消自動全覽，改以「單點或多點選擇」後檢視為主</span>
-        <span class="map-select-first-banner-acts">
-          <button id="mapGoPickRecordsBtn" class="btn-primary btn-xs" type="button">📋 前往選取地點</button>
-          <button id="mapShowAllManualBtn" class="btn-outline btn-xs" type="button">🌐 手動全覽全部</button>
-        </span>
       </div>
       <div id="mapSelectionBanner" class="map-mode-banner init-hidden">
         <span id="mapSelectionBannerText">已鎖定顯示所選 0 個地點</span>
@@ -4960,6 +5013,13 @@
             <button id="mapNlscScopeDismissBtn" class="btn-outline btn-xs" type="button" aria-label="關閉國土測繪範圍提示">✕</button>
           </span>
         </div>
+        <div id="mapSelectFirstBanner" class="map-select-first-banner" role="status" aria-live="polite">
+          <span id="mapSelectFirstText"></span>
+          <span class="map-select-first-banner-acts">
+            <button id="mapGoPickRecordsBtn" class="btn-primary btn-xs" type="button">📍 選地點</button>
+            <button id="mapShowAllManualBtn" class="btn-outline btn-xs" type="button">👁 顯示全部</button>
+          </span>
+        </div>
         <button id="mapFloatToiletCenterBtn" class="map-float-toilet-center-btn" type="button" title="改以目前地圖視野中心重新搜尋最近公廁">🎯 搜此區公廁</button>
         <button id="mapFloatParkingCenterBtn" class="map-float-parking-center-btn" type="button" title="改以目前地圖視野中心重新搜尋附近停車場">🎯 搜此區停車場</button>
         <button id="mapFloatFullscreenBtn" class="map-float-fs-btn" type="button" aria-pressed="false" aria-label="切換全螢幕地圖" title="放大全螢幕瀏覽地圖">⛶</button>
@@ -4967,14 +5027,13 @@
         <div id="mapFsToiletFilterBar" class="map-fs-toilet-bar" role="group" aria-label="全螢幕公廁篩選">
           <button type="button" class="map-fs-toilet-btn is-active" data-toilet-diaper="all" aria-pressed="true">全部公廁</button>
           <button type="button" class="map-fs-toilet-btn" data-toilet-diaper="1" aria-pressed="false">👶 尿布檯</button>
-          <button type="button" class="map-fs-toilet-btn" data-toilet-filter="scenic" aria-pressed="false">🏔️ 景區</button>
         </div>
         <div id="mapFsParkingFilterBar" class="map-fs-parking-bar" role="group" aria-label="全螢幕停車場篩選">
           <button type="button" class="map-fs-parking-btn is-active" data-parking-filter="all" aria-pressed="true">全部</button>
           <button type="button" class="map-fs-parking-btn" data-parking-filter="public" aria-pressed="false">公開</button>
           <button type="button" class="map-fs-parking-btn" data-parking-filter="free" aria-pressed="false">免費</button>
         </div>
-        <button id="mapFloatFitAllBtn" class="map-float-fit-btn is-empty" type="button" aria-label="縮放至全部標記範圍" title="全覽：縮放以顯示目前全部標記或路線範圍">⤢</button>
+        <button id="mapFloatFitAllBtn" class="map-float-fit-btn is-empty" type="button" aria-label="縮放至目前標記範圍" title="縮放至目前標記或路線範圍">⤢</button>
         <button id="mapFloatLocateBtn" class="map-float-locate-btn" type="button" aria-label="定位到目前位置（長按切換跟隨移動）" aria-pressed="false" title="點一下：定位到目前位置｜長按或雙擊：切換跟隨移動">◎</button>
       </div>
       <div id="mapOsmAttrib" class="map-osm-attrib">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></div>
@@ -4983,7 +5042,6 @@
           <div class="map-toilet-filters" role="group" aria-label="公廁篩選條件">
             <button type="button" class="map-toilet-filter-btn is-active" data-toilet-diaper="all" aria-pressed="true">全部公廁</button>
             <button type="button" class="map-toilet-filter-btn" data-toilet-diaper="1" aria-pressed="false">👶 有尿布檯</button>
-            <button type="button" class="map-toilet-filter-btn" data-toilet-filter="scenic" aria-pressed="false" title="顯示 OSM 景區／步道補充點位，及環境部風景區、步道、露營、遊客中心公廁">🏔️ 景區補充</button>
           </div>
           <span id="mapToiletCountBadge" class="map-toilet-count-badge" aria-live="polite">—</span>
         </div>
@@ -5046,15 +5104,15 @@
   <div id="recordWeatherPanel" aria-label="自訂天氣預報（最多三組）">
     <div class="wx2-panel-inner">
       <div class="wx2-top-toolbar">
-        <div id="wx2DayTabs" class="wx2-day-tabs" role="tablist" aria-label="切換天氣顯示時段" style="margin-bottom:0;">
-          <button type="button" class="wx2-day-tab is-active" data-wx2-day="now" role="tab" aria-selected="true">即時</button>
-          <button type="button" class="wx2-day-tab" data-wx2-day="0" role="tab" aria-selected="false">今天</button>
-          <button type="button" class="wx2-day-tab" data-wx2-day="1" role="tab" aria-selected="false">明天</button>
-          <button type="button" class="wx2-day-tab" data-wx2-day="2" role="tab" aria-selected="false">後天</button>
-        </div>
-        <button type="button" id="wx2GpsQuickBtn" class="wx2-gps-quick-btn" title="使用目前 GPS 位置直接查看天氣（免先儲存紀錄）">📍 目前位置</button>
+        <div id="wx2SlotGrid" class="wx2-chip-bar" role="tablist" aria-label="切換已設定的天氣地點"></div>
+        <button type="button" id="wx2GpsQuickBtn" class="wx2-gps-quick-btn" title="使用目前 GPS 位置直接查看天氣（免先儲存紀錄）" aria-label="定位查看目前位置天氣"><span class="wx2-gps-ico" aria-hidden="true">📍</span><span class="wx2-gps-lbl">定位</span></button>
       </div>
-      <div id="wx2SlotGrid" class="wx2-grid" data-day-mode="now"></div>
+      <div id="wx2DayTabs" class="wx2-day-tabs" role="tablist" aria-label="切換天氣顯示日期" style="display:none;">
+        <button type="button" class="wx2-day-tab is-active" data-wx2-day="now" role="tab" aria-selected="true"><span class="wx2-day-md">即時</span></button>
+        <button type="button" class="wx2-day-tab" data-wx2-day="0" role="tab" aria-selected="false"><span class="wx2-day-md">--/--</span><span class="wx2-day-wk">-</span></button>
+        <button type="button" class="wx2-day-tab" data-wx2-day="1" role="tab" aria-selected="false"><span class="wx2-day-md">--/--</span><span class="wx2-day-wk">-</span></button>
+        <button type="button" class="wx2-day-tab" data-wx2-day="2" role="tab" aria-selected="false"><span class="wx2-day-md">--/--</span><span class="wx2-day-wk">-</span></button>
+      </div>
       <div id="wx2DrawerWrap" class="wx2-drawer-wrap" aria-hidden="true">
         <div class="wx2-drawer-inner">
           <div id="wx2DrawerBody" class="wx2-drawer-body"></div>
@@ -6140,7 +6198,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.69';
+  const APP_VERSION = 'v8.73';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -6682,7 +6740,7 @@
     allowEmptySelect: false,
     routePickMode: false,
     returnToSelectMode: false,
-    searchCardExpanded: false,
+    searchCardExpanded: true,
     listFilterExpanded: false,
     manualMode: false,
     batchTripMode: false,
@@ -17158,7 +17216,7 @@
     }
     if (titleEl) titleEl.textContent = '📍 目前所在地址（可直接選取或點擊操作）';
     if (textEl) {
-      textEl.textContent = '點「目前位址」查詢位置';
+      textEl.textContent = '查詢目前門牌／路名（不自動存檔）';
       textEl.classList.add('is-placeholder');
     }
     if (metaEl) metaEl.textContent = '';
@@ -17191,7 +17249,7 @@
     isFetchingCurrentAddr = false;
     if ($('showCurrentAddrBtn')) {
       $('showCurrentAddrBtn').disabled = false;
-      $('showCurrentAddrBtn').textContent = '🧭 目前位址';
+      $('showCurrentAddrBtn').textContent = '🔍 查地址';
     }
     if ($('stopCurrentAddrBtn')) $('stopCurrentAddrBtn').classList.remove('show');
     if ($('refreshCurrentAddrBtn')) $('refreshCurrentAddrBtn').disabled = false;
@@ -17213,7 +17271,7 @@
       textEl.classList.remove('is-placeholder');
       textEl.textContent = '⏹ 已停止查詢，請點「🔄 重試」';
     }
-    if (metaEl) metaEl.textContent = '⏹ 已停止本次位置查詢，可再點「🧭 目前位址」或「🔄 重試」';
+    if (metaEl) metaEl.textContent = '⏹ 已停止本次位置查詢，可再點「🔍 查地址」或「🔄 重試」';
     if ($('simpleAddrResultBox')) {
       if ($('simpleAddrTitle')) $('simpleAddrTitle').textContent = '⏹ 已停止查詢';
       if ($('simpleAddrText')) $('simpleAddrText').textContent = '已停止目前位置查詢，可再點「我現在在哪？」重試';
@@ -17222,7 +17280,7 @@
     showToast('⏹ 已停止查詢目前位置');
   }
   function fetchAndShowCurrentAddress(opts) {
-    if (isFetchingCurrentAddr) { showToast('⏳ 正在定位與查詢目前位址，請稍候（可點「停止」取消）'); return; }
+    if (isFetchingCurrentAddr) { showToast('⏳ 正在定位與查詢地址，請稍候（可點「停止」取消）'); return; }
     if (!navigator.geolocation) {
       showToast('❌ 此瀏覽器不支援定位功能');
       return;
@@ -17287,7 +17345,7 @@
       if (activeCurrentAddrTask === task) activeCurrentAddrTask = null;
       isFetchingCurrentAddr = false;
       if (boxEl) boxEl.classList.remove('is-fetching');
-      if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = '🧭 目前位址'; }
+      if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = '🔍 查地址'; }
       if (stopBtn) stopBtn.classList.remove('show');
       if (refreshBtn) refreshBtn.disabled = false;
       if ($('simpleWhereAmIBtn')) $('simpleWhereAmIBtn').disabled = false;
@@ -17511,7 +17569,7 @@
     lastSaveCurrentAddrAt = nowTs;
     const cur = state.lastCurrentAddrItem;
     if (!cur || !hasValidCoords(cur.lat, cur.lng)) {
-      showToast('請先點按「目前位址」取得目前位置');
+      showToast('請先點按「查地址」取得目前位置');
       return;
     }
     const chosenTag = '行程';
@@ -19525,8 +19583,12 @@
           bounceAtZoomLimits: true,
           wheelPxPerZoomLevel: 60,
           wheelDebounceTime: 40,
+          zoomControl: false,
           preferCanvas: true
         }).setView([24.687, 120.876], 12);
+        if (L.control && typeof L.control.zoom === 'function') {
+          safeRun(() => L.control.zoom({ position: 'bottomleft', zoomInTitle: '放大', zoomOutTitle: '縮小' }).addTo(leafletMap));
+        }
         if (L.control && typeof L.control.scale === 'function') {
           safeRun(() => L.control.scale({ imperial: false, metric: true, position: 'bottomleft' }).addTo(leafletMap));
         }
@@ -19719,7 +19781,7 @@
       const roleText = isCur ? '現況起點' : (isStart ? '起點' : (isEnd ? '終點' : `第 ${idx + 1} 站`));
       const symbol = isCur ? '📍' : String(idx + 1);
       const pinHtml = `<div class="rt-map-pin ${roleCls}">${symbol}</div>`;
-      const icon = L.divIcon({ className: '', html: pinHtml, iconSize: [28, 28], iconAnchor: [14, 14] });
+      const icon = L.divIcon({ className: '', html: pinHtml, iconSize: [22, 22], iconAnchor: [11, 11] });
       const linkedRec = (!isCur && st.refId) ? locMap.get(st.refId) : null;
       const titleText = isCur ? '目前位置（即時參考）' : (st.note || '未命名地點');
       const cleanAddr = (!isCur && st.address && !String(st.address).startsWith('（')) ? String(st.address).trim() : '';
@@ -19758,7 +19820,7 @@
     if (!hasDrawnCurStop && state.mapShowUserLoc && state.currentRefCoords) {
       const uLat = state.currentRefCoords.lat;
       const uLng = state.currentRefCoords.lng;
-      const uIcon = L.divIcon({ className: '', html: '<div class="user-loc-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+      const uIcon = L.divIcon({ className: '', html: '<div class="user-loc-pin"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
       mapUserLocMarkerRef = L.marker([uLat, uLng], { icon: uIcon, zIndexOffset: 900 }).addTo(mapLayerGroup);
       if (!bounds.length) bounds.push([uLat, uLng]);
     }
@@ -19886,7 +19948,7 @@
         const icon = L.divIcon({
           className: '',
           html: pinHtml,
-          iconSize: isStart || isEnd ? [28, 28] : [24, 24],
+          iconSize: isStart || isEnd ? [22, 22] : [19, 19],
           iconAnchor: isStart || isEnd ? [14, 14] : [12, 12]
         });
         const linkedRec = (!isCur && st.refId) ? locMap.get(st.refId) : null;
@@ -19950,7 +20012,7 @@
     if (state.mapShowUserLoc && state.currentRefCoords) {
       const uLat = state.currentRefCoords.lat;
       const uLng = state.currentRefCoords.lng;
-      const uIcon = L.divIcon({ className: '', html: '<div class="user-loc-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+      const uIcon = L.divIcon({ className: '', html: '<div class="user-loc-pin"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
       mapUserLocMarkerRef = L.marker([uLat, uLng], { icon: uIcon, zIndexOffset: 900 }).addTo(mapLayerGroup);
       if (!bounds.length) bounds.push([uLat, uLng]);
     }
@@ -20024,7 +20086,7 @@
       const st = getTagStyle(pt.tag || '行程');
       const pinBg = showNum ? '#d97706' : (st.fg || '#d97706');
       const pinTxt = showNum ? String(idx + 1) : esc(st.icon || '⭐');
-      const icon = L.divIcon({ className: '', html: `<div class="num-pin" style="background:${esc(pinBg)};">${pinTxt}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] });
+      const icon = L.divIcon({ className: '', html: `<div class="num-pin" style="background:${esc(pinBg)};">${pinTxt}</div>`, iconSize: [22, 22], iconAnchor: [11, 11] });
       const { preferredHref, preferredSchemeHref } = getItemNavAndMapLinks(pt);
       const editBtnHtml = pt.isLinked && pt.id
         ? `<button type="button" class="map-popup-btn" data-map-act="place-info" data-rec-id="${esc(pt.id)}">ℹ️ 資訊</button><button type="button" class="map-popup-btn" data-map-act="drag-adjust" data-rec-id="${esc(pt.id)}">🎯 微調</button><button type="button" class="map-popup-btn" data-map-act="edit" data-rec-id="${esc(pt.id)}">✏️ 編輯紀錄</button>`
@@ -20048,7 +20110,7 @@
     if (state.mapShowUserLoc && state.currentRefCoords) {
       const uLat = state.currentRefCoords.lat;
       const uLng = state.currentRefCoords.lng;
-      const uIcon = L.divIcon({ className: '', html: '<div class="user-loc-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+      const uIcon = L.divIcon({ className: '', html: '<div class="user-loc-pin"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
       mapUserLocMarkerRef = L.marker([uLat, uLng], { icon: uIcon, zIndexOffset: 900 }).addTo(mapLayerGroup);
       if (!bounds.length) bounds.push([uLat, uLng]);
     }
@@ -20247,7 +20309,7 @@
           if (selRouteBtn) selRouteBtn.style.display = selectedList.length >= 2 ? 'inline-block' : 'none';
           if (toggleScopeBtn) {
             toggleScopeBtn.style.display = 'inline-block';
-            toggleScopeBtn.textContent = '手動全覽全部';
+            toggleScopeBtn.textContent = '顯示全部';
           }
         } else {
           selBannerText.textContent = `🌐 目前為手動全覽模式（已選 ${selectedList.length} 筆）`;
@@ -20302,21 +20364,22 @@
     if (requireSelectionBeforeOverview) {
       const capBannerEl = $('mapRenderCapBanner');
       if (capBannerEl) capBannerEl.style.display = 'none';
+      const cloudAvailCnt = (typeof getCloudSyncedRecords === 'function') ? getCloudSyncedRecords().length : state.locations.filter(r => r && r.cloudSynced).length;
+      const localAvailCnt = (typeof getFilteredRecords === 'function') ? getFilteredRecords().length : state.locations.filter(r => r && !r.cloudSynced && !r.archived).length;
+      const availCnt = mapSrc === 'cloud' ? cloudAvailCnt : (mapSrc === 'all' ? (localAvailCnt + cloudAvailCnt) : localAvailCnt);
       if (selectFirstBanner) {
         selectFirstBanner.classList.add('show');
         selectFirstBanner.classList.remove('is-manual-all');
       }
       if (selectFirstText) {
-        selectFirstText.textContent = mapSrc === 'cloud'
-          ? '☁️ 已取消自動全覽，請選取單筆或多筆共編地點後檢視'
-          : '📍 已取消自動全覽，請選擇單點或多點後於地圖全覽';
+        selectFirstText.textContent = '';
       }
       if (goPickBtn) {
         goPickBtn.style.display = 'inline-flex';
-        goPickBtn.textContent = mapSrc === 'cloud' ? '☁️ 前往選取共編' : '📋 前往選取地點';
+        goPickBtn.textContent = mapSrc === 'cloud' ? '☁️ 選共編' : '📍 選地點';
       }
       if (showAllManualBtn) {
-        showAllManualBtn.textContent = '🌐 手動全覽全部';
+        showAllManualBtn.textContent = availCnt > 0 ? `👁 顯示全部 (${availCnt})` : '👁 顯示全部';
       }
       const userBounds = [];
       mapUserLocMarkerRef = null;
@@ -20330,7 +20393,7 @@
             radius: uAcc, color: '#2563eb', weight: 1.5, opacity: 0.45, fillColor: '#3b82f6', fillOpacity: 0.12, interactive: false
           }).addTo(mapLayerGroup);
         }
-        const uIcon = L.divIcon({ className: '', html: '<div class="user-loc-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+        const uIcon = L.divIcon({ className: '', html: '<div class="user-loc-pin"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
         mapUserLocMarkerRef = L.marker([uLat, uLng], { icon: uIcon, zIndexOffset: 900 }).addTo(mapLayerGroup);
         userBounds.push([uLat, uLng]);
         if (!preserveViewport) {
@@ -20349,14 +20412,16 @@
     }
     if (selectFirstBanner) {
       if (!useSelectionScope && state.mapForceAllMode) {
+        const cloudAllCnt = (typeof getCloudSyncedRecords === 'function') ? getCloudSyncedRecords().length : state.locations.filter(r => r && r.cloudSynced).length;
+        const localAllCnt = (typeof getFilteredRecords === 'function') ? getFilteredRecords().length : state.locations.filter(r => r && !r.cloudSynced && !r.archived).length;
+        const allCnt = mapSrc === 'cloud' ? cloudAllCnt : (mapSrc === 'all' ? (localAllCnt + cloudAllCnt) : localAllCnt);
         selectFirstBanner.classList.add('show', 'is-manual-all');
-        if (selectFirstText) selectFirstText.textContent = '🌐 目前為手動全覽模式（若資料較多可能影響滑順度）';
+        if (selectFirstText) selectFirstText.textContent = allCnt > 0 ? `🌐 全部 (${allCnt})` : '🌐 全部';
         if (goPickBtn) {
-          goPickBtn.style.display = 'inline-flex';
-          goPickBtn.textContent = '📋 改去選取';
+          goPickBtn.style.display = 'none';
         }
         if (showAllManualBtn) {
-          showAllManualBtn.textContent = '↩ 結束全覽';
+          showAllManualBtn.textContent = '✕ 結束';
         }
       } else {
         hideSelectFirstBanner();
@@ -20408,7 +20473,7 @@
       const pinHtml = useSelectionScope
         ? `<div class="num-pin">${orderIdx + 1}</div>`
         : `<div class="num-pin" style="background:${esc(st.fg)};">${esc(st.icon)}</div>`;
-      const icon = L.divIcon({ className: '', html: pinHtml, iconSize: [28, 28], iconAnchor: [14, 14] });
+      const icon = L.divIcon({ className: '', html: pinHtml, iconSize: [22, 22], iconAnchor: [11, 11] });
       const buildPopupHtml = () => {
         const { preferredHref, preferredSchemeHref } = getItemNavAndMapLinks(item);
         const slotLine = item.parkSlot ? `<span class="map-popup-slot">🅿️ 車格：${esc(item.parkSlot)}</span>` : '';
@@ -20506,7 +20571,7 @@
       const uIcon = L.divIcon({
         className: '',
         html: '<div class="user-loc-pin"></div>',
-        iconSize: [18, 18],
+        iconSize: [14, 14],
         iconAnchor: [9, 9]
       });
       const accText = uAcc > 0 ? `誤差約 ±${uAcc} 公尺` : '目前定位參考點';
@@ -26291,8 +26356,12 @@ ${incomingApiUrl}
     const goFavs = !!state.mapOpenedFromFavorites;
     const goRoutes = !goFavs && !!(state.mapOpenedFromRoutes && state.mapDataSource === 'routes');
     const goCloud = !goFavs && !goRoutes && !!(state.mapOpenedFromCloud || state.mapDataSource === 'cloud');
+    const showBack = goFavs || goRoutes || goCloud;
     const backTarget = (goFavs || goRoutes || !goCloud) ? 'page-list' : 'page-cloud';
-    backBtn.textContent = '← 返回';
+    backBtn.hidden = !showBack;
+    backBtn.classList.toggle('init-hidden', !showBack);
+    backBtn.style.display = showBack ? 'inline-flex' : 'none';
+    backBtn.textContent = goFavs ? '← 最愛' : (goRoutes ? '← 路線' : (goCloud ? '← 共編' : '← 返回'));
     backBtn.title = goFavs ? '返回我的最愛' : (goRoutes ? '返回收藏路線' : (goCloud ? '返回共編資料' : '返回已儲存紀錄'));
     backBtn.setAttribute('data-back-target', backTarget);
   }
@@ -26503,8 +26572,8 @@ ${incomingApiUrl}
     const dragIcon = L.divIcon({
       className: '',
       html: '<div class="drag-adjust-pin" title="拖曳調整位置">🎯</div>',
-      iconSize: [34, 34],
-      iconAnchor: [17, 17]
+      iconSize: [24, 24],
+      iconAnchor: [12, 12]
     });
     const m = L.marker([initLat, initLng], {
       icon: dragIcon,
@@ -26564,8 +26633,8 @@ ${incomingApiUrl}
     const dragIcon = L.divIcon({
       className: '',
       html: '<div class="drag-adjust-pin" title="拖曳調整位置">🎯</div>',
-      iconSize: [34, 34],
-      iconAnchor: [17, 17]
+      iconSize: [24, 24],
+      iconAnchor: [12, 12]
     });
     const m = L.marker([initLat, initLng], {
       icon: dragIcon,
@@ -27128,7 +27197,7 @@ ${incomingApiUrl}
     state.mapForceAllMode = !state.mapForceAllMode;
     syncMapSourceSwitchUI();
     updateMapMarkers({ preserveViewport: false });
-    showToast(state.mapForceAllMode ? '🌐 已開啟手動全覽模式' : '↩ 已切回單點／多點選擇模式');
+    showToast(state.mapForceAllMode ? '🌐 已顯示全部標記' : '↩ 已結束顯示全部');
   });
   onEl('mapToggleRenderCapBtn', 'click', () => {
     state.mapRenderAllMarkers = !state.mapRenderAllMarkers;
@@ -27240,7 +27309,7 @@ ${incomingApiUrl}
   onEl('copyCurrentAddrBtn', 'click', () => {
     const addr = state.lastCurrentAddressText || (($('currentAddrText') && $('currentAddrText').textContent) || '').trim();
     if (!addr || addr === '查詢中...' || addr === '尚未取得目前地址' || addr.startsWith('點左側') || addr.startsWith('❌')) {
-      showToast('請先點按「目前位址」取得目前位置');
+      showToast('請先點按「查地址」取得目前位置');
       return;
     }
     copyTextSafe(addr, '📋 已複製目前地址');
@@ -27248,7 +27317,7 @@ ${incomingApiUrl}
   onEl('copyCurrentCoordsBtn', 'click', () => {
     const cur = state.lastCurrentAddrItem;
     if (!cur || !hasValidCoords(cur.lat, cur.lng)) {
-      showToast('請先點按「目前位址」取得目前位置');
+      showToast('請先點按「查地址」取得目前位置');
       return;
     }
     const coordStr = `${cur.lat}, ${cur.lng}`;
@@ -27256,7 +27325,7 @@ ${incomingApiUrl}
   });
   onEl('shareCurrentAddrBtn', 'click', async () => {
     if (!state.lastCurrentAddrItem) {
-      showToast('請先點按「目前位址」取得目前位置');
+      showToast('請先點按「查地址」取得目前位置');
       return;
     }
     const text = formatShareLocationText(state.lastCurrentAddrItem);
@@ -33837,7 +33906,7 @@ ${incomingApiUrl}
   function saveCurrentAddrToExternalSheet(triggerBtn) {
     const cur = state.lastCurrentAddrItem;
     if (!cur || !hasValidCoords(cur.lat, cur.lng)) {
-      showToast('請先點按「目前位址」取得位置結果');
+      showToast('請先點按「查地址」取得位置結果');
       return;
     }
     const title = buildSmartDefaultName({
@@ -35177,9 +35246,6 @@ ${incomingApiUrl}
   let toiletEnabled = false;
   let toiletListCollapsed = false;
   let toiletDiaperOnly = false;
-  let toiletScenicOnly = false;
-  let toiletOsmCount = 0;
-  const TOILET_SCENIC_RE = /風景|國家公園|森林遊樂|遊樂區|步道|觀景|景區|遊客中心|露營|休息站|服務區|老街|瀑布|吊橋|燈塔|漁港|牧場|農場|溫泉|海岸|濕地|古道|生態|保護區|osm補充/i;
   let toiletUseMapCenter = false;
   let toiletLegacyCleaned = false;
   let toiletKeyword = '';
@@ -35301,7 +35367,6 @@ ${incomingApiUrl}
   function normalizeToiletDataset(rawArr) {
     if (!Array.isArray(rawArr)) throw new Error('公廁資料格式異常');
     const out = [];
-    let osmCnt = 0;
     for (let i = 0; i < rawArr.length; i++) {
       const it = rawArr[i];
       if (!it) continue;
@@ -35314,13 +35379,9 @@ ${incomingApiUrl}
       const g = String(it.g || '').trim();
       const a = String(it.a || '').trim();
       const d = Number(it.d) === 1 ? 1 : 0;
-      const s = String(it.s || '').trim().toLowerCase() === 'o' ? 'o' : '';
-      if (s === 'o') osmCnt++;
       const rawText = n + ' ' + a + ' ' + t + ' ' + g;
-      const isScenic = s === 'o' || TOILET_SCENIC_RE.test(rawText);
-      out.push({ n, lat, lng, t, g, d, a, s, isScenic, _q: rawText.toLowerCase() });
+      out.push({ n, lat, lng, t, g, d, a, _q: rawText.toLowerCase() });
     }
-    toiletOsmCount = osmCnt;
     return out;
   }
   function syncToiletCenterBtn() {
@@ -35570,7 +35631,6 @@ ${incomingApiUrl}
     for (let i = 0; i < toiletDataset.length; i++) {
       const it = toiletDataset[i];
       if (toiletDiaperOnly && it.d !== 1) continue;
-      if (toiletScenicOnly && !it.isScenic) continue;
       if (kw && it._q.indexOf(kw) === -1) continue;
       let sortKey = 0;
       if (ref) {
@@ -35595,8 +35655,8 @@ ${incomingApiUrl}
     for (let i = 0; i < count; i++) {
       const row = rows[i];
       const t = row.item;
-      const pinCls = 'toilet-map-pin' + (t.s === 'o' ? ' is-osm' : '') + (t.d === 1 ? ' is-diaper' : '');
-      const icon = L.divIcon({ className: '', html: '<div class="' + pinCls + '">🚻</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+      const pinCls = 'toilet-map-pin' + (t.d === 1 ? ' is-diaper' : '');
+      const icon = L.divIcon({ className: '', html: '<div class="' + pinCls + '">🚻</div>', iconSize: [19, 19], iconAnchor: [9.5, 9.5] });
       const distVal = getToiletRowDistMeters(row, ref);
       const distStr = (Number.isFinite(distVal) && typeof formatDist === 'function') ? formatDist(distVal) : '';
       const navLinks = getItemNavAndMapLinks({ note: t.n, address: t.a, lat: String(t.lat), lng: String(t.lng) });
@@ -35605,7 +35665,6 @@ ${incomingApiUrl}
         '<div class="map-popup-box">' +
         '<b class="map-popup-title">🚻 ' + esc(t.n) + '</b>' +
         '<div class="toilet-popup-tags">' +
-        (t.s === 'o' ? '<span class="toilet-badge is-osm">OSM 補充</span>' : '') +
         (t.g ? '<span class="toilet-badge ' + getToiletGradeCls(t.g) + '">' + esc(t.g) + '</span>' : '') +
         (t.d === 1 ? '<span class="toilet-badge is-diaper">👶 有尿布檯</span>' : '<span class="toilet-badge">無尿布檯</span>') +
         '</div>' +
@@ -35627,14 +35686,13 @@ ${incomingApiUrl}
     const ref = toiletRefCoords;
     const total = toiletSortedRows.length;
     const shown = Math.min(total, toiletDisplayLimit);
-    const hasFilter = toiletDiaperOnly || toiletScenicOnly || !!toiletKeyword.trim();
+    const hasFilter = toiletDiaperOnly || !!toiletKeyword.trim();
     const formattedTotal = total.toLocaleString ? total.toLocaleString('zh-TW') : String(total);
     syncToiletCountBadge(hasFilter ? ('符合 ' + formattedTotal + ' 筆') : (formattedTotal + ' 筆'));
     const cacheTimeStr = formatToiletCacheTime(toiletCacheAt);
-    const osmTag = toiletOsmCount > 0 ? (' · 含 OSM 景區 ' + toiletOsmCount.toLocaleString('zh-TW') + ' 處') : '';
     let statusMsg = total === 0
       ? ('找不到符合條件的公廁' + (cacheTimeStr ? (' · 圖資 ' + cacheTimeStr) : ''))
-      : ('依' + (toiletRefLabel || '目前座標') + '排序 · 地圖前 ' + Math.min(total, TOILET_MAP_PIN_LIMIT) + ' 處' + osmTag + (cacheTimeStr ? (' · 圖資 ' + cacheTimeStr) : ''));
+      : ('依' + (toiletRefLabel || '目前座標') + '排序 · 地圖前 ' + Math.min(total, TOILET_MAP_PIN_LIMIT) + ' 處' + (cacheTimeStr ? (' · 圖資 ' + cacheTimeStr) : ''));
     if (geoWarnMsg) statusMsg = '⚠️ ' + geoWarnMsg + '，已改用' + (toiletRefLabel || '預設順序') + (cacheTimeStr ? (' · ' + cacheTimeStr) : '');
     setToiletStatus(statusMsg, !!geoWarnMsg);
 
@@ -35655,8 +35713,6 @@ ${incomingApiUrl}
           '<span class="toilet-item-dist">' + esc(distStr) + '</span>' +
           '</div>' +
           '<div class="toilet-item-meta">' +
-          (t.s === 'o' ? '<span class="toilet-badge is-osm">OSM 補充</span>' : '') +
-          (t.s !== 'o' && t.isScenic ? '<span class="toilet-badge is-scenic">景區／戶外</span>' : '') +
           (t.g ? '<span class="toilet-badge ' + getToiletGradeCls(t.g) + '">' + esc(t.g) + '</span>' : '') +
           (t.d === 1 ? '<span class="toilet-badge is-diaper">👶 有尿布檯</span>' : '') +
           '</div>' +
@@ -35830,40 +35886,23 @@ ${incomingApiUrl}
   function syncToiletFilterButtons() {
     document.querySelectorAll('[data-toilet-diaper]').forEach(el => {
       const isDiaperBtn = el.getAttribute('data-toilet-diaper') === '1';
-      const on = isDiaperBtn ? toiletDiaperOnly : (!toiletDiaperOnly && !toiletScenicOnly);
+      const on = isDiaperBtn ? toiletDiaperOnly : !toiletDiaperOnly;
       el.classList.toggle('is-active', on);
       el.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    document.querySelectorAll('[data-toilet-filter="scenic"]').forEach(el => {
-      el.classList.toggle('is-active', toiletScenicOnly);
-      el.setAttribute('aria-pressed', toiletScenicOnly ? 'true' : 'false');
     });
   }
   function applyToiletDiaperFilter(onlyDiaper) {
     toiletDiaperOnly = !!onlyDiaper;
-    toiletScenicOnly = false;
-    syncToiletFilterButtons();
-    toiletDisplayLimit = TOILET_LIST_BATCH;
-    toiletExpandedIdx = -1;
-    if (toiletEnabled && toiletDataset) renderToiletUI('');
-  }
-  function applyToiletScenicFilter(onlyScenic) {
-    toiletScenicOnly = !!onlyScenic;
-    if (toiletScenicOnly) toiletDiaperOnly = false;
     syncToiletFilterButtons();
     toiletDisplayLimit = TOILET_LIST_BATCH;
     toiletExpandedIdx = -1;
     if (toiletEnabled && toiletDataset) renderToiletUI('');
   }
   onEl('mapFsToiletFilterBar', 'click', e => {
-    const sb = e.target.closest('[data-toilet-filter="scenic"]');
-    if (sb) { applyToiletScenicFilter(!toiletScenicOnly); return; }
     const fb = e.target.closest('[data-toilet-diaper]');
     if (fb) applyToiletDiaperFilter(fb.getAttribute('data-toilet-diaper') === '1');
   });
   onEl('mapToiletBar', 'click', e => {
-    const sb = e.target.closest('[data-toilet-filter="scenic"]');
-    if (sb) { applyToiletScenicFilter(!toiletScenicOnly); return; }
     const fb = e.target.closest('[data-toilet-diaper]');
     if (fb) { applyToiletDiaperFilter(fb.getAttribute('data-toilet-diaper') === '1'); return; }
     const moreBtn = e.target.closest('[data-toilet-more]');
@@ -36317,7 +36356,7 @@ ${incomingApiUrl}
       const row = rows[i];
       const p = row.item;
       const pinCls = 'parking-map-pin' + (p.fee === 'free' ? ' is-free' : (p.isRestricted ? ' is-private' : ''));
-      const icon = L.divIcon({ className: '', html: '<div class="' + pinCls + '">P</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+      const icon = L.divIcon({ className: '', html: '<div class="' + pinCls + '">P</div>', iconSize: [19, 19], iconAnchor: [9.5, 9.5] });
       const distStr = (Number.isFinite(row.dist) && typeof formatDist === 'function') ? formatDist(row.dist) : '';
       const navLinks = getItemNavAndMapLinks({ note: p.name, address: p.addr, lat: String(p.lat), lng: String(p.lng) });
       const popupHtml =
@@ -36802,6 +36841,7 @@ ${incomingApiUrl}
     let slotStates = [emptyState(), emptyState(), emptyState()];
     let selectedDay = 'now'; // 每次開啟預設為即時，避免誤看未來日期
     let activeDrawerSlot = -1;
+    let wx2ManageMenuOpen = false;
     let editingSlot = 0;
     let editingMode = 'saved';
     let inflight = [false, false, false];
@@ -37140,11 +37180,24 @@ ${incomingApiUrl}
       return '--';
     }
 
+    const WX2_WK_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
+
+    function parseIsoDateParts(dateStr, fallbackOffset) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr || ''));
+      let d;
+      if (m) {
+        d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+        return { md: Number(m[2]) + '/' + Number(m[3]), wk: WX2_WK_SHORT[d.getUTCDay()] };
+      }
+      // 尚未取得預報時，以台北時區 (UTC+8) 推算 +offset 日期，避免閃爍成「今天／明天／後天」
+      const nowTpe = Date.now() + (8 * 60 + new Date().getTimezoneOffset()) * 60000;
+      const base = new Date(nowTpe + (Number(fallbackOffset) || 0) * 86400000);
+      return { md: (base.getMonth() + 1) + '/' + base.getDate(), wk: WX2_WK_SHORT[base.getDay()] };
+    }
+
     function dayLabel(dateStr, i) {
-      if (i === 0) return '今天';
-      if (i === 1) return '明天';
-      if (i === 2) return '後天';
-      return String(dateStr || '').slice(5);
+      const p = parseIsoDateParts(dateStr, i);
+      return p.md + ' (' + p.wk + ')';
     }
 
     function buildSmartTip(data) {
@@ -37285,6 +37338,26 @@ ${incomingApiUrl}
         });
       }
 
+      const hourlyByDate = {};
+      for (let i = 0; i < hTimes.length; i++) {
+        const ts = String(hTimes[i] || '');
+        const hhNum = Number(ts.slice(11, 13));
+        if (!Number.isFinite(hhNum) || hhNum % 3 !== 0) continue;
+        const dKey = ts.slice(0, 10);
+        if (!dKey) continue;
+        if (!hourlyByDate[dKey]) hourlyByDate[dKey] = [];
+        const pct = Math.max(0, Math.min(100, Math.round(Number(hProbs[i]) || 0)));
+        const mm = Math.max(0, Number(hPrecip[i]) || 0);
+        hourlyByDate[dKey].push({
+          hour: String(hhNum).padStart(2, '0') + '時',
+          temp: Math.round(Number(hTemp[i] != null ? hTemp[i] : cur.temperature_2m) || 0),
+          pop: pct,
+          precip: Number(mm.toFixed(1)),
+          code: Number(hCodes[i] != null ? hCodes[i] : cur.weather_code) || 0,
+          isDay: hDay[i] != null ? Number(hDay[i]) : 1
+        });
+      }
+
       const dTimes = Array.isArray(daily.time) ? daily.time : [];
       const dCodes = Array.isArray(daily.weather_code) ? daily.weather_code : [];
       const dMax = Array.isArray(daily.temperature_2m_max) ? daily.temperature_2m_max : [];
@@ -37297,8 +37370,9 @@ ${incomingApiUrl}
       const dGustMax = Array.isArray(daily.wind_gusts_10m_max) ? daily.wind_gusts_10m_max : [];
 
       const days = [];
-      for (let i = 0; i < Math.min(3, dTimes.length); i++) {
+      for (let i = 0; i < Math.min(7, dTimes.length); i++) {
         days.push({
+          date: String(dTimes[i] || ''),
           label: dayLabel(dTimes[i], i),
           code: Number(dCodes[i]) || 0,
           tMax: Math.round(Number(dMax[i]) || 0),
@@ -37330,6 +37404,7 @@ ${incomingApiUrl}
         sunset: dSunset.length ? fmtIsoTime(dSunset[0]) : '--',
         pop: curPop,
         next12,
+        hourlyByDate,
         days
       };
     }
@@ -37355,7 +37430,8 @@ ${incomingApiUrl}
     async function fetchWeatherByCoords(lat, lng, force, slotIdx) {
       const ck = coordCacheKey(lat, lng);
       const cached = cache[ck];
-      if (!force && cached && cached.data && (Date.now() - Number(cached.data.fetchedAt || 0) < CACHE_TTL_MS)) {
+      const hasFull7Cache = !!(cached && cached.data && Array.isArray(cached.data.days) && cached.data.days.length >= 7 && cached.data.hourlyByDate);
+      if (!force && hasFull7Cache && (Date.now() - Number(cached.data.fetchedAt || 0) < CACHE_TTL_MS)) {
         return { data: cached.data, stale: false };
       }
 
@@ -37365,7 +37441,7 @@ ${incomingApiUrl}
         '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_gusts_10m' +
         '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,uv_index,is_day' +
         '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset,uv_index_max,wind_gusts_10m_max' +
-        '&timezone=Asia%2FTaipei&forecast_days=3';
+        '&timezone=Asia%2FTaipei&forecast_days=7';
 
       const hasAbort = typeof AbortController === 'function';
       const ctrl = hasAbort ? new AbortController() : null;
@@ -37457,10 +37533,31 @@ ${incomingApiUrl}
     function syncDayTabsUI(hasActive) {
       if (!dayTabsEl) return;
       dayTabsEl.style.display = hasActive ? 'grid' : 'none';
+      const refIdx = (activeDrawerSlot >= 0 && slotStates[activeDrawerSlot] && slotStates[activeDrawerSlot].data)
+        ? activeDrawerSlot
+        : slotStates.findIndex((st, idx) => slots[idx] && slots[idx].enabled && st && st.data && Array.isArray(st.data.days) && st.data.days.length);
+      const refDays = (refIdx >= 0 && slotStates[refIdx] && slotStates[refIdx].data && Array.isArray(slotStates[refIdx].data.days))
+        ? slotStates[refIdx].data.days
+        : [];
       dayTabsEl.querySelectorAll('[data-wx2-day]').forEach(btn => {
-        const isAct = btn.getAttribute('data-wx2-day') === String(selectedDay);
+        const val = btn.getAttribute('data-wx2-day');
+        const isAct = val === String(selectedDay);
         btn.classList.toggle('is-active', isAct);
         btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        if (val !== 'now') {
+          const dIdx = Math.max(0, Math.min(2, Number(val) || 0));
+          const rawDate = (refDays[dIdx] && refDays[dIdx].date) ? refDays[dIdx].date : '';
+          const p = parseIsoDateParts(rawDate, dIdx);
+          const mdEl = btn.querySelector('.wx2-day-md');
+          const wkEl = btn.querySelector('.wx2-day-wk');
+          if (mdEl && wkEl) {
+            mdEl.textContent = p.md;
+            wkEl.textContent = '週' + p.wk;
+          } else {
+            btn.textContent = p.md + ' ' + p.wk;
+          }
+          btn.setAttribute('aria-label', p.md + ' 週' + p.wk + ' 天氣');
+        }
       });
     }
 
@@ -37469,20 +37566,31 @@ ${incomingApiUrl}
       for (let i = 0; i < MAX_SLOTS; i++) {
         if (slots[i] && slots[i].enabled) activeIndices.push(i);
       }
-      syncDayTabsUI(activeIndices.length > 0);
 
       if (!activeIndices.length) {
-        slotGrid.setAttribute('data-count', '1');
+        activeDrawerSlot = -1;
+        wx2ManageMenuOpen = false;
+        syncDayTabsUI(false);
+        slotGrid.classList.add('is-empty');
+        slotGrid.setAttribute('data-count', '0');
         slotGrid.setAttribute('data-day-mode', 'now');
         slotGrid.innerHTML =
           '<div class="wx2-slot is-empty">' +
-          '<button type="button" class="wx2-empty-btn" data-wx2-open-edit="0">＋ 點此或從已儲存紀錄導入天氣位置</button>' +
+          '<button type="button" class="wx2-empty-btn" data-wx2-open-edit="0">＋ 新增天氣位置</button>' +
           '</div>';
         return;
       }
 
+      // W1：永遠聚焦單一地點，避免三組卡＋抽屜分離堆疊
+      if (activeDrawerSlot < 0 || !slots[activeDrawerSlot] || !slots[activeDrawerSlot].enabled) {
+        activeDrawerSlot = activeIndices[0];
+        wx2ManageMenuOpen = false;
+      }
+
+      syncDayTabsUI(true);
+      slotGrid.classList.remove('is-empty');
       const isDayMode = selectedDay !== 'now';
-      const dayIdx = isDayMode ? Math.max(0, Math.min(2, Number(selectedDay) || 0)) : -1;
+      const dayIdx = isDayMode ? Math.max(0, Math.min(6, Number(selectedDay) || 0)) : -1;
       slotGrid.setAttribute('data-count', String(activeIndices.length));
       slotGrid.setAttribute('data-day-mode', isDayMode ? 'day' : 'now');
 
@@ -37492,70 +37600,39 @@ ${incomingApiUrl}
         const slot = slots[i];
         const st = slotStates[i];
         const name = getSlotDisplayName(slot, i);
-        const isOpen = activeDrawerSlot === i;
-        let ico = '⛅';
-        let subText = '';
-        let subErr = false;
-        let rightHtml = '';
-        let tipLineHtml = '';
+        const isActive = activeDrawerSlot === i;
+        let ico = slot.mode === 'gps' ? '📍' : '⛅';
+        let tempTxt = '';
 
         if (st.data) {
           if (isDayMode) {
             const day = (st.data.days && st.data.days[dayIdx]) ? st.data.days[dayIdx] : null;
             if (day) {
-              const dInfo = wmoInfo(day.code, 1);
-              ico = dInfo.icon;
-              subText = st.error ? st.error : dInfo.text;
-              subErr = !!st.error;
-              const mmPart = day.precipSum >= 0.2 ? (' ' + fmtMm(day.precipSum) + 'mm') : '';
-              const rainCls = day.pop >= 50 ? 'wx2-rain is-high' : 'wx2-rain';
-              rightHtml =
-                '<span class="wx2-temp" style="font-size:0.9rem;">' + day.tMin + '°/' + day.tMax + '°</span>' +
-                '<span class="' + rainCls + '">☔' + day.pop + '%' + esc(mmPart) + '</span>';
-              tipLineHtml = '<span class="wx2-slot-tip">💡 ' + esc(buildDayTip(day)) + '</span>';
-            } else {
-              subText = '尚無該日資料';
+              ico = slot.mode === 'gps' ? '📍' : wmoInfo(day.code, 1).icon;
+              tempTxt = day.tMin + '°/' + day.tMax + '°';
             }
           } else {
-            const info = wmoInfo(st.data.code, st.data.isDay);
-            ico = info.icon;
-            subText = st.error ? st.error : info.text;
-            subErr = !!st.error;
-            const rainCls = st.data.pop >= 50 ? 'wx2-rain is-high' : 'wx2-rain';
-            rightHtml =
-              '<span class="wx2-temp">' + st.data.temp + '°</span>' +
-              '<span class="' + rainCls + '">☔' + st.data.pop + '%</span>';
+            ico = slot.mode === 'gps' ? '📍' : wmoInfo(st.data.code, st.data.isDay).icon;
+            tempTxt = st.data.temp + '°';
           }
         } else if (st.loading) {
-          ico = '⏳';
-          subText = '更新中...';
-          rightHtml = '<span class="wx2-sub">--°</span>';
+          tempTxt = '…';
         } else if (st.error) {
           ico = '⚠️';
-          subText = st.error;
-          subErr = true;
-          rightHtml = '<span class="wx2-sub">重試</span>';
-        } else {
-          subText = '點此載入';
         }
 
-        const topInner =
-          '<span class="wx2-slot-left">' +
-          '<span class="wx2-ico" aria-hidden="true">' + ico + '</span>' +
-          '<span class="wx2-line-info">' +
-          '<span class="wx2-slot-num">組' + (i + 1) + '</span>' +
-          '<span class="wx2-name">' + esc(name) + '</span>' +
-          (subText ? '<span class="wx2-sub' + (subErr ? ' is-err' : '') + '">' + esc(subText) + '</span>' : '') +
-          '</span></span>' +
-          '<span class="wx2-right">' + rightHtml + '<span class="wx2-chev" aria-hidden="true">▾</span></span>';
-
         htmlOut +=
-          '<div class="wx2-slot' + (isOpen ? ' is-open' : '') + '">' +
-          '<button type="button" class="wx2-slot-main' + (isDayMode ? ' is-day-mode' : '') + '" data-wx2-toggle="' + i + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
-          (isDayMode ? ('<span class="wx2-slot-row-top">' + topInner + '</span>' + tipLineHtml) : topInner) +
-          '</button>' +
-          '<button type="button" class="wx2-gear-btn" data-wx2-open-edit="' + i + '" title="設定組 ' + (i + 1) + ' 位置" aria-label="設定組 ' + (i + 1) + ' 天氣位置">⚙️</button>' +
-          '</div>';
+          '<button type="button" class="wx2-loc-chip' + (isActive ? ' is-active' : '') + '" data-wx2-toggle="' + i + '" role="tab" aria-selected="' + (isActive ? 'true' : 'false') + '" title="' + esc(name) + '">' +
+          '<span class="wx2-loc-chip-ico" aria-hidden="true">' + ico + '</span>' +
+          '<span class="wx2-loc-chip-name">' + esc(name) + '</span>' +
+          (tempTxt ? '<span class="wx2-loc-chip-temp">' + esc(tempTxt) + '</span>' : '') +
+          '</button>';
+      }
+
+      const unusedIdx = findFirstUnusedSlot();
+      if (unusedIdx >= 0) {
+        htmlOut +=
+          '<button type="button" class="wx2-loc-chip is-add" data-wx2-open-edit="' + unusedIdx + '" title="新增天氣地點（最多 3 處）" aria-label="新增天氣地點">＋</button>';
       }
       slotGrid.innerHTML = htmlOut;
     }
@@ -37573,25 +37650,27 @@ ${incomingApiUrl}
       const srcLabel = getSlotSourceLabel(slot);
       const unusedIdx = findFirstUnusedSlot();
       const isDayMode = selectedDay !== 'now';
-      const selDayIdx = isDayMode ? Math.max(0, Math.min(2, Number(selectedDay) || 0)) : -1;
+      const selDayIdx = isDayMode ? Math.max(0, Math.min(6, Number(selectedDay) || 0)) : -1;
 
-      // v8.66：將高頻操作（更新／收合）與次要管理操作分層，避免 6 顆按鈕擠在一起
+      // v8.70 W1：單一聚焦主畫面標題列，次要管理收進「⋯ 管理」折疊條，畫面更俐落
       let body =
-        '<div class="wx2-drawer-head">' +
-        '<div class="wx2-drawer-head-info">' +
-        '<div class="wx2-drawer-title"><span class="wx2-slot-num" style="margin-right:5px;">組' + (idx + 1) + '</span>' + esc(name) + '</div>' +
-        '<div class="wx2-drawer-sub">' + esc(srcLabel) + '</div>' +
+        '<div class="wx2-focus-head">' +
+        '<div class="wx2-focus-head-info">' +
+        '<div class="wx2-focus-head-title">' + esc(name) + '</div>' +
+        '<div class="wx2-focus-head-sub">' + esc(srcLabel) + '</div>' +
         '</div>' +
-        '<div class="wx2-drawer-head-acts">' +
-        '<button type="button" class="wx2-btn" data-wx2-refresh="' + idx + '">↻ 更新</button>' +
-        '<button type="button" class="wx2-btn" data-wx2-close-drawer="1">收合 ▴</button>' +
+        '<div class="wx2-focus-head-acts">' +
+        '<button type="button" class="wx2-icon-pill" data-wx2-refresh="' + idx + '" title="更新目前地點天氣">↻ 更新</button>' +
+        '<button type="button" class="wx2-icon-pill' + (wx2ManageMenuOpen ? ' is-active' : '') + '" data-wx2-toggle-manage="1" aria-expanded="' + (wx2ManageMenuOpen ? 'true' : 'false') + '" title="管理此天氣地點">⋯ 管理</button>' +
         '</div></div>' +
-        '<div class="wx2-drawer-subacts">' +
-        '<button type="button" class="wx2-btn" data-wx2-info="' + idx + '" title="查看此地點維基百科簡介與評價">ℹ️ 資訊</button>' +
-        '<button type="button" class="wx2-btn" data-wx2-open-edit="' + idx + '">⚙️ 換位置</button>' +
-        (unusedIdx >= 0 ? '<button type="button" class="wx2-btn" data-wx2-open-edit="' + unusedIdx + '">＋ 新增組 ' + (unusedIdx + 1) + '</button>' : '') +
-        '<button type="button" class="wx2-btn wx2-btn-danger-ghost" data-wx2-clear-slot="' + idx + '" title="僅清除組 ' + (idx + 1) + ' 的設定與未被共用的快取">🧹 清除</button>' +
-        '</div>';
+        (wx2ManageMenuOpen
+          ? ('<div class="wx2-manage-bar">' +
+            '<button type="button" class="wx2-btn" data-wx2-info="' + idx + '" title="查看此地點維基百科簡介與評價">ℹ️ 地點資訊</button>' +
+            '<button type="button" class="wx2-btn" data-wx2-open-edit="' + idx + '">⚙️ 換位置</button>' +
+            (unusedIdx >= 0 ? '<button type="button" class="wx2-btn" data-wx2-go-list="1" title="前往已儲存紀錄導入天氣地點">＋ 導入地點</button>' : '') +
+            '<button type="button" class="wx2-btn wx2-btn-danger-ghost" data-wx2-clear-slot="' + idx + '" title="移除此地點與未被共用的快取">🧹 移除</button>' +
+            '</div>')
+          : '');
 
       if (st.error && !st.data) {
         body +=
@@ -37607,11 +37686,15 @@ ${incomingApiUrl}
         // 區段 1：焦點主卡（依上方「即時／今天／明天／後天」自動切換對應內容）
         if (focusDay) {
           const fInfo = wmoInfo(focusDay.code, 1);
-          const fMm = focusDay.precipSum >= 0.2 ? (' · ' + fmtMm(focusDay.precipSum) + ' mm') : '';
           const fRainCls = focusDay.pop >= 50 ? 'wx2-hero-rain-pill is-high' : 'wx2-hero-rain-pill';
           body +=
             '<div class="wx2-hero-card">' +
-            '<div class="wx2-hero-tag">📅 ' + esc(focusDay.label) + ' 焦點預報</div>' +
+            (selDayIdx >= 3
+              ? ('<div class="wx2-hero-tag-row">' +
+                '<div class="wx2-hero-tag">📅 ' + esc(focusDay.label) + '</div>' +
+                '<button type="button" class="wx2-hero-back-btn" data-wx2-pick-day="now">↩ 回即時</button>' +
+                '</div>')
+              : '') +
             '<div class="wx2-hero-top">' +
             '<div class="wx2-hero-main">' +
             '<span class="wx2-hero-ico" aria-hidden="true">' + fInfo.icon + '</span>' +
@@ -37619,7 +37702,7 @@ ${incomingApiUrl}
             '<div class="wx2-hero-temp is-range">' + focusDay.tMin + '° / ' + focusDay.tMax + '°C</div>' +
             '<div class="wx2-hero-desc">' + esc(fInfo.text) + '</div>' +
             '</div></div>' +
-            '<div class="' + fRainCls + '">☔ ' + focusDay.pop + '%' + esc(fMm) + '</div>' +
+            '<div class="' + fRainCls + '">☔ ' + focusDay.pop + '%</div>' +
             '</div>' +
             '<div class="wx2-tip">💡 ' + esc(buildDayTip(focusDay)) + '</div>' +
             '<div class="wx2-stats is-cols-3">' +
@@ -37633,13 +37716,12 @@ ${incomingApiUrl}
           const windText = d.gusts > d.wind + 3 ? (d.wind + '/' + d.gusts) : String(d.wind);
           body +=
             '<div class="wx2-hero-card">' +
-            '<div class="wx2-hero-tag">⚡ 即時天氣</div>' +
             '<div class="wx2-hero-top">' +
             '<div class="wx2-hero-main">' +
             '<span class="wx2-hero-ico" aria-hidden="true">' + curInfo.icon + '</span>' +
             '<div>' +
             '<div class="wx2-hero-temp">' + d.temp + '°C</div>' +
-            '<div class="wx2-hero-desc">' + esc(curInfo.text) + ' · 體感 ' + d.feelsLike + '°C</div>' +
+            '<div class="wx2-hero-desc">' + esc(curInfo.text) + '</div>' +
             '</div></div>' +
             '<div class="' + curRainCls + '">☔ ' + d.pop + '%</div>' +
             '</div>' +
@@ -37654,46 +37736,69 @@ ${incomingApiUrl}
             '</div></div>';
         }
 
-        // 區段 2：未來 12 小時逐時預報（獨立白色卡片，第 1 欄高亮標示「現在」）
-        body += '<div class="wx2-section-card"><div class="wx2-section-head"><div class="wx2-sec-label">⏱️ 未來 12 小時</div><span class="wx2-section-hint">左右滑動 ›</span></div><div class="wx2-hours-scroll">';
-        (d.next12 || []).forEach((h, hIdx) => {
-          const hInfo = wmoInfo(h.code, h.isDay);
-          const fillH = Math.max(6, h.pop);
-          const colCls = hIdx === 0 ? 'wx2-hour-col is-now' : 'wx2-hour-col';
-          body +=
-            '<div class="' + colCls + '">' +
-            '<span class="wx2-hour-time">' + (hIdx === 0 ? '現在' : esc(h.hour)) + '</span>' +
-            '<span class="wx2-hour-ico" aria-hidden="true" title="' + esc(hInfo.text) + '">' + hInfo.icon + '</span>' +
-            '<span class="wx2-hour-temp">' + h.temp + '°</span>' +
-            '<div class="wx2-hour-bar-track"><div class="wx2-hour-bar-fill' + (h.pop >= 50 ? ' is-high' : '') + '" style="height:' + fillH + '%;"></div></div>' +
-            '<span class="wx2-hour-pct">' + h.pop + '%</span>' +
-            '<span class="wx2-hour-mm">' + (h.precip >= 0.1 ? (fmtMm(h.precip) + 'mm') : '') + '</span>' +
-            '</div>';
-        });
-        body += '</div></div>';
+        // 區段 2：依所選時段顯示對應逐時預報（即時 → 未來 12 小時；特定日期 → 該日每 3 小時趨勢）
+        if (!focusDay) {
+          body += '<div class="wx2-section-card"><div class="wx2-section-head"><div class="wx2-sec-label">⏱️ 未來 12 小時</div><span class="wx2-section-hint">左右滑動 ›</span></div><div class="wx2-hours-scroll">';
+          (d.next12 || []).forEach((h, hIdx) => {
+            const hInfo = wmoInfo(h.code, h.isDay);
+            const fillH = Math.max(6, h.pop);
+            const colCls = hIdx === 0 ? 'wx2-hour-col is-now' : 'wx2-hour-col';
+            body +=
+              '<div class="' + colCls + '">' +
+              '<span class="wx2-hour-time">' + (hIdx === 0 ? '現在' : esc(h.hour)) + '</span>' +
+              '<span class="wx2-hour-ico" aria-hidden="true" title="' + esc(hInfo.text) + '">' + hInfo.icon + '</span>' +
+              '<span class="wx2-hour-temp">' + h.temp + '°</span>' +
+              '<div class="wx2-hour-bar-track"><div class="wx2-hour-bar-fill' + (h.pop >= 50 ? ' is-high' : '') + '" style="height:' + fillH + '%;"></div></div>' +
+              '<span class="wx2-hour-pct">' + h.pop + '%</span>' +
+              '<span class="wx2-hour-mm">' + (h.precip >= 0.1 ? (fmtMm(h.precip) + 'mm') : '') + '</span>' +
+              '</div>';
+          });
+          body += '</div></div>';
+        } else {
+          const dayHourly = (d.hourlyByDate && focusDay.date && Array.isArray(d.hourlyByDate[focusDay.date]))
+            ? d.hourlyByDate[focusDay.date]
+            : [];
+          if (dayHourly.length) {
+            body += '<div class="wx2-section-card"><div class="wx2-section-head"><div class="wx2-sec-label">⏱️ ' + esc(focusDay.label) + ' 趨勢</div><span class="wx2-section-hint">每 3 小時</span></div><div class="wx2-hours-grid-8">';
+            dayHourly.forEach(h => {
+              const hInfo = wmoInfo(h.code, h.isDay);
+              const fillH = Math.max(6, h.pop);
+              body +=
+                '<div class="wx2-hour-col">' +
+                '<span class="wx2-hour-time">' + esc(h.hour) + '</span>' +
+                '<span class="wx2-hour-ico" aria-hidden="true" title="' + esc(hInfo.text) + '">' + hInfo.icon + '</span>' +
+                '<span class="wx2-hour-temp">' + h.temp + '°</span>' +
+                '<div class="wx2-hour-bar-track"><div class="wx2-hour-bar-fill' + (h.pop >= 50 ? ' is-high' : '') + '" style="height:' + fillH + '%;"></div></div>' +
+                '<span class="wx2-hour-pct">' + h.pop + '%</span>' +
+                '<span class="wx2-hour-mm">' + (h.precip >= 0.1 ? (fmtMm(h.precip) + 'mm') : '') + '</span>' +
+                '</div>';
+            });
+            body += '</div></div>';
+          }
+        }
 
-        // 區段 3：未來 3 天預報（獨立白色卡片，含 3 天相對高低溫比例色條並高亮目前選定日期）
+        // 區段 3：未來 7 天可點選列表（含相對高低溫色條，點擊可直接切換上方焦點主卡與逐時趨勢）
         let minAll = Infinity, maxAll = -Infinity;
         for (let di = 0; di < daysArr.length; di++) {
           if (daysArr[di].tMin < minAll) minAll = daysArr[di].tMin;
           if (daysArr[di].tMax > maxAll) maxAll = daysArr[di].tMax;
         }
         const spanAll = Math.max(1, maxAll - minAll);
-        body += '<div class="wx2-section-card"><div class="wx2-section-head"><div class="wx2-sec-label">📅 未來 3 天</div><span class="wx2-section-hint">低溫 → 高溫</span></div><div class="wx2-days">';
+        const daysTitle = daysArr.length > 3 ? ('📅 未來 ' + daysArr.length + ' 天') : '📅 未來 3 天';
+        body += '<div class="wx2-section-card"><div class="wx2-section-head"><div class="wx2-sec-label">' + daysTitle + '</div><span class="wx2-section-hint">點日期切換詳情</span></div><div class="wx2-days">';
         daysArr.forEach((day, di) => {
           const info = wmoInfo(day.code, 1);
-          const mmPart = day.precipSum >= 0.2 ? (' ' + fmtMm(day.precipSum) + 'mm') : '';
           const rainCls = day.pop >= 50 ? 'wx2-day-rain is-high' : 'wx2-day-rain';
           const leftPct = Number.isFinite(minAll) ? Math.max(0, Math.min(92, ((day.tMin - minAll) / spanAll) * 100)) : 0;
           const widthPct = Number.isFinite(minAll) ? Math.max(12, Math.min(100 - leftPct, ((day.tMax - day.tMin) / spanAll) * 100)) : 100;
-          const cardCls = (isDayMode && di === selDayIdx) ? 'wx2-day-card is-selected' : 'wx2-day-card';
+          const isSel = isDayMode && di === selDayIdx;
+          const cardCls = isSel ? 'wx2-day-card wx2-day-card-btn is-selected is-compact' : 'wx2-day-card wx2-day-card-btn is-compact';
           body +=
-            '<div class="' + cardCls + '">' +
+            '<button type="button" class="' + cardCls + '" data-wx2-pick-day="' + di + '" aria-pressed="' + (isSel ? 'true' : 'false') + '" title="' + esc(info.text) + '">' +
             '<div class="wx2-day-top">' +
             '<div class="wx2-day-left">' +
             '<span class="wx2-day-ico" aria-hidden="true">' + info.icon + '</span>' +
             '<span class="wx2-day-lbl">' + esc(day.label) + '</span>' +
-            '<span class="wx2-day-desc">' + esc(info.text) + '</span>' +
             '</div>' +
             '<div class="wx2-day-right">' +
             '<span class="wx2-temp-range-wrap">' +
@@ -37701,21 +37806,11 @@ ${incomingApiUrl}
             '<span class="wx2-temp-range-track" aria-hidden="true"><span class="wx2-temp-range-fill" style="left:' + leftPct.toFixed(1) + '%;width:' + widthPct.toFixed(1) + '%;"></span></span>' +
             '<span class="wx2-temp-num is-max">' + day.tMax + '°</span>' +
             '</span>' +
-            '<span class="' + rainCls + '">☔' + day.pop + '%' + esc(mmPart) + '</span>' +
+            '<span class="' + rainCls + '">☔' + day.pop + '%</span>' +
             '</div></div>' +
-            '<div class="wx2-day-tip">💡 ' + esc(buildDayTip(day)) + '</div>' +
-            '</div>';
+            '</button>';
         });
         body += '</div></div>';
-      }
-
-      if (unusedIdx >= 0) {
-        const rem = slots.filter(s => !s || !s.enabled).length;
-        body +=
-          '<div class="wx2-drawer-import-hint">' +
-          '<span>💡 可於「已儲存紀錄」按 ⛅ 導入（尚可加 ' + rem + ' 組）</span>' +
-          '<button type="button" class="wx2-link-btn" data-wx2-go-list="1">前往挑選 ↗</button>' +
-          '</div>';
       }
 
       body +=
@@ -37895,7 +37990,7 @@ ${incomingApiUrl}
         const btn = e.target.closest('[data-wx2-day]');
         if (!btn) return;
         const val = btn.getAttribute('data-wx2-day');
-        selectedDay = val === 'now' ? 'now' : String(Math.max(0, Math.min(2, Number(val) || 0)));
+        selectedDay = val === 'now' ? 'now' : String(Math.max(0, Math.min(6, Number(val) || 0)));
         renderSlots();
         if (activeDrawerSlot >= 0) renderDrawer();
       });
@@ -37914,22 +38009,37 @@ ${incomingApiUrl}
           openModal(idx);
           return;
         }
-        if (activeDrawerSlot === idx) {
-          activeDrawerSlot = -1;
-        } else {
+        if (activeDrawerSlot !== idx) {
           activeDrawerSlot = idx;
+          wx2ManageMenuOpen = false;
           if (!slotStates[idx].data && !slotStates[idx].loading) {
             refreshSlot(idx, true);
           }
+          render();
+        } else if (!slotStates[idx].data && !slotStates[idx].loading) {
+          refreshSlot(idx, true);
         }
-        render();
       }
     });
 
     drawerBody.addEventListener('click', e => {
+      const pickDayBtn = e.target.closest('[data-wx2-pick-day]');
+      if (pickDayBtn) {
+        const pv = pickDayBtn.getAttribute('data-wx2-pick-day');
+        selectedDay = pv === 'now' ? 'now' : String(Math.max(0, Math.min(6, Number(pv) || 0)));
+        renderSlots();
+        renderDrawer();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) {}
+        return;
+      }
+      if (e.target.closest('[data-wx2-toggle-manage]')) {
+        wx2ManageMenuOpen = !wx2ManageMenuOpen;
+        renderDrawer();
+        return;
+      }
       if (e.target.closest('[data-wx2-close-drawer]')) {
-        activeDrawerSlot = -1;
-        render();
+        wx2ManageMenuOpen = false;
+        renderDrawer();
         return;
       }
       const refBtn = e.target.closest('[data-wx2-refresh]');
@@ -38115,6 +38225,7 @@ ${incomingApiUrl}
 
     function openWeatherSlotAndFocus(idx) {
       activeDrawerSlot = idx;
+      wx2ManageMenuOpen = false;
       switchToMainTab('page-weather');
       render();
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
@@ -38133,6 +38244,7 @@ ${incomingApiUrl}
       saveSlots();
       slotStates[idx] = emptyState();
       activeDrawerSlot = idx;
+      wx2ManageMenuOpen = false;
       selectedDay = 'now';
       switchToMainTab('page-weather');
       render();
@@ -38215,9 +38327,9 @@ ${incomingApiUrl}
         if (btn) {
           btn.setAttribute('data-wx2-import-id', recId);
           btn.classList.toggle('is-in-wx', matchIdx >= 0);
-          btn.textContent = matchIdx >= 0 ? ('⛅ 組' + (matchIdx + 1)) : '⛅ 天氣';
-          btn.setAttribute('title', matchIdx >= 0 ? ('點此前往天氣頁查看組 ' + (matchIdx + 1)) : '導入並前往天氣頁查看');
-          btn.setAttribute('aria-label', matchIdx >= 0 ? ('查看組 ' + (matchIdx + 1) + ' 天氣') : ('將「' + rec.note + '」導入天氣'));
+          btn.textContent = matchIdx >= 0 ? '⛅ 查看' : '⛅ 天氣';
+          btn.setAttribute('title', matchIdx >= 0 ? ('點此前往天氣頁查看「' + rec.note + '」') : '導入並前往天氣頁查看');
+          btn.setAttribute('aria-label', matchIdx >= 0 ? ('查看「' + rec.note + '」天氣') : ('將「' + rec.note + '」導入天氣'));
         }
       }
     }
@@ -38322,11 +38434,13 @@ ${incomingApiUrl}
           showWxToast('⚠️ 此裝置瀏覽器不支援 GPS 定位', '', null, 3800);
           return;
         }
-        gpsQuickBtn.disabled = true;
-        gpsQuickBtn.textContent = '📡 定位中…';
+        const setGpsBtn = (ico, lbl, dis) => {
+          gpsQuickBtn.disabled = dis;
+          gpsQuickBtn.innerHTML = '<span class="wx2-gps-ico" aria-hidden="true">' + ico + '</span><span class="wx2-gps-lbl">' + lbl + '</span>';
+        };
+        setGpsBtn('📡', '定位中…', true);
         navigator.geolocation.getCurrentPosition(pos => {
-          gpsQuickBtn.disabled = false;
-          gpsQuickBtn.textContent = '📍 目前位置';
+          setGpsBtn('📍', '定位', false);
           const lat = Number(pos && pos.coords && pos.coords.latitude);
           const lng = Number(pos && pos.coords && pos.coords.longitude);
           if (!validCoord(lat, lng)) {
@@ -38342,8 +38456,7 @@ ${incomingApiUrl}
             openReplaceModalForRec(gpsRec);
           }
         }, err => {
-          gpsQuickBtn.disabled = false;
-          gpsQuickBtn.textContent = '📍 目前位置';
+          setGpsBtn('📍', '定位', false);
           const code = err && err.code;
           const msg = code === 1 ? '請允許網站取得定位權限' : (code === 3 ? '定位逾時，請稍後重試' : '無法取得目前位置');
           showWxToast('⚠️ ' + msg, '', null, 4200);
