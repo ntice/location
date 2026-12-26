@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.77｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.78｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.77</title>
+  <title>位置紀錄工作台 v8.78</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.77" />
+  <meta property="og:title" content="位置紀錄工作台 v8.78" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -578,11 +578,15 @@
   .parking-badge.is-paid { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
   .parking-badge.is-private { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
   .parking-badge.is-cap { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .parking-badge.is-maxstay { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+  .parking-badge.is-tdx { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
+  .parking-fare-row { font-size: 0.74rem; font-weight: 700; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 3px 6px; margin-top: 4px; line-height: 1.32; word-break: break-word; }
   .parking-item-sub { font-size: 0.72rem; color: #475569; margin-top: 2px; line-height: 1.3; word-break: break-word; }
   .parking-item-acts { display: none; flex-wrap: wrap; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #bfdbfe; }
   .parking-item.is-open .parking-item-acts { display: flex; }
   .parking-act-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 3px 9px; border-radius: 7px; font-size: 0.74rem; font-weight: 700; text-decoration: none; border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a; cursor: pointer; }
   .parking-act-btn.is-primary { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  .parking-act-btn.is-rate { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
   .parking-map-pin { width: 19px; height: 19px; border-radius: 5px; background: #1d4ed8; border: 1.5px solid #ffffff; color: #ffffff; font-size: 10px; font-weight: 900; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28); display: flex; align-items: center; justify-content: center; line-height: 1; position: relative; transition: transform 0.12s ease; }
   .parking-map-pin.is-free { background: #059669; }
   .parking-map-pin.is-private { background: #64748b; }
@@ -4387,7 +4391,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.77</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.78</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -5082,7 +5086,7 @@
         </div>
         <div class="map-parking-search-row">
           <div class="map-parking-search-wrap">
-            <input type="text" id="mapParkingSearchInput" placeholder="🔍 搜尋名稱、地下、立體、免費或業者…" autocomplete="off" aria-label="搜尋附近停車場">
+            <input type="text" id="mapParkingSearchInput" placeholder="🔍 搜尋名稱、費率、悠遊卡、地下、免費或業者…" autocomplete="off" aria-label="搜尋附近停車場">
             <button type="button" id="mapParkingSearchClearBtn" class="map-toilet-search-clr" aria-label="清除停車場搜尋">✕</button>
           </div>
           <button type="button" id="mapParkingCollapseBtn" class="map-parking-collapse-btn" aria-expanded="true" aria-controls="mapParkingList" title="收起或展開下方停車場清單">▴ 收起</button>
@@ -6200,7 +6204,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.77';
+  const APP_VERSION = 'v8.78';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -36164,6 +36168,40 @@ ${incomingApiUrl}
       }
     }
   }
+  function inferParkingFeeFromFare(fareText) {
+    const t = String(fareText || '').trim().toLowerCase();
+    if (!t) return '';
+    if (/(?:免費|free|\b0\s*元|\b0\s*twd|\b0\s*nt)/.test(t) && !/(?:[1-9]\d*\s*元|[1-9]\d*\s*(?:twd|nt|\$)|收費)/.test(t)) return 'free';
+    if (/(?:[1-9]\d*\s*元|[1-9]\d*\s*(?:twd|nt|\$)|每小時|每半小時|計次|計時|收費|上限|元\/)/.test(t)) return 'paid';
+    return '';
+  }
+  function extractOsmParkingPayment(tags) {
+    const map = [
+      ['easycard', '悠遊卡'], ['ipass', '一卡通'], ['icash', 'icash'],
+      ['credit_cards', '信用卡'], ['debit_cards', '金融卡'], ['cash', '現金'],
+      ['coins', '硬幣'], ['notes', '紙鈔'], ['line_pay', 'LINE Pay'],
+      ['apple_pay', 'Apple Pay'], ['google_pay', 'Google Pay'],
+      ['contactless', '感應支付'], ['app', 'App'], ['electronic_purses', '電子票證']
+    ];
+    const out = [];
+    for (let i = 0; i < map.length; i++) {
+      const v = String(tags['payment:' + map[i][0]] || '').trim().toLowerCase();
+      if ((v === 'yes' || v === 'only' || v === 'true' || v === '1') && out.indexOf(map[i][1]) === -1) out.push(map[i][1]);
+    }
+    return out.slice(0, 5).join(' / ');
+  }
+  function buildParkingRateSearchHref(p) {
+    const parts = [];
+    const nm = String((p && p.name) || '').trim();
+    const ad = String((p && p.addr) || '').trim();
+    if (nm) parts.push(nm);
+    if (ad && ad.indexOf(nm) === -1) parts.push(ad);
+    parts.push('停車費率');
+    return 'https://www.google.com/search?q=' + encodeURIComponent(parts.join(' '));
+  }
+  function cleanParkingTelHref(phone) {
+    return String(phone || '').replace(/[^\d+]/g, '');
+  }
   function normalizeParkingElement(el) {
     if (!el || !el.tags) return null;
     const lat = Number(el.lat != null ? el.lat : (el.center && el.center.lat));
@@ -36179,8 +36217,13 @@ ${incomingApiUrl}
     else if (pTypeRaw === 'street_side' || pTypeRaw === 'lane') pTypeLabel = '路邊停車格';
     const rawName = String(tags['name:zh-Hant'] || tags['name:zh'] || tags.name || '').trim();
     const name = rawName || pTypeLabel;
+    const fare = String(tags.charge || '').replace(/\s+/g, ' ').trim();
+    const maxstay = String(tags.maxstay || '').replace(/\s+/g, ' ').trim();
+    const payment = extractOsmParkingPayment(tags);
+    const phone = String(tags.phone || tags['contact:phone'] || '').replace(/\s+/g, ' ').trim();
     const feeRaw = String(tags.fee || '').toLowerCase();
-    const fee = feeRaw === 'no' ? 'free' : ((feeRaw === 'yes' || feeRaw === 'interval') ? 'paid' : '');
+    let fee = feeRaw === 'no' ? 'free' : ((feeRaw === 'yes' || feeRaw === 'interval' || feeRaw === 'pay') ? 'paid' : '');
+    if (!fee && fare) fee = inferParkingFeeFromFare(fare);
     const accRaw = String(tags.access || '').toLowerCase();
     const isRestricted = accRaw === 'private' || accRaw === 'customers' || accRaw === 'permit' || accRaw === 'employees';
     const accLabel = accRaw === 'private' ? '私人管制' : (accRaw === 'customers' ? '限顧客' : (accRaw === 'permit' ? '需通行證' : (accRaw === 'employees' ? '限員工' : '')));
@@ -36189,8 +36232,9 @@ ${incomingApiUrl}
     const operator = String(tags.operator || '').trim();
     const hours = String(tags.opening_hours || '').trim();
     const addr = String([tags['addr:city'], tags['addr:district'], tags['addr:street'], tags['addr:housenumber']].filter(Boolean).join('')).trim();
-    const _q = (name + ' ' + pTypeLabel + ' ' + (fee === 'free' ? '免費' : (fee === 'paid' ? '收費' : '')) + ' ' + accLabel + ' ' + operator + ' ' + addr).toLowerCase();
-    return { name, lat, lng, pTypeLabel, fee, isRestricted, accLabel, capacity, operator, hours, addr, _q };
+    const src = '';
+    const _q = (name + ' ' + pTypeLabel + ' ' + (fee === 'free' ? '免費' : (fee === 'paid' ? '收費' : '')) + ' ' + accLabel + ' ' + operator + ' ' + addr + ' ' + fare + ' ' + payment + ' ' + maxstay).toLowerCase();
+    return { name, lat, lng, pTypeLabel, fee, isRestricted, accLabel, capacity, operator, hours, addr, fare, maxstay, payment, phone, src, _q };
   }
   function normalizeStaticParkingDataset(rawArr) {
     if (!Array.isArray(rawArr)) throw new Error('靜態停車場格式異常');
@@ -36206,16 +36250,22 @@ ${incomingApiUrl}
       const name = String(it.n || it.name || '停車場').trim() || '停車場';
       const pCode = String(it.p || '').toLowerCase();
       const pTypeLabel = String(it.pTypeLabel || pTypeMap[pCode] || '停車場');
+      const fare = String(it.fr || it.fare || '').replace(/\s+/g, ' ').trim();
+      const maxstay = String(it.ms || it.maxstay || '').replace(/\s+/g, ' ').trim();
+      const payment = String(it.py || it.payment || '').replace(/\s+/g, ' ').trim();
+      const phone = String(it.ph || it.phone || '').replace(/\s+/g, ' ').trim();
+      const src = String(it.s || it.src || '').toLowerCase();
       const fRaw = String(it.f || it.fee || '').toLowerCase();
-      const fee = (fRaw === 'free' || fRaw === 'no') ? 'free' : ((fRaw === 'paid' || fRaw === 'yes') ? 'paid' : '');
+      let fee = (fRaw === 'free' || fRaw === 'no') ? 'free' : ((fRaw === 'paid' || fRaw === 'yes') ? 'paid' : '');
+      if (!fee && fare) fee = inferParkingFeeFromFare(fare);
       const isRestricted = it.r === 1 || it.isRestricted === true;
       const accLabel = isRestricted ? '私人管制' : '';
       const capacity = Number(it.c != null ? it.c : (it.capacity || 0)) || 0;
       const operator = String(it.o || it.operator || '').trim();
       const hours = String(it.h || it.hours || '').trim();
       const addr = String(it.a || it.addr || '').trim();
-      const q = (name + ' ' + pTypeLabel + ' ' + (fee === 'free' ? '免費' : (fee === 'paid' ? '收費' : '')) + ' ' + accLabel + ' ' + operator + ' ' + addr).toLowerCase();
-      out.push({ name, lat, lng, pTypeLabel, fee, isRestricted, accLabel, capacity, operator, hours, addr, _q: q });
+      const q = (name + ' ' + pTypeLabel + ' ' + (fee === 'free' ? '免費' : (fee === 'paid' ? '收費' : '')) + ' ' + accLabel + ' ' + operator + ' ' + addr + ' ' + fare + ' ' + payment + ' ' + maxstay).toLowerCase();
+      out.push({ name, lat, lng, pTypeLabel, fee, isRestricted, accLabel, capacity, operator, hours, addr, fare, maxstay, payment, phone, src, _q: q });
     }
     return out;
   }
@@ -36404,6 +36454,8 @@ ${incomingApiUrl}
     if (it.fee === 'free') h += '<span class="parking-badge is-free">免費</span>';
     else if (it.fee === 'paid') h += '<span class="parking-badge is-paid">收費</span>';
     if (it.capacity > 0) h += '<span class="parking-badge is-cap">約 ' + it.capacity + ' 格</span>';
+    if (it.maxstay) h += '<span class="parking-badge is-maxstay">限時 ' + esc(it.maxstay) + '</span>';
+    if (it.src === 't' || it.src === 'm') h += '<span class="parking-badge is-tdx" title="含交通部 TDX 路外停車場資料">TDX</span>';
     if (it.isRestricted && it.accLabel) h += '<span class="parking-badge is-private">' + esc(it.accLabel) + '</span>';
     return h;
   }
@@ -36422,16 +36474,22 @@ ${incomingApiUrl}
       const icon = L.divIcon({ className: '', html: '<div class="' + pinCls + '">P</div>', iconSize: [19, 19], iconAnchor: [9.5, 9.5] });
       const distStr = (Number.isFinite(row.dist) && typeof formatDist === 'function') ? formatDist(row.dist) : '';
       const navLinks = getItemNavAndMapLinks({ note: p.name, address: p.addr, lat: String(p.lat), lng: String(p.lng) });
+      const rateHref = buildParkingRateSearchHref(p);
+      const telClean = cleanParkingTelHref(p.phone);
       const popupHtml =
         '<div class="map-popup-box">' +
         '<b class="map-popup-title">🅿️ ' + esc(p.name) + '</b>' +
         '<div class="toilet-popup-tags">' + buildParkingBadgesHtml(p) + '</div>' +
+        (p.fare ? '<span class="map-popup-addr" style="color:#92400e;font-weight:700;">💰 ' + esc(p.fare) + '</span>' : '') +
         (distStr ? '<span class="map-popup-addr">📏 ' + esc(parkingRefLabel || '距離') + '：約 ' + esc(distStr) + '</span>' : '') +
+        (p.payment ? '<span class="map-popup-addr">💳 ' + esc(p.payment) + '</span>' : '') +
         (p.operator ? '<span class="map-popup-addr">🏢 ' + esc(p.operator) + '</span>' : '') +
         (p.hours ? '<span class="map-popup-addr">🕒 ' + esc(p.hours) + '</span>' : '') +
+        (p.phone && telClean ? '<span class="map-popup-addr">📞 <a href="tel:' + esc(telClean) + '">' + esc(p.phone) + '</a></span>' : '') +
         (p.addr ? '<span class="map-popup-addr">📍 ' + esc(p.addr) + '</span>' : '') +
         '<div class="map-popup-actions">' +
         '<a class="map-popup-btn is-primary" href="' + navLinks.preferredHref + '" data-scheme="' + esc(navLinks.preferredSchemeHref) + '" target="_blank" rel="noopener noreferrer">🧭 導航前往</a>' +
+        '<a class="map-popup-btn" href="' + esc(rateHref) + '" target="_blank" rel="noopener noreferrer">💰 查費率</a>' +
         '<a class="map-popup-btn" href="' + navLinks.mapHref + '" target="_blank" rel="noopener noreferrer">🗺️ 地圖查看</a>' +
         '</div></div>';
       const mk = L.marker([p.lat, p.lng], { icon, zIndexOffset: 215 }).bindPopup(popupHtml, { maxWidth: 270 }).addTo(layer);
@@ -36463,6 +36521,9 @@ ${incomingApiUrl}
         const distStr = (Number.isFinite(row.dist) && typeof formatDist === 'function') ? formatDist(row.dist) : '—';
         const isOpen = parkingExpandedIdx === i;
         const navLinks = getItemNavAndMapLinks({ note: p.name, address: p.addr, lat: String(p.lat), lng: String(p.lng) });
+        const rateHref = buildParkingRateSearchHref(p);
+        const telClean = cleanParkingTelHref(p.phone);
+        const subMeta = [p.operator, p.hours, p.payment ? ('💳 ' + p.payment) : ''].filter(Boolean).join(' · ');
         h +=
           '<div class="parking-item' + (isOpen ? ' is-open' : '') + '" data-parking-idx="' + i + '">' +
           '<div class="parking-item-head">' +
@@ -36470,11 +36531,14 @@ ${incomingApiUrl}
           '<span class="parking-item-dist">' + esc(distStr) + '</span>' +
           '</div>' +
           '<div class="parking-item-meta">' + buildParkingBadgesHtml(p) + '</div>' +
-          (p.operator || p.hours ? '<div class="parking-item-sub">' + esc([p.operator, p.hours].filter(Boolean).join(' · ')) + '</div>' : '') +
+          (p.fare ? '<div class="parking-fare-row">💰 ' + esc(p.fare) + '</div>' : '') +
+          (subMeta ? '<div class="parking-item-sub">' + esc(subMeta) + '</div>' : '') +
           (p.addr ? '<div class="parking-item-sub">' + esc(p.addr) + '</div>' : '') +
           '<div class="parking-item-acts">' +
           '<a class="parking-act-btn is-primary" href="' + navLinks.preferredHref + '" data-scheme="' + esc(navLinks.preferredSchemeHref) + '" target="_blank" rel="noopener noreferrer">🧭 導航前往</a>' +
+          '<a class="parking-act-btn is-rate" href="' + esc(rateHref) + '" target="_blank" rel="noopener noreferrer">💰 查費率</a>' +
           '<button type="button" class="parking-act-btn" data-parking-pan="' + i + '">📍 地圖定位</button>' +
+          (p.phone && telClean ? '<a class="parking-act-btn" href="tel:' + esc(telClean) + '">📞 撥號</a>' : '') +
           '<a class="parking-act-btn" href="' + navLinks.mapHref + '" target="_blank" rel="noopener noreferrer">🗺️ Google 地圖</a>' +
           '</div></div>';
       }
@@ -36504,7 +36568,7 @@ ${incomingApiUrl}
         if (staticRes && staticRes.items && staticRes.items.length > 0) {
           parkingDataset = filterStaticParkingInRadius(staticRes.items, ref.lat, ref.lng, parkingRadiusM);
           parkingLastFetchedAt = staticRes.cachedAt || Date.now();
-          parkingSourceLabel = '靜態圖資';
+          parkingSourceLabel = staticRes.items.some(it => it && (it.src === 't' || it.src === 'm')) ? '靜態圖資（含 TDX）' : '靜態圖資';
           parkingExpandedIdx = -1;
           parkingSuppressMoveHintUntil = Date.now() + 800;
           renderParkingUI(geoWarn || '');
