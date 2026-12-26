@@ -35,6 +35,9 @@ jobs:
         env:
           # 選填：若有申請環境部 OpenData API Key，可加在 GitHub Secrets「MOENV_API_KEY」
           MOENV_API_KEY: ${{ secrets.MOENV_API_KEY }}
+          # 選填：若有申請交通部 TDX 會員金鑰，可加在 GitHub Secrets「TDX_CLIENT_ID」與「TDX_CLIENT_SECRET」以自動合併全台停車場費率
+          TDX_CLIENT_ID: ${{ secrets.TDX_CLIENT_ID }}
+          TDX_CLIENT_SECRET: ${{ secrets.TDX_CLIENT_SECRET }}
         run: |
           python build_ntice_poi_data.py \
             --out-dir . \
