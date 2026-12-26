@@ -5,7 +5,8 @@ ntice 位置工作台（v8.68）圖資產生腳本（Google Colab / 本機 Pytho
 免 API Key，一次產出兩個 GitHub Pages 靜態圖資檔：
   1. toilets.json ：環境部 FAC_P_07.json 去重（同店名＋正規化地址＋80m）
                     ＋ OpenStreetMap 全台景區／步道／露營區 amenity=toilets 補漏（僅保留距離環境部 > 80m 點位，標記 "s":"o"）
-  2. parking.json ：OpenStreetMap 全台 amenity=parking 分格網預抓靜態檔（免 Overpass 限流、App 查詢毫秒級）
+  2. parking.json ：OpenStreetMap 全台 amenity=parking 分格網預抓靜態檔（含 charge/maxstay/payment/phone）
+                    ＋（選填）交通部 TDX 路外停車場靜態費率合併（需設定環境變數 TDX_CLIENT_ID / TDX_CLIENT_SECRET）
 
 使用方式（Google Colab）：
   直接將整份程式貼入一個 Colab Cell 執行即可，結束時會自動下載 toilets.json 與 parking.json。
@@ -45,7 +46,39 @@ MOENV_LOCAL_FALLBACK = "FAC_P_07.json"
 TOILET_DEDUP_DIST_M = 80.0     # 環境部內部同址合併半徑（公尺）
 OSM_TOILET_MIN_DIST_M = 80.0   # OSM 補漏點須距離所有環境部點位超過此公尺數才收錄
 PARKING_DEDUP_DIST_M = 35.0    # 同名同類型停車場去重半徑（公尺）
+TDX_MERGE_DIST_M = 65.0        # TDX 與 OSM 停車場合併距離門檻（公尺）
 INCLUDE_RESTRICTED_PARKING = True  # True=保留私人管制停車場並標 r:1（供 App「全部／公開停車」切換）
+
+# 交通部 TDX API（選填；未設定金鑰時自動跳過，不影響既有更新）
+TDX_CLIENT_ID = os.environ.get("TDX_CLIENT_ID", "").strip()
+TDX_CLIENT_SECRET = os.environ.get("TDX_CLIENT_SECRET", "").strip()
+TDX_TOKEN_URL = "https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token"
+TDX_CARPARK_URL_TPL = "https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/CarPark/City/{city}"
+TDX_CITIES = [
+    "Taipei", "NewTaipei", "Taoyuan", "Taichung", "Tainan", "Kaohsiung",
+    "Keelung", "Hsinchu", "HsinchuCounty", "MiaoliCounty", "ChanghuaCounty",
+    "NantouCounty", "YunlinCounty", "Chiayi", "ChiayiCounty", "PingtungCounty",
+    "YilanCounty", "HualienCounty", "TaitungCounty", "PenghuCounty",
+    "KinmenCounty", "LienchiangCounty",
+]
+TDX_PAUSE_S = 0.6
+
+OSM_PAYMENT_LABELS = [
+    ("easycard", "悠遊卡"),
+    ("ipass", "一卡通"),
+    ("icash", "icash"),
+    ("credit_cards", "信用卡"),
+    ("debit_cards", "金融卡"),
+    ("cash", "現金"),
+    ("coins", "硬幣"),
+    ("notes", "紙鈔"),
+    ("line_pay", "LINE Pay"),
+    ("apple_pay", "Apple Pay"),
+    ("google_pay", "Google Pay"),
+    ("contactless", "感應支付"),
+    ("app", "App"),
+    ("electronic_purses", "電子票證"),
+]
 
 # Overpass 多鏡像備援池（避開單點限流）
 OVERPASS_MIRRORS = [
@@ -535,16 +568,23 @@ def fetch_osm_parking() -> List[dict]:
             name = (tags.get("name:zh") or tags.get("name") or "").strip() or "停車場"
             p_raw = str(tags.get("parking", "")).lower()
             p_code = {"surface": "s", "underground": "u", "multi-storey": "m", "rooftop": "m", "street_side": "r", "lane": "r"}.get(p_raw, "x")
+            fare = clean_text_field(tags.get("charge") or "", 96)
+            maxstay = clean_text_field(tags.get("maxstay") or "", 24)
+            payment = extract_osm_payment(tags)
+            phone = clean_text_field(tags.get("phone") or tags.get("contact:phone") or "", 24)
             fee_raw = str(tags.get("fee", "")).lower()
             fee_code = "free" if fee_raw == "no" else ("paid" if fee_raw in ("yes", "interval", "pay") else "")
+            if not fee_code and fare:
+                fee_code = infer_fee_code_from_fare(fare)
             cap_raw = re.sub(r"[^\d]", "", str(tags.get("capacity", "")))
             cap = int(cap_raw) if cap_raw.isdigit() else 0
-            operator = (tags.get("operator") or "").strip()[:32]
-            hours = (tags.get("opening_hours") or "").strip()[:32]
-            addr = (
+            operator = clean_text_field(tags.get("operator") or "", 32)
+            hours = clean_text_field(tags.get("opening_hours") or "", 32)
+            addr = clean_text_field(
                 (tags.get("addr:full") or "")
-                or f"{tags.get('addr:city', '')}{tags.get('addr:district', '')}{tags.get('addr:street', '')}{tags.get('addr:housenumber', '')}"
-            ).strip()[:48]
+                or f"{tags.get('addr:city', '')}{tags.get('addr:district', '')}{tags.get('addr:street', '')}{tags.get('addr:housenumber', '')}",
+                48,
+            )
 
             dedup_key = f"{name}|{p_code}"
             dup = False
@@ -570,6 +610,14 @@ def fetch_osm_parking() -> List[dict]:
                 rec["h"] = hours
             if addr:
                 rec["a"] = addr
+            if fare:
+                rec["fr"] = fare
+            if maxstay:
+                rec["ms"] = maxstay
+            if payment:
+                rec["py"] = payment
+            if phone:
+                rec["ph"] = phone
 
             by_name[dedup_key].append(len(items))
             items.append(rec)
@@ -578,8 +626,273 @@ def fetch_osm_parking() -> List[dict]:
         print(f"    取得 {len(els)} 筆，去重後新增 {tile_add} 筆")
         time.sleep(OVERPASS_PAUSE_S)
 
-    print(f"全台停車場靜態圖資總計：{len(items):,} 筆")
+    fare_cnt = sum(1 for it in items if it.get("fr"))
+    print(f"全台 OSM 停車場靜態圖資總計：{len(items):,} 筆（含 OSM charge 費率 {fare_cnt:,} 筆）")
     return items
+
+
+def clean_text_field(val: object, max_len: int) -> str:
+    s = re.sub(r"\s+", " ", str(val or "")).strip()
+    return s[:max_len] if max_len > 0 else s
+
+
+def extract_osm_payment(tags: dict) -> str:
+    found: List[str] = []
+    for key, label in OSM_PAYMENT_LABELS:
+        v = str(tags.get(f"payment:{key}", "")).strip().lower()
+        if v in ("yes", "only", "true", "1") and label not in found:
+            found.append(label)
+    return " / ".join(found[:5])
+
+
+def infer_fee_code_from_fare(fare_text: str) -> str:
+    t = str(fare_text or "").strip().lower()
+    if not t:
+        return ""
+    if re.search(r"免費|free|\b0\s*元|\b0\s*twd|\b0\s*nt", t) and not re.search(r"[1-9]\d*\s*元|[1-9]\d*\s*(?:twd|nt|\$)|收費", t):
+        return "free"
+    if re.search(r"[1-9]\d*\s*元|[1-9]\d*\s*(?:twd|nt|\$)|每小時|每半小時|計次|計時|收費|上限|元/", t):
+        return "paid"
+    return ""
+
+
+def norm_park_name_for_match(name: str) -> str:
+    s = str(name or "").replace("臺", "台").replace("　", "").replace(" ", "").lower()
+    s = re.sub(r"(?:公有|民營|路外|平面|地下|立體|臨時|收費)?停車場|停車塔|停\d+|[()（）\-－_]", "", s)
+    return s.strip()
+
+
+def names_similar_park(a: str, b: str) -> bool:
+    na, nb = norm_park_name_for_match(a), norm_park_name_for_match(b)
+    if not na or not nb:
+        return False
+    if na == nb or na in nb or nb in na:
+        return True
+    # 檢查雙字重疊率
+    if len(na) >= 2 and len(nb) >= 2:
+        ba = {na[i:i + 2] for i in range(len(na) - 1)}
+        bb = {nb[i:i + 2] for i in range(len(nb) - 1)}
+        if ba and bb and len(ba & bb) / min(len(ba), len(bb)) >= 0.5:
+            return True
+    return False
+
+
+def _pick_tdx_zh(val: object) -> str:
+    if isinstance(val, dict):
+        return clean_text_field(val.get("Zh_tw") or val.get("zh_tw") or val.get("En") or "", 140)
+    return clean_text_field(val, 140)
+
+
+def _format_tdx_hours(item: dict) -> str:
+    # 常見欄位：OperationTimes / ServiceTime / OpeningHours
+    svc = clean_text_field(item.get("ServiceTime") or item.get("OpeningHours") or "", 36)
+    if svc:
+        return svc
+    op_times = item.get("OperationTimes")
+    if isinstance(op_times, list) and op_times:
+        first = op_times[0]
+        if isinstance(first, dict):
+            s_t = str(first.get("StartTime") or "").strip()
+            e_t = str(first.get("EndTime") or "").strip()
+            if s_t and e_t:
+                return f"{s_t}-{e_t}"[:36]
+            desc = _pick_tdx_zh(first.get("Description") or "")
+            if desc:
+                return desc[:36]
+    return ""
+
+
+def _map_tdx_parking_type(item: dict) -> str:
+    raw = str(item.get("ParkingType") or "")
+    name = _pick_tdx_zh(item.get("CarParkName"))
+    if raw == "1" or "平面" in name:
+        return "s"
+    if raw == "2" or "立體" in name or "停車塔" in name:
+        return "m"
+    if raw == "3" or "地下" in name:
+        return "u"
+    return "x"
+
+
+def fetch_tdx_access_token(client_id: str, client_secret: str) -> str:
+    res = requests.post(
+        TDX_TOKEN_URL,
+        data={
+            "grant_type": "client_credentials",
+            "client_id": client_id,
+            "client_secret": client_secret,
+        },
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        timeout=(15, 30),
+    )
+    res.raise_for_status()
+    tok = (res.json() or {}).get("access_token") or ""
+    if not tok:
+        raise RuntimeError("TDX 回應缺少 access_token")
+    return tok
+
+
+def fetch_tdx_parking(client_id: str = "", client_secret: str = "") -> List[dict]:
+    cid = (client_id or TDX_CLIENT_ID).strip()
+    csec = (client_secret or TDX_CLIENT_SECRET).strip()
+    if not cid or not csec:
+        print("[TDX] 未設定 TDX_CLIENT_ID / TDX_CLIENT_SECRET，略過 TDX 費率合併。")
+        return []
+
+    print("開始取得交通部 TDX Access Token…")
+    token = fetch_tdx_access_token(cid, csec)
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/json",
+        "User-Agent": "ntice-location-poi-builder/8.78",
+    }
+
+    out: List[dict] = []
+    seen_keys = set()
+    print(f"開始抓取 TDX 路外停車場靜態資料（共 {len(TDX_CITIES)} 縣市）…")
+    for idx, city in enumerate(TDX_CITIES, 1):
+        url = TDX_CARPARK_URL_TPL.format(city=city)
+        try:
+            res = requests.get(url, params={"$format": "JSON"}, headers=headers, timeout=(15, 40))
+            if res.status_code == 404:
+                print(f"  [{idx}/{len(TDX_CITIES)}] {city}：無資料 (404)")
+                continue
+            if res.status_code == 429:
+                time.sleep(3.0)
+                res = requests.get(url, params={"$format": "JSON"}, headers=headers, timeout=(15, 40))
+            if res.status_code != 200:
+                print(f"  [{idx}/{len(TDX_CITIES)}] {city}：略過 (HTTP {res.status_code})")
+                continue
+            payload = res.json()
+            rows = payload.get("CarParks") if isinstance(payload, dict) else (payload if isinstance(payload, list) else [])
+            if not isinstance(rows, list):
+                rows = []
+            added_city = 0
+            for it in rows:
+                if not isinstance(it, dict):
+                    continue
+                pos = it.get("CarParkPosition") or {}
+                try:
+                    lat = float(pos.get("PositionLat") or it.get("PositionLat") or 0)
+                    lng = float(pos.get("PositionLon") or pos.get("PositionLng") or it.get("PositionLon") or 0)
+                except Exception:
+                    continue
+                if not valid_tw_coord(lat, lng):
+                    continue
+                cp_id = str(it.get("CarParkID") or "").strip()
+                ukey = f"{city}|{cp_id}" if cp_id else f"{city}|{lat:.5f}|{lng:.5f}"
+                if ukey in seen_keys:
+                    continue
+                seen_keys.add(ukey)
+
+                name = _pick_tdx_zh(it.get("CarParkName")) or "公有停車場"
+                fare = clean_text_field(it.get("FareDescription") or "", 140)
+                desc = clean_text_field(it.get("Description") or "", 100)
+                if not fare and desc and re.search(r"元|收費|免費|計時|計次|上限", desc):
+                    fare = desc
+                fee_code = infer_fee_code_from_fare(fare)
+                if not fee_code and str(it.get("ChargeTypes") or "").strip():
+                    fee_code = "paid"
+
+                addr = clean_text_field(it.get("Address") or "", 48)
+                phone = clean_text_field(it.get("Telephone") or "", 24)
+                operator = clean_text_field(it.get("ManagementUnit") or it.get("OperatorID") or "", 32)
+                hours = _format_tdx_hours(it)
+                p_code = _map_tdx_parking_type(it)
+
+                cap = 0
+                ps = it.get("ParkingSpaces")
+                if isinstance(ps, dict):
+                    for ck in ("Total", "SmallCar", "Car"):
+                        try:
+                            cv = int(ps.get(ck) or 0)
+                            if cv > cap:
+                                cap = cv
+                        except Exception:
+                            pass
+                elif isinstance(it.get("TotalCapacity"), (int, float, str)):
+                    try:
+                        cap = int(float(it.get("TotalCapacity") or 0))
+                    except Exception:
+                        cap = 0
+
+                rec: dict = {"n": name[:48], "lat": round(lat, 5), "lng": round(lng, 5), "s": "t"}
+                if p_code != "x":
+                    rec["p"] = p_code
+                if fee_code:
+                    rec["f"] = fee_code
+                if cap > 0:
+                    rec["c"] = cap
+                if operator:
+                    rec["o"] = operator
+                if hours:
+                    rec["h"] = hours
+                if addr:
+                    rec["a"] = addr
+                if fare:
+                    rec["fr"] = fare
+                if phone:
+                    rec["ph"] = phone
+
+                out.append(rec)
+                added_city += 1
+            print(f"  [{idx}/{len(TDX_CITIES)}] {city}：收錄 {added_city:,} 筆")
+        except Exception as err:
+            print(f"  [{idx}/{len(TDX_CITIES)}] {city}：異常略過（{err}）")
+        time.sleep(TDX_PAUSE_S)
+
+    fare_cnt = sum(1 for it in out if it.get("fr"))
+    print(f"TDX 路外停車場總計：{len(out):,} 筆（含費率說明 {fare_cnt:,} 筆）")
+    return out
+
+
+def merge_tdx_into_parking(osm_items: List[dict], tdx_items: List[dict]) -> Tuple[List[dict], int, int]:
+    if not tdx_items:
+        return osm_items, 0, 0
+    grid = SpatialGrid(cell_deg=0.002)
+    for it in osm_items:
+        grid.add(it["lat"], it["lng"])
+
+    merged_cnt = 0
+    added_cnt = 0
+    result = list(osm_items)
+
+    for tr in tdx_items:
+        hits = grid.query_near(tr["lat"], tr["lng"], TDX_MERGE_DIST_M)
+        best_idx = None
+        best_score = -1.0
+        for idx in hits:
+            cand = result[idx]
+            d = haversine_m(tr["lat"], tr["lng"], cand["lat"], cand["lng"])
+            same_name = names_similar_park(tr["n"], cand["n"])
+            if not same_name and d > 35.0:
+                continue
+            score = (100.0 if same_name else 0.0) - d
+            if score > best_score:
+                best_score = score
+                best_idx = idx
+
+        if best_idx is not None:
+            cur = result[best_idx]
+            # 以 TDX 較完整的費率與欄位補齊 OSM 既有資料
+            if tr.get("fr") and (not cur.get("fr") or len(tr["fr"]) > len(cur.get("fr", ""))):
+                cur["fr"] = tr["fr"]
+            if tr.get("f") and not cur.get("f"):
+                cur["f"] = tr["f"]
+            if tr.get("c") and (not cur.get("c") or tr["c"] > cur.get("c", 0)):
+                cur["c"] = tr["c"]
+            for field in ("p", "o", "h", "a", "ph"):
+                if tr.get(field) and not cur.get(field):
+                    cur[field] = tr[field]
+            cur["s"] = "m"  # OSM + TDX 合併
+            merged_cnt += 1
+        else:
+            result.append(tr)
+            grid.add(tr["lat"], tr["lng"])
+            added_cnt += 1
+
+    print(f"TDX 合併完成：補齊既有 {merged_cnt:,} 筆、新增官方點位 {added_cnt:,} 筆（合計 {len(result):,} 筆）")
+    return result, merged_cnt, added_cnt
 
 
 # ==================== 寫檔與大小報告 ====================
@@ -610,6 +923,7 @@ def parse_args():
     parser.add_argument("--headless", action="store_true", help="非互動模式（GitHub Actions 自動啟用）")
     parser.add_argument("--min-toilets", type=int, default=0, help="強制最低公廁筆數門檻（未達則不覆蓋）")
     parser.add_argument("--min-parking", type=int, default=0, help="強制最低停車場筆數門檻（未達則不覆蓋）")
+    parser.add_argument("--skip-tdx", action="store_true", help="強制略過 TDX 停車場費率合併")
     # Colab 會帶入隱藏 -f 參數，使用 parse_known_args 避免衝突
     args, _ = parser.parse_known_args()
     return args
@@ -663,11 +977,29 @@ def main():
                 f"- `toilets.json`：🛡️ 已保護保留舊檔（新筆數 {len(merged_toilets):,} 低於門檻 {toilet_guard:,}）"
             )
 
-    print("\n=== [2/2] 產生全台靜態 parking.json（Overpass 離線備案）===")
+    print("\n=== [2/2] 產生全台靜態 parking.json（OSM + 選填 TDX 費率合併）===")
     parking_list = fetch_osm_parking()
+    tdx_merged_cnt = 0
+    tdx_added_cnt = 0
+    if not args.skip_tdx and TDX_CLIENT_ID and TDX_CLIENT_SECRET:
+        try:
+            tdx_list = fetch_tdx_parking()
+            parking_list, tdx_merged_cnt, tdx_added_cnt = merge_tdx_into_parking(parking_list, tdx_list)
+        except Exception as err:
+            print(f"[警告] TDX 合併失敗（{err}），保留 OSM 停車場資料繼續輸出。")
+            write_summary_line(f"- `TDX 停車場費率`：⚠️ 略過（{err}）")
+    elif args.skip_tdx:
+        print("[TDX] 已指定 --skip-tdx，略過 TDX 費率合併。")
+    else:
+        print("[TDX] 未設定 TDX_CLIENT_ID / TDX_CLIENT_SECRET，僅輸出 OSM 停車場（含 charge/maxstay/payment/phone）。")
+
     if len(parking_list) >= parking_guard and len(parking_list) > 0:
         write_compact_json(parking_path, parking_list)
-        write_summary_line(f"- `parking.json`：✅ 已更新 **{len(parking_list):,}** 筆")
+        fare_total = sum(1 for it in parking_list if it.get("fr"))
+        tdx_note = f"（TDX 補齊 {tdx_merged_cnt:,}、新增 {tdx_added_cnt:,}）" if (tdx_merged_cnt or tdx_added_cnt) else ""
+        write_summary_line(
+            f"- `parking.json`：✅ 已更新 **{len(parking_list):,}** 筆，含費率文字 **{fare_total:,}** 筆{tdx_note}"
+        )
     else:
         print(f"[保護] parking.json 新筆數 {len(parking_list):,} 低於門檻 {parking_guard:,}，保留舊檔不覆蓋")
         write_summary_line(
