@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.79｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.80｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.79</title>
+  <title>位置紀錄工作台 v8.80</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.79" />
+  <meta property="og:title" content="位置紀錄工作台 v8.80" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -399,6 +399,12 @@
   .map-section-head .row-acts:empty { display: none; }
   .map-dyn-acts-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .map-dyn-acts-row:empty { display: none; }
+  .map-overlay-bar { display: none; align-items: center; gap: 6px; margin-bottom: 6px; padding: 5px 8px; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; font-size: 0.74rem; color: #4c1d95; }
+  .map-overlay-bar.show { display: flex; }
+  .map-overlay-bar-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+  .map-overlay-bar-btn { flex: 0 0 auto; border: 1px solid #c4b5fd; background: #ffffff; color: #5b21b6; border-radius: 6px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+  .map-overlay-bar-btn.is-clr { border-color: #fecdd3; color: #be123c; }
+  @media (max-width: 640px) { #page-map > .card .map-overlay-bar { margin: 0 10px 6px; } }
   /* v8.64：附近公廁地圖優先專注模式、浮動搜此區膠囊、精簡操作列與雙向聯動樣式 */
   #mapToiletToggleBtn.is-active { background: #0f766e; border-color: #0f766e; color: #ffffff; }
   #page-map.is-toilet-mode #mapSourceSwitchBar,
@@ -4393,7 +4399,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.79</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.80</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -4916,6 +4922,8 @@
       <div class="section-head map-section-head">
         <div class="section-title">🗺️ 地圖</div>
         <div class="row-acts">
+          <button id="mapVectorOverlayBtn" class="btn-outline btn-xs" type="button" title="選檔匯入 GeoJSON / KML / GPX 路線或圖層疊加至地圖上方">📂 疊加</button>
+          <input id="mapVectorOverlayInput" type="file" accept=".geojson,.json,.kml,.gpx,application/geo+json,application/json,application/vnd.google-earth.kml+xml,application/gpx+xml" hidden>
           <button id="jumpBackToCloudFromMapBtn" class="btn-outline btn-xs init-hidden" type="button" hidden>← 返回</button>
           <button id="jumpBackToListFromMapBtn" class="btn-outline btn-xs init-hidden" type="button" hidden title="返回來源頁">← 返回</button>
         </div>
@@ -4923,11 +4931,17 @@
       <div class="map-quick-ctrl-bar">
         <button id="mapToiletToggleBtn" class="btn-outline btn-xs" type="button" aria-pressed="false" aria-controls="mapToiletBar" title="顯示或隱藏附近公共廁所（全台公廁資料）">🚻 附近公廁</button>
         <button id="mapParkingToggleBtn" class="btn-outline btn-xs" type="button" aria-pressed="false" aria-controls="mapParkingBar" title="搜尋附近停車場（OpenStreetMap 即時查詢，含免費／公開篩選與 Google 備援）">🅿️ 停車場</button>
-        <select id="mapBaseLayerSelect" class="map-layer-select" aria-label="切換地圖底圖圖層" title="切換地圖底圖圖層（含內政部國土測繪圖資服務雲）">
+        <select id="mapBaseLayerSelect" class="map-layer-select" aria-label="切換地圖底圖圖層" title="切換地圖底圖圖層（預設國土測繪電子圖，支援 OpenFreeMap 向量地圖）">
+          <option value="nlsc_emap" selected>🇹🇼 國土測繪電子圖</option>
           <option value="osm">🗺️ OSM 標準</option>
-          <option value="nlsc_emap">🇹🇼 國土測繪電子圖</option>
           <option value="nlsc_photo">🛰️ 國土測繪航照圖</option>
+          <option value="openfreemap_liberty">✨ 向量地圖 (Liberty)</option>
         </select>
+      </div>
+      <div id="mapVectorOverlayBar" class="map-overlay-bar" aria-live="polite">
+        <span id="mapVectorOverlayName" class="map-overlay-bar-name"></span>
+        <button id="mapVectorOverlayFitBtn" class="map-overlay-bar-btn" type="button" title="縮放至疊加圖層範圍">⤢ 縮放</button>
+        <button id="mapVectorOverlayClearBtn" class="map-overlay-bar-btn is-clr" type="button" title="移除疊加路線圖層">✕</button>
       </div>
       <div class="map-dyn-acts-row">
         <button id="mapToggleScopeBtn" class="btn-outline btn-xs init-hidden" type="button">切換全部篩選</button>
@@ -6206,7 +6220,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.79';
+  const APP_VERSION = 'v8.80';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -7036,10 +7050,22 @@
       label: '國土測繪正射航照圖 (PHOTO2)',
       url: 'https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}',
       options: { minZoom: 3, minNativeZoom: 6, maxZoom: 20, maxNativeZoom: 20, keepBuffer: 2, updateWhenZooming: true, updateWhenIdle: true, attribution: '&copy; 內政部國土測繪中心 正射影像' }
+    },
+    openfreemap_liberty: {
+      mode: 'openfreemap_liberty',
+      label: '向量地圖 (Liberty)',
+      isVector: true,
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      options: {
+        minZoom: 2,
+        maxZoom: 20,
+        interactive: false,
+        attribution: '&copy; <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OSM</a>'
+      }
     }
   };
   function normalizeMapTileMode(mode) {
-    return (mode === 'nlsc_emap' || mode === 'nlsc_photo') ? mode : 'osm';
+    return (mode === 'osm' || mode === 'nlsc_emap' || mode === 'nlsc_photo' || mode === 'openfreemap_liberty') ? mode : 'nlsc_emap';
   }
   let leafletMap = null;
   let leafletTileLayer = null;
@@ -10205,7 +10231,7 @@
   }
   function loadSettings() {
     // v8.13：新增 cloudEnabled（預設 false，共編資料於工具設定開啟後才顯示）
-    const d = { lastBackupMs: 0, baselineMs: 0, changes: 0, snoozeUntil: 0, navLaunchMode: 'auto', uiTextScale: 'normal', simpleMode: true, autoCollapseSearchAfterSave: true, autoFetchGpsOnBoot: true, cloudEnabled: false, proPageSize: PRO_PAGE_SIZE, mapTileMode: 'osm', externalApiUrl: '', externalApiToken: '', compactRecordView: true, compactCloudView: true, compactDefaultV793Applied: false, favSortMode: 'custom' };
+    const d = { lastBackupMs: 0, baselineMs: 0, changes: 0, snoozeUntil: 0, navLaunchMode: 'auto', uiTextScale: 'normal', simpleMode: true, autoCollapseSearchAfterSave: true, autoFetchGpsOnBoot: true, cloudEnabled: false, proPageSize: PRO_PAGE_SIZE, mapTileMode: 'nlsc_emap', externalApiUrl: '', externalApiToken: '', compactRecordView: true, compactCloudView: true, compactDefaultV793Applied: false, favSortMode: 'custom' };
     const o = safeJsonStorageGet(SETTINGS_KEY, {});
     if (o && typeof o === 'object') {
       ['lastBackupMs', 'baselineMs', 'changes', 'snoozeUntil'].forEach(k => {
@@ -10219,7 +10245,7 @@
       if (typeof o.cloudEnabled === 'boolean') d.cloudEnabled = o.cloudEnabled;
       const pSize = Number(o.proPageSize);
       if (PRO_PAGE_SIZE_CHOICES.includes(pSize)) d.proPageSize = pSize;
-      if (o.mapTileMode === 'osm' || o.mapTileMode === 'nlsc_emap' || o.mapTileMode === 'nlsc_photo') d.mapTileMode = o.mapTileMode;
+      if (o.mapTileMode === 'osm' || o.mapTileMode === 'nlsc_emap' || o.mapTileMode === 'nlsc_photo' || o.mapTileMode === 'openfreemap_liberty') d.mapTileMode = o.mapTileMode;
       if (typeof o.externalApiUrl === 'string') d.externalApiUrl = o.externalApiUrl.trim();
       if (typeof o.externalApiToken === 'string') d.externalApiToken = o.externalApiToken.trim();
       if (typeof o.compactRecordView === 'boolean') d.compactRecordView = o.compactRecordView;
@@ -19251,9 +19277,74 @@
     }
     warnEl.classList.toggle('show', !!show);
   }
+  // v8.80：OpenFreeMap Liberty 向量底圖懶載入（僅在切換至此底圖時才下載 MapLibre GL）
+  const MAPLIBRE_CSS_URL = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css';
+  const MAPLIBRE_JS_URL = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js';
+  const MAPLIBRE_PLUGIN_URL = 'https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js';
+  let maplibreLoadPromise = null;
+  let lastRasterTileMode = 'nlsc_emap';
+  let vectorLoadToken = 0;
+
+  function supportsWebGLForMaplibre() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')));
+    } catch (e) { return false; }
+  }
+  function loadExtAssetOnce(tag, url, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      const sel = tag === 'link' ? `link[href="${url}"]` : `script[src="${url}"]`;
+      const existing = document.querySelector(sel);
+      if (existing && existing.dataset && existing.dataset.loaded === '1') { resolve(); return; }
+      const el = document.createElement(tag);
+      let done = false;
+      const finish = (err) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (err) { try { el.remove(); } catch (e) {} reject(err); }
+        else { if (el.dataset) el.dataset.loaded = '1'; resolve(); }
+      };
+      const timer = setTimeout(() => finish(new Error('載入逾時')), timeoutMs || 15000);
+      if (tag === 'link') {
+        el.rel = 'stylesheet';
+        el.href = url;
+        el.crossOrigin = 'anonymous';
+      } else {
+        el.src = url;
+        el.async = true;
+        el.crossOrigin = 'anonymous';
+      }
+      el.onload = () => finish(null);
+      el.onerror = () => finish(new Error('資源載入失敗'));
+      document.head.appendChild(el);
+    });
+  }
+  function ensureMaplibreLoaded() {
+    if (window.maplibregl && typeof L !== 'undefined' && typeof L.maplibreGL === 'function') {
+      return Promise.resolve();
+    }
+    if (maplibreLoadPromise) return maplibreLoadPromise;
+    maplibreLoadPromise = (async () => {
+      await Promise.all([
+        loadExtAssetOnce('link', MAPLIBRE_CSS_URL, 15000),
+        loadExtAssetOnce('script', MAPLIBRE_JS_URL, 20000)
+      ]);
+      if (!window.maplibregl) throw new Error('MapLibre 初始化失敗');
+      await loadExtAssetOnce('script', MAPLIBRE_PLUGIN_URL, 15000);
+      if (typeof L === 'undefined' || typeof L.maplibreGL !== 'function') throw new Error('Leaflet 向量外掛初始化失敗');
+    })().catch(err => {
+      maplibreLoadPromise = null;
+      throw err;
+    });
+    return maplibreLoadPromise;
+  }
+
   function applyMapBaseTileLayer(mode, opts) {
     const targetMode = normalizeMapTileMode(mode);
-    const cfg = MAP_TILE_PROVIDERS[targetMode] || MAP_TILE_PROVIDERS.osm;
+    const cfg = MAP_TILE_PROVIDERS[targetMode] || MAP_TILE_PROVIDERS.nlsc_emap;
+    const isVector = !!cfg.isVector;
+    if (!isVector) lastRasterTileMode = targetMode;
     const layerSelect = $('mapBaseLayerSelect');
     if (layerSelect) {
       layerSelect.value = targetMode;
@@ -19277,7 +19368,6 @@
       clearTimeout(mapTileWarnHideTimer);
       mapTileWarnHideTimer = null;
     }
-    const swapToken = ++tileLayerSwapToken;
     const cleanupRetiringLayer = () => {
       if (tileSwapCleanupTimer) { clearTimeout(tileSwapCleanupTimer); tileSwapCleanupTimer = null; }
       if (retiringTileLayer) {
@@ -19286,6 +19376,84 @@
         try { if (typeof leafletMap.hasLayer === 'function' ? leafletMap.hasLayer(old) : true) leafletMap.removeLayer(old); } catch (e) {}
       }
     };
+
+    // 分支 A：向量底圖（懶載入 MapLibre GL + OpenFreeMap Liberty）
+    if (isVector) {
+      const reqToken = ++vectorLoadToken;
+      const revertToRaster = (msg) => {
+        if (reqToken !== vectorLoadToken) return;
+        const fb = normalizeMapTileMode(lastRasterTileMode || 'nlsc_emap');
+        const safeFb = fb === 'openfreemap_liberty' ? 'nlsc_emap' : fb;
+        if (settings) { settings.mapTileMode = safeFb; persistSettings(); }
+        if (typeof showToast === 'function') showToast(msg);
+        applyMapBaseTileLayer(safeFb, { forceRecreate: false });
+      };
+      if (!supportsWebGLForMaplibre()) {
+        revertToRaster('⚠️ 此裝置不支援 WebGL，已切回點陣底圖');
+        return;
+      }
+      if (navigator.onLine === false) {
+        revertToRaster('⚠️ 目前離線無法載入向量底圖，已維持原底圖');
+        return;
+      }
+      if (!window.maplibregl || typeof L.maplibreGL !== 'function') {
+        if (typeof showToast === 'function') showToast('⏳ 首次載入向量地圖引擎中…');
+      }
+      ensureMaplibreLoaded().then(() => {
+        if (reqToken !== vectorLoadToken || !leafletMap || typeof L.maplibreGL !== 'function') return;
+        const swapToken = ++tileLayerSwapToken;
+        cleanupRetiringLayer();
+        const prevLayer = leafletTileLayer;
+        activeMapTileMode = targetMode;
+        mapTileErrorCount = 0;
+        mapTileWarnDismissed = false;
+        syncOfflineTileWarn(false);
+        const newLayer = L.maplibreGL({
+          style: cfg.style,
+          interactive: false,
+          pane: 'tilePane',
+          attribution: cfg.options.attribution
+        });
+        const finishSwap = () => {
+          if (swapToken !== tileLayerSwapToken) return;
+          cleanupRetiringLayer();
+        };
+        if (prevLayer && prevLayer !== newLayer) {
+          if (typeof prevLayer.off === 'function') {
+            safeRun(() => { prevLayer.off('tileerror'); prevLayer.off('tileload'); prevLayer.off('load'); });
+          }
+          if (typeof prevLayer.setZIndex === 'function') safeRun(() => prevLayer.setZIndex(1));
+          retiringTileLayer = prevLayer;
+          tileSwapCleanupTimer = setTimeout(finishSwap, 2200);
+        }
+        leafletTileLayer = newLayer;
+        newLayer.addTo(leafletMap);
+        safeRun(() => {
+          const glMap = typeof newLayer.getMaplibreMap === 'function' ? newLayer.getMaplibreMap() : null;
+          if (glMap) {
+            if (typeof glMap.once === 'function') glMap.once('load', finishSwap);
+            if (typeof glMap.on === 'function') {
+              glMap.on('error', () => {
+                if (activeMapTileMode !== targetMode || leafletTileLayer !== newLayer) return;
+                mapTileErrorCount += 1;
+                if (mapTileErrorCount >= 3) {
+                  syncOfflineTileWarn(true, '⚠️ 向量底圖載入異常（可能為網路或 WebGL 問題），可切回 <b>國土測繪電子圖</b> 或 <b>OSM</b>。');
+                }
+              });
+            }
+          }
+        });
+        mapNlscHintDismissed = false;
+        syncMapNlscScopeHint();
+      }).catch(err => {
+        revertToRaster(`⚠️ 向量底圖載入失敗（${(err && err.message) || '網路異常'}），已維持原底圖`);
+      });
+      return;
+    }
+
+    // 分支 B：點陣底圖（OSM / NLSC EMAP / PHOTO2）
+    vectorLoadToken++;
+    const swapToken = ++tileLayerSwapToken;
     const isSameLayerMode = activeMapTileMode === targetMode && leafletTileLayer;
     if (isSameLayerMode && forceRecreate) {
       mapTileErrorCount = 0;
@@ -19378,8 +19546,13 @@
       }
       if (typeof prevLayer.setZIndex === 'function') safeRun(() => prevLayer.setZIndex(1));
       retiringTileLayer = prevLayer;
-      newLayer.on('load', finishSwap);
-      tileSwapCleanupTimer = setTimeout(finishSwap, 1600);
+      if (prevLayer instanceof L.TileLayer) {
+        newLayer.on('load', finishSwap);
+        tileSwapCleanupTimer = setTimeout(finishSwap, 1600);
+      } else {
+        // 從 WebGL 向量層切回點陣層時立即移除 WebGL canvas 釋放 GPU
+        finishSwap();
+      }
     }
     leafletTileLayer = newLayer;
     if (typeof newLayer.setZIndex === 'function') safeRun(() => newLayer.setZIndex(2));
@@ -19394,7 +19567,7 @@
     const hintEl = $('mapNlscScopeHint');
     if (!hintEl) return;
     const curMode = normalizeMapTileMode(activeMapTileMode || (settings && settings.mapTileMode));
-    if (curMode === 'osm' || !leafletMap || typeof L === 'undefined') {
+    if ((curMode !== 'nlsc_emap' && curMode !== 'nlsc_photo') || !leafletMap || typeof L === 'undefined') {
       mapNlscHintDismissed = false;
       hintEl.classList.remove('show');
       return;
@@ -19438,13 +19611,218 @@
     if (hintEl) hintEl.classList.remove('show');
   });
   onEl('mapBaseLayerSelect', 'change', e => {
-    const nextMode = normalizeMapTileMode(e && e.target ? e.target.value : 'osm');
+    const nextMode = normalizeMapTileMode(e && e.target ? e.target.value : 'nlsc_emap');
     settings.mapTileMode = nextMode;
     persistSettings();
     applyMapBaseTileLayer(nextMode, { forceRecreate: true });
-    const cfg = MAP_TILE_PROVIDERS[nextMode] || MAP_TILE_PROVIDERS.osm;
-    showToast(`🗺️ 已切換底圖：${cfg.label}`);
+    const cfg = MAP_TILE_PROVIDERS[nextMode] || MAP_TILE_PROVIDERS.nlsc_emap;
+    if (!cfg.isVector || (window.maplibregl && typeof L !== 'undefined' && typeof L.maplibreGL === 'function')) {
+      showToast(`🗺️ 已切換底圖：${cfg.label}`);
+    }
   });
+
+  // v8.80：疊加 GeoJSON / KML / GPX 路線或範圍圖層（零外部套件、原生 JSON/XML 解析）
+  let mapVectorOverlayLayer = null;
+  let mapVectorOverlayMeta = null;
+  function stripSimpleHtml(s) {
+    return String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240);
+  }
+  function parseCoordTupleList(raw) {
+    const pts = [];
+    const tokens = String(raw || '').trim().split(/\s+/);
+    for (let i = 0; i < tokens.length; i++) {
+      const parts = tokens[i].split(',');
+      if (parts.length < 2) continue;
+      const lng = Number(parts[0]), lat = Number(parts[1]);
+      if (Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+        pts.push([lng, lat]);
+      }
+    }
+    return pts;
+  }
+  function parseKmlToGeoJson(xmlText) {
+    const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+    if (doc.querySelector('parsererror')) throw new Error('KML XML 格式錯誤');
+    const features = [];
+    const getChildText = (el, tag) => {
+      const n = el.getElementsByTagNameNS('*', tag)[0];
+      return n ? String(n.textContent || '').trim() : '';
+    };
+    const pms = doc.getElementsByTagNameNS('*', 'Placemark');
+    for (let i = 0; i < pms.length; i++) {
+      const pm = pms[i];
+      const props = { name: getChildText(pm, 'name'), desc: stripSimpleHtml(getChildText(pm, 'description')) };
+      const points = pm.getElementsByTagNameNS('*', 'Point');
+      for (let j = 0; j < points.length; j++) {
+        const coords = parseCoordTupleList(getChildText(points[j], 'coordinates'));
+        if (coords.length) features.push({ type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: coords[0] } });
+      }
+      const lines = pm.getElementsByTagNameNS('*', 'LineString');
+      for (let j = 0; j < lines.length; j++) {
+        const coords = parseCoordTupleList(getChildText(lines[j], 'coordinates'));
+        if (coords.length >= 2) features.push({ type: 'Feature', properties: props, geometry: { type: 'LineString', coordinates: coords } });
+      }
+      const gxTracks = pm.getElementsByTagNameNS('*', 'Track');
+      for (let j = 0; j < gxTracks.length; j++) {
+        const cNodes = gxTracks[j].getElementsByTagNameNS('*', 'coord');
+        const coords = [];
+        for (let k = 0; k < cNodes.length; k++) {
+          const p = String(cNodes[k].textContent || '').trim().split(/\s+/);
+          const lng = Number(p[0]), lat = Number(p[1]);
+          if (p.length >= 2 && Number.isFinite(lat) && Number.isFinite(lng)) coords.push([lng, lat]);
+        }
+        if (coords.length >= 2) features.push({ type: 'Feature', properties: props, geometry: { type: 'LineString', coordinates: coords } });
+      }
+      const polys = pm.getElementsByTagNameNS('*', 'Polygon');
+      for (let j = 0; j < polys.length; j++) {
+        const outer = polys[j].getElementsByTagNameNS('*', 'outerBoundaryIs')[0] || polys[j];
+        const coords = parseCoordTupleList(getChildText(outer, 'coordinates'));
+        if (coords.length >= 3) {
+          const f0 = coords[0], fL = coords[coords.length - 1];
+          if (f0[0] !== fL[0] || f0[1] !== fL[1]) coords.push([f0[0], f0[1]]);
+          features.push({ type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [coords] } });
+        }
+      }
+    }
+    return { type: 'FeatureCollection', features };
+  }
+  function parseGpxToGeoJson(xmlText) {
+    const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+    if (doc.querySelector('parsererror')) throw new Error('GPX XML 格式錯誤');
+    const features = [];
+    const getChildText = (el, tag) => {
+      const n = el.getElementsByTagNameNS('*', tag)[0];
+      return n ? String(n.textContent || '').trim() : '';
+    };
+    const trks = doc.getElementsByTagNameNS('*', 'trk');
+    for (let i = 0; i < trks.length; i++) {
+      const trk = trks[i];
+      const props = { name: getChildText(trk, 'name'), desc: stripSimpleHtml(getChildText(trk, 'desc')) };
+      const segs = trk.getElementsByTagNameNS('*', 'trkseg');
+      for (let j = 0; j < segs.length; j++) {
+        const pts = segs[j].getElementsByTagNameNS('*', 'trkpt');
+        const coords = [];
+        for (let k = 0; k < pts.length; k++) {
+          const lat = Number(pts[k].getAttribute('lat')), lng = Number(pts[k].getAttribute('lon'));
+          if (Number.isFinite(lat) && Number.isFinite(lng)) coords.push([lng, lat]);
+        }
+        if (coords.length >= 2) features.push({ type: 'Feature', properties: props, geometry: { type: 'LineString', coordinates: coords } });
+      }
+    }
+    const rtes = doc.getElementsByTagNameNS('*', 'rte');
+    for (let i = 0; i < rtes.length; i++) {
+      const rte = rtes[i];
+      const props = { name: getChildText(rte, 'name'), desc: stripSimpleHtml(getChildText(rte, 'desc')) };
+      const pts = rte.getElementsByTagNameNS('*', 'rtept');
+      const coords = [];
+      for (let k = 0; k < pts.length; k++) {
+        const lat = Number(pts[k].getAttribute('lat')), lng = Number(pts[k].getAttribute('lon'));
+        if (Number.isFinite(lat) && Number.isFinite(lng)) coords.push([lng, lat]);
+      }
+      if (coords.length >= 2) features.push({ type: 'Feature', properties: props, geometry: { type: 'LineString', coordinates: coords } });
+    }
+    const wpts = doc.getElementsByTagNameNS('*', 'wpt');
+    for (let i = 0; i < wpts.length; i++) {
+      const wp = wpts[i];
+      const lat = Number(wp.getAttribute('lat')), lng = Number(wp.getAttribute('lon'));
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        features.push({
+          type: 'Feature',
+          properties: { name: getChildText(wp, 'name'), desc: stripSimpleHtml(getChildText(wp, 'desc')) },
+          geometry: { type: 'Point', coordinates: [lng, lat] }
+        });
+      }
+    }
+    return { type: 'FeatureCollection', features };
+  }
+  function parseOverlayTextToGeoJson(text, fileName) {
+    const ext = String(fileName || '').toLowerCase().split('.').pop();
+    const trimmed = String(text || '').trim();
+    if (!trimmed) throw new Error('檔案內容是空的');
+    if (ext === 'kml' || /^<\?xml[^>]*>\s*<kml\b|^<kml\b/i.test(trimmed)) return parseKmlToGeoJson(trimmed);
+    if (ext === 'gpx' || /^<\?xml[^>]*>\s*<gpx\b|^<gpx\b/i.test(trimmed)) return parseGpxToGeoJson(trimmed);
+    const parsed = JSON.parse(trimmed);
+    if (parsed && parsed.type === 'FeatureCollection' && Array.isArray(parsed.features)) return parsed;
+    if (parsed && parsed.type === 'Feature' && parsed.geometry) return { type: 'FeatureCollection', features: [parsed] };
+    if (parsed && parsed.type && (parsed.coordinates || parsed.geometries)) return { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: parsed }] };
+    throw new Error('不支援的 GeoJSON 結構');
+  }
+  function syncVectorOverlayBar() {
+    const bar = $('mapVectorOverlayBar');
+    const nameEl = $('mapVectorOverlayName');
+    if (!bar || !nameEl) return;
+    if (!mapVectorOverlayMeta) { bar.classList.remove('show'); nameEl.textContent = ''; return; }
+    nameEl.textContent = `🧭 ${mapVectorOverlayMeta.fileName}（${mapVectorOverlayMeta.count} 筆圖徵）`;
+    bar.classList.add('show');
+  }
+  function fitMapToVectorOverlay() {
+    if (!mapVectorOverlayLayer || !leafletMap || typeof mapVectorOverlayLayer.getBounds !== 'function') return;
+    const b = mapVectorOverlayLayer.getBounds();
+    if (b && typeof b.isValid === 'function' && b.isValid()) {
+      leafletMap.fitBounds(b, { padding: [28, 28], maxZoom: 17 });
+    }
+  }
+  function clearMapVectorOverlay(silent) {
+    if (mapVectorOverlayLayer && leafletMap) {
+      safeRun(() => leafletMap.removeLayer(mapVectorOverlayLayer));
+    }
+    mapVectorOverlayLayer = null;
+    mapVectorOverlayMeta = null;
+    syncVectorOverlayBar();
+    if (!silent && typeof showToast === 'function') showToast('🗑️ 已移除疊加圖層');
+  }
+  function mountVectorOverlayGeoJson(geojson, fileName) {
+    if (typeof L === 'undefined' || !leafletMap) {
+      if (typeof showToast === 'function') showToast('⚠️ 地圖尚未就緒，請稍後再試');
+      return;
+    }
+    const feats = Array.isArray(geojson && geojson.features) ? geojson.features : [];
+    if (!feats.length) throw new Error('檔案中找不到可顯示的點／線／面');
+    clearMapVectorOverlay(true);
+    const layer = L.geoJSON(geojson, {
+      style: () => ({ color: '#7c3aed', weight: 4, opacity: 0.9, fillColor: '#a78bfa', fillOpacity: 0.2 }),
+      pointToLayer: (feat, latlng) => L.circleMarker(latlng, { radius: 6, color: '#ffffff', weight: 2, fillColor: '#7c3aed', fillOpacity: 0.95 }),
+      onEachFeature: (feat, lyr) => {
+        const p = (feat && feat.properties) || {};
+        const title = String(p.name || p.Name || p.title || '').trim();
+        const desc = stripSimpleHtml(p.desc || p.description || '');
+        if (title || desc) {
+          lyr.bindPopup(`<div class="map-popup-box">${title ? `<b class="map-popup-title">${esc(title)}</b>` : ''}${desc ? `<span class="map-popup-addr">${esc(desc)}</span>` : ''}</div>`, { maxWidth: 260 });
+        }
+      }
+    }).addTo(leafletMap);
+    mapVectorOverlayLayer = layer;
+    mapVectorOverlayMeta = { fileName: fileName || '疊加圖層', count: feats.length };
+    syncVectorOverlayBar();
+    fitMapToVectorOverlay();
+    if (typeof showToast === 'function') showToast(`✅ 已疊加：${fileName}（${feats.length} 筆）`);
+  }
+  onEl('mapVectorOverlayBtn', 'click', () => {
+    const inp = $('mapVectorOverlayInput');
+    if (inp) { inp.value = ''; inp.click(); }
+  });
+  onEl('mapVectorOverlayInput', 'change', e => {
+    const file = e && e.target && e.target.files ? e.target.files[0] : null;
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      showToast('⚠️ 檔案超過 8 MB，為避免手機卡頓已取消匯入');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const gj = parseOverlayTextToGeoJson(String(reader.result || ''), file.name);
+        if (typeof ensureMapReadyAndRefresh === 'function' && !leafletMap) ensureMapReadyAndRefresh();
+        mountVectorOverlayGeoJson(gj, file.name);
+      } catch (err) {
+        showToast(`⚠️ 疊加失敗：${(err && err.message) || '格式無法解析'}`);
+      }
+    };
+    reader.onerror = () => showToast('⚠️ 讀取檔案失敗');
+    reader.readAsText(file, 'utf-8');
+  });
+  onEl('mapVectorOverlayFitBtn', 'click', () => fitMapToVectorOverlay());
+  onEl('mapVectorOverlayClearBtn', 'click', () => clearMapVectorOverlay(false));
   onEl('fallbackOsmTilesBtn', 'click', () => {
     settings.mapTileMode = 'osm';
     persistSettings();
@@ -19461,7 +19839,8 @@
     }
     if (leafletTileLayer) {
       clearMapTileRetryTimers();
-      leafletTileLayer.redraw();
+      if (typeof leafletTileLayer.redraw === 'function') leafletTileLayer.redraw();
+      else applyMapBaseTileLayer(activeMapTileMode, { forceRecreate: true });
       showToast('🔄 已重新嘗試載入地圖圖資');
     } else {
       ensureMapReadyAndRefresh();
@@ -23986,7 +24365,7 @@
         settings.proPageSize = Number(p.proPageSize);
         navPrefChanged = true;
       }
-      if (p.mapTileMode === 'osm' || p.mapTileMode === 'nlsc_emap' || p.mapTileMode === 'nlsc_photo') {
+      if (p.mapTileMode === 'osm' || p.mapTileMode === 'nlsc_emap' || p.mapTileMode === 'nlsc_photo' || p.mapTileMode === 'openfreemap_liberty') {
         settings.mapTileMode = p.mapTileMode;
         navPrefChanged = true;
       }
@@ -35349,7 +35728,7 @@ ${incomingApiUrl}
     const el = $('mapOsmAttrib');
     if (!el) return;
     const mode = tileMode || activeMapTileMode || 'osm';
-    el.classList.toggle('is-visible', mode !== 'osm');
+    el.classList.toggle('is-visible', mode === 'nlsc_emap' || mode === 'nlsc_photo');
   }
   function ensureToiletLayer() {
     if (!leafletMap || typeof L === 'undefined') return null;
