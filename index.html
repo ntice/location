@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.74｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.75｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.74</title>
+  <title>位置紀錄工作台 v8.75</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.74" />
+  <meta property="og:title" content="位置紀錄工作台 v8.75" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -4385,7 +4385,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.74</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.75</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -6198,7 +6198,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.74';
+  const APP_VERSION = 'v8.75';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -35212,7 +35212,8 @@ ${incomingApiUrl}
   const TOILET_CACHE_TS_KEY = 'ntice_toilets_cache_at_v2';
   const TOILET_LEGACY_TS_KEYS = ['ntice_osm_toilets_v1', 'ntice_toilets_cache_at_v1'];
   const TOILET_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-  const TOILET_FETCH_TIMEOUT_MS = 20000;
+  const TOILET_FETCH_TIMEOUT_MS = 90000;
+  const TOILET_CACHE_READ_TIMEOUT_MS = 2500;
   const TOILET_LIST_BATCH = 50;
   const TOILET_MAP_PIN_LIMIT = 60;
   const TOILET_MOVE_HINT_DIST_M = 120;
@@ -35469,23 +35470,37 @@ ${incomingApiUrl}
       }
     } catch (e) {}
   }
+  function raceWithTimeout(promise, ms, fallbackVal) {
+    let t = null;
+    const timeoutP = new Promise(resolve => {
+      t = setTimeout(() => resolve(fallbackVal), ms);
+    });
+    return Promise.race([
+      Promise.resolve(promise).then(v => { if (t) clearTimeout(t); return v; }, err => { if (t) clearTimeout(t); throw err; }),
+      timeoutP
+    ]);
+  }
   async function readToiletHttpCache() {
     try {
       if (typeof caches === 'undefined' || !caches || typeof caches.open !== 'function') return null;
-      const tsRaw = localStorage.getItem(TOILET_CACHE_TS_KEY);
+      let tsRaw = null;
+      try { tsRaw = localStorage.getItem(TOILET_CACHE_TS_KEY); } catch (e) { return null; }
       const ts = Number(tsRaw);
       const now = Date.now();
       if (!Number.isFinite(ts) || ts <= 0 || (now - ts >= TOILET_CACHE_TTL_MS) || (ts > now + 300000)) return null;
-      const cache = await caches.open(TOILET_CACHE_NAME);
-      const hit = await cache.match(TOILET_DATA_URL);
-      if (!hit || !hit.ok) return null;
-      const rawText = await hit.text();
-      if (!rawText) return null;
-      let json = JSON.parse(rawText);
-      const norm = normalizeToiletDataset(json);
-      json = null;
-      if (!norm.length) return null;
-      return { data: norm, cachedAt: ts };
+      const readTask = (async () => {
+        const cache = await caches.open(TOILET_CACHE_NAME);
+        const hit = await cache.match(TOILET_DATA_URL);
+        if (!hit || !hit.ok) return null;
+        const rawText = await hit.text();
+        if (!rawText) return null;
+        let json = JSON.parse(rawText);
+        const norm = normalizeToiletDataset(json);
+        json = null;
+        if (!norm.length) return null;
+        return { data: norm, cachedAt: ts };
+      })();
+      return await raceWithTimeout(readTask, TOILET_CACHE_READ_TIMEOUT_MS, null);
     } catch (e) {
       clearToiletHttpCache().catch(() => {});
       return null;
@@ -35512,7 +35527,15 @@ ${incomingApiUrl}
     toiletAbortCtrl = ctrl;
     if (forceReload) syncToiletReloadBtn(true);
     let timedOut = false;
+    const fetchStartedAt = Date.now();
     const timer = ctrl ? setTimeout(() => { timedOut = true; try { ctrl.abort(); } catch (e) {} }, TOILET_FETCH_TIMEOUT_MS) : null;
+    const progressTimer = setInterval(() => {
+      if (!toiletEnabled || toiletAbortCtrl !== ctrl) return;
+      const elapsedSec = Math.floor((Date.now() - fetchStartedAt) / 1000);
+      if (elapsedSec >= 4 && (!toiletDataset || forceReload)) {
+        setToiletStatus('⏳ 網路較慢，仍在下載全台公廁圖資（已等 ' + elapsedSec + ' 秒，成功後會快取 24 小時）…', false);
+      }
+    }, 2000);
     const p = (async () => {
       try {
         if (!forceReload) {
@@ -35547,9 +35570,10 @@ ${incomingApiUrl}
           ab.isUserAbort = true;
           throw ab;
         }
-        throw new Error(timedOut ? '下載逾時，請確認網路' : ((err && /failed to fetch|load failed|networkerror/i.test(err.message)) ? '網路或跨站連線失敗' : (err && err.message || '載入失敗')));
+        throw new Error(timedOut ? '下載超過 ' + Math.round(TOILET_FETCH_TIMEOUT_MS / 1000) + ' 秒逾時，請確認網路速度' : ((err && /failed to fetch|load failed|networkerror/i.test(err.message)) ? '網路或跨站連線失敗' : (err && err.message || '載入失敗')));
       } finally {
         if (timer) clearTimeout(timer);
+        if (progressTimer) clearInterval(progressTimer);
         if (toiletAbortCtrl === ctrl) {
           toiletAbortCtrl = null;
           syncToiletReloadBtn(false);
@@ -36203,22 +36227,25 @@ ${incomingApiUrl}
     try { storedTs = Number(localStorage.getItem(PARKING_STATIC_TS_KEY) || 0); } catch (e) {}
     if (!forceFresh && typeof caches !== 'undefined' && storedTs && (now - storedTs) < PARKING_STATIC_TTL_MS) {
       try {
-        const cache = await caches.open(PARKING_CACHE_NAME);
-        const cachedRes = await cache.match(PARKING_STATIC_URL);
-        if (cachedRes && cachedRes.ok) {
+        const cacheReadTask = (async () => {
+          const cache = await caches.open(PARKING_CACHE_NAME);
+          const cachedRes = await cache.match(PARKING_STATIC_URL);
+          if (!cachedRes || !cachedRes.ok) return null;
           const text = await cachedRes.text();
           const parsed = JSON.parse(text);
           const norm = normalizeStaticParkingDataset(parsed);
-          if (norm.length > 0) {
-            parkingStaticDataset = norm;
-            parkingStaticCacheAt = storedTs;
-            return { items: norm, cachedAt: storedTs, fromStatic: true };
-          }
+          return norm.length > 0 ? norm : null;
+        })();
+        const norm = await raceWithTimeout(cacheReadTask, TOILET_CACHE_READ_TIMEOUT_MS, null);
+        if (norm && norm.length > 0) {
+          parkingStaticDataset = norm;
+          parkingStaticCacheAt = storedTs;
+          return { items: norm, cachedAt: storedTs, fromStatic: true };
         }
       } catch (e) {}
     }
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 8000) : null;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 30000) : null;
     try {
       const url = forceFresh ? (PARKING_STATIC_URL + '?t=' + now) : PARKING_STATIC_URL;
       const res = await fetch(url, { cache: forceFresh ? 'reload' : 'default', signal: ctrl ? ctrl.signal : undefined });
