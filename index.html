@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.73｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.74｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.73</title>
+  <title>位置紀錄工作台 v8.74</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.73" />
+  <meta property="og:title" content="位置紀錄工作台 v8.74" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -861,8 +861,8 @@
     .rt-map-pin.is-start { background: #15803d; }
     .rt-map-pin.is-end { background: #e11d48; }
     .rt-map-pin.is-cur { background: #0284c7; font-size: 0.76rem; }
-    .rt-compare-pin { width: 24px; height: 24px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 0.68rem; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35); }
-    .rt-compare-pin.is-endpoint { width: 28px; height: 28px; font-size: 0.72rem; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.48); }
+    .rt-compare-pin { width: 19px; height: 19px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 0.58rem; border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.32); }
+    .rt-compare-pin.is-endpoint { width: 22px; height: 22px; font-size: 0.6rem; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.42); }
     .rt-compare-pin.is-overlap { box-shadow: 0 0 0 3px #fde047, 0 0 0 5px #b45309, 0 3px 9px rgba(15, 23, 42, 0.5); }
     .rt-compare-overlap-badge { position: absolute; top: -7px; right: -8px; padding: 0 4px; height: 14px; line-height: 14px; border-radius: 999px; background: #b45309; color: #fff; font-size: 9px; font-weight: 900; border: 1.5px solid #fff; white-space: nowrap; pointer-events: none; }
     .rt-compare-pin-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
@@ -4385,7 +4385,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.73</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.74</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -6198,7 +6198,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.73';
+  const APP_VERSION = 'v8.74';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -19949,7 +19949,7 @@
           className: '',
           html: pinHtml,
           iconSize: isStart || isEnd ? [22, 22] : [19, 19],
-          iconAnchor: isStart || isEnd ? [14, 14] : [12, 12]
+          iconAnchor: isStart || isEnd ? [11, 11] : [9.5, 9.5]
         });
         const linkedRec = (!isCur && st.refId) ? locMap.get(st.refId) : null;
         const titleText = isCur ? '目前位置（即時參考）' : (st.note || '未命名地點');
@@ -20572,7 +20572,7 @@
         className: '',
         html: '<div class="user-loc-pin"></div>',
         iconSize: [14, 14],
-        iconAnchor: [9, 9]
+        iconAnchor: [7, 7]
       });
       const accText = uAcc > 0 ? `誤差約 ±${uAcc} 公尺` : '目前定位參考點';
       const userPopupHtml = `
@@ -35253,6 +35253,7 @@ ${incomingApiUrl}
   let toiletExpandedIdx = -1;
   let toiletSelectedPinIdx = -1;
   let toiletSuppressMoveHintUntil = 0;
+  let toiletLoadSeq = 0;
   let toiletLayerGroup = null;
   let toiletDataset = null; // 記憶體快取（避免將大型 JSON 塞入 localStorage）
   let toiletCacheAt = 0; // 資料下載或命中快取時間戳記
@@ -35359,6 +35360,7 @@ ${incomingApiUrl}
     syncToiletReloadBtn(false);
   }
   function cancelToiletPending() {
+    toiletLoadSeq++;
     if (toiletSearchTimer) { clearTimeout(toiletSearchTimer); toiletSearchTimer = null; }
     toiletSuppressMoveHintUntil = 0;
     hideToiletMoveCenterHint();
@@ -35583,27 +35585,41 @@ ${incomingApiUrl}
         }
         return;
       }
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const lat = pos && pos.coords ? Number(pos.coords.latitude) : NaN;
-          const lng = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
-          if (hasValidCoords(lat, lng)) {
-            resolve({ coords: { lat, lng }, label: '目前 GPS', geoErr: '' });
-          } else {
-            resolve({ coords: null, label: '', geoErr: 'GPS 座標無效' });
-          }
-        },
-        err => {
-          const mc = getMapCenterCoords();
-          const msg = getGeoErrorText(err);
-          if (mc) {
-            resolve({ coords: mc, label: '地圖中心', geoErr: msg });
-          } else {
-            resolve({ coords: null, label: '', geoErr: msg });
-          }
-        },
-        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
-      );
+      let settled = false;
+      let guardTimer = null;
+      const finish = payload => {
+        if (settled) return;
+        settled = true;
+        if (guardTimer) { clearTimeout(guardTimer); guardTimer = null; }
+        resolve(payload);
+      };
+      guardTimer = setTimeout(() => {
+        const mc = getMapCenterCoords();
+        finish(mc ? { coords: mc, label: '地圖中心', geoErr: '定位逾時' } : { coords: null, label: '', geoErr: '定位逾時' });
+      }, 11500);
+      try {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const lat = pos && pos.coords ? Number(pos.coords.latitude) : NaN;
+            const lng = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
+            if (hasValidCoords(lat, lng)) {
+              finish({ coords: { lat, lng }, label: '目前 GPS', geoErr: '' });
+            } else {
+              const mc = getMapCenterCoords();
+              finish(mc ? { coords: mc, label: '地圖中心', geoErr: 'GPS 座標無效' } : { coords: null, label: '', geoErr: 'GPS 座標無效' });
+            }
+          },
+          err => {
+            const mc = getMapCenterCoords();
+            const msg = getGeoErrorText(err);
+            finish(mc ? { coords: mc, label: '地圖中心', geoErr: msg } : { coords: null, label: '', geoErr: msg });
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+        );
+      } catch (e) {
+        const mc = getMapCenterCoords();
+        finish(mc ? { coords: mc, label: '地圖中心', geoErr: '定位失敗' } : { coords: null, label: '', geoErr: '定位失敗' });
+      }
     });
   }
   function getToiletGradeCls(g) {
@@ -35744,6 +35760,7 @@ ${incomingApiUrl}
   }
   async function resortToiletsByMapCenter() {
     if (!toiletEnabled) return;
+    toiletLoadSeq++;
     toiletUseMapCenter = true;
     syncToiletCenterBtn();
     hideToiletMoveCenterHint();
@@ -35799,6 +35816,7 @@ ${incomingApiUrl}
   }
   async function openAndLoadToilets(forceGps, forceFetch) {
     if (!toiletEnabled) return;
+    const seq = ++toiletLoadSeq;
     toiletUseMapCenter = false;
     syncToiletCenterBtn();
     hideToiletMoveCenterHint();
@@ -35807,11 +35825,26 @@ ${incomingApiUrl}
     } else {
       setToiletStatus('📡 取得目前 GPS 位置…', false);
     }
+    let gpsDone = false;
+    const dsPromise = loadToiletDataset(!!forceFetch);
+    const gpsPromise = acquireToiletRefCoords(!!forceGps).then(res => { gpsDone = true; return res; });
     try {
-      const dsPromise = loadToiletDataset(!!forceFetch);
-      const gpsPromise = acquireToiletRefCoords(!!forceGps);
-      const [_, gpsRes] = await Promise.all([dsPromise, gpsPromise]);
-      if (!toiletEnabled) return;
+      await dsPromise;
+      if (!toiletEnabled || seq !== toiletLoadSeq) return;
+      if (!gpsDone && Array.isArray(toiletDataset) && toiletDataset.length) {
+        const cachedRef = (!forceGps && state.currentRefCoords && hasValidCoords(state.currentRefCoords.lat, state.currentRefCoords.lng))
+          ? { coords: { lat: Number(state.currentRefCoords.lat), lng: Number(state.currentRefCoords.lng) }, label: '先前 GPS' }
+          : (getMapCenterCoords() ? { coords: getMapCenterCoords(), label: '地圖中心' } : { coords: null, label: '' });
+        toiletRefCoords = cachedRef.coords;
+        toiletRefLabel = cachedRef.label;
+        toiletExpandedIdx = -1;
+        toiletDisplayLimit = TOILET_LIST_BATCH;
+        toiletSuppressMoveHintUntil = Date.now() + 800;
+        renderToiletUI('');
+        setToiletStatus('📡 定位中，先依' + (cachedRef.label || '預設順序') + '顯示 ' + toiletSortedRows.length.toLocaleString('zh-TW') + ' 筆公廁…', false);
+      }
+      const gpsRes = await gpsPromise;
+      if (!toiletEnabled || seq !== toiletLoadSeq) return;
       toiletRefCoords = gpsRes.coords;
       toiletRefLabel = gpsRes.label;
       toiletUseMapCenter = gpsRes.label === '地圖中心';
@@ -35821,12 +35854,13 @@ ${incomingApiUrl}
       toiletSuppressMoveHintUntil = Date.now() + 800;
       renderToiletUI(gpsRes.geoErr);
     } catch (e) {
-      if (!toiletEnabled || (e && e.isUserAbort)) return;
+      if (!toiletEnabled || seq !== toiletLoadSeq || (e && e.isUserAbort)) return;
       setToiletStatus('⚠️ 載入失敗（' + (e && e.message ? e.message : '網路異常') + '），請點「更新圖資」重試。', true);
     }
   }
   function setToiletEnabled(next) {
     toiletEnabled = !!next;
+    if (toiletEnabled) toiletListCollapsed = false;
     const btn = $('mapToiletToggleBtn');
     const bar = $('mapToiletBar');
     const page = $('page-map');
@@ -36500,6 +36534,7 @@ ${incomingApiUrl}
   }
   function setParkingEnabled(next) {
     parkingEnabled = !!next;
+    if (parkingEnabled) parkingListCollapsed = false;
     const btn = $('mapParkingToggleBtn');
     const bar = $('mapParkingBar');
     const page = $('page-map');
