@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.75｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.76｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.75</title>
+  <title>位置紀錄工作台 v8.76</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.75" />
+  <meta property="og:title" content="位置紀錄工作台 v8.76" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -449,10 +449,11 @@
   .map-toilet-mini-btn.is-active { background: #0f766e; border-color: #0f766e; color: #ffffff; }
   .map-toilet-mini-btn:disabled { opacity: 0.55; cursor: wait; }
   .map-toilet-ref-btn { min-height: 26px; width: 26px; padding: 0; border-radius: 7px; border: 1px solid #99f6e4; background: #ffffff; color: #0f766e; font-size: 0.84rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-  .map-toilet-list { display: flex; flex-direction: column; gap: 5px; max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .map-toilet-list { display: block; width: 100%; max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .map-toilet-list:empty { display: none; }
   .map-toilet-bar.is-collapsed .map-toilet-list { display: none; }
-  .toilet-item { background: #ffffff; border: 1px solid #ccfbf1; border-radius: 9px; padding: 7px 9px; cursor: pointer; transition: border-color 0.12s ease, box-shadow 0.12s ease; }
+  .toilet-item { display: block; width: 100%; margin-bottom: 5px; background: #ffffff; border: 1px solid #ccfbf1; border-radius: 9px; padding: 7px 9px; cursor: pointer; transition: border-color 0.12s ease, box-shadow 0.12s ease; }
+  .toilet-item:last-child { margin-bottom: 0; }
   .toilet-item:hover { border-color: #14b8a6; }
   .toilet-item.is-open { border-color: #0f766e; background: #f8fffe; box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.12); }
   .toilet-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -470,7 +471,7 @@
   .toilet-item.is-open .toilet-item-acts { display: flex; }
   .toilet-act-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 3px 9px; border-radius: 7px; font-size: 0.74rem; font-weight: 700; text-decoration: none; border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a; cursor: pointer; }
   .toilet-act-btn.is-primary { background: #0f766e; border-color: #0f766e; color: #ffffff; }
-  .toilet-more-btn { min-height: 34px; padding: 5px 10px; border-radius: 8px; border: 1px dashed #14b8a6; background: #ffffff; color: #0f766e; font-size: 0.76rem; font-weight: 700; cursor: pointer; text-align: center; }
+  .toilet-more-btn { display: block; width: 100%; min-height: 34px; padding: 5px 10px; border-radius: 8px; border: 1px dashed #14b8a6; background: #ffffff; color: #0f766e; font-size: 0.76rem; font-weight: 700; cursor: pointer; text-align: center; }
   .toilet-map-pin { width: 19px; height: 19px; border-radius: 50%; background: #0f766e; border: 1.5px solid #ffffff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28); display: flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; position: relative; transition: transform 0.12s ease; }
   .toilet-map-pin.is-selected { transform: scale(1.28); background: #0d9488; box-shadow: 0 0 0 2.5px rgba(15, 118, 110, 0.34), 0 2px 6px rgba(15, 23, 42, 0.32); }
   .toilet-map-pin.is-diaper::after { content: '👶'; position: absolute; right: -3px; bottom: -3px; width: 10px; height: 10px; border-radius: 50%; background: #ffffff; font-size: 7px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(15,23,42,0.24); }
@@ -554,7 +555,7 @@
   .map-parking-search-wrap { position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; }
   .map-parking-search-wrap input { width: 100%; min-height: 34px; padding: 4px 32px 4px 9px; border: 1px solid #bfdbfe; border-radius: 8px; background: #ffffff; font-size: 0.82rem; color: #0f172a; }
   .map-parking-collapse-btn { min-height: 34px; padding: 0 9px; border-radius: 8px; border: 1px solid #bfdbfe; background: #ffffff; color: #1d4ed8; font-size: 0.74rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; cursor: pointer; }
-  .map-parking-list { display: flex; flex-direction: column; gap: 5px; max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .map-parking-list { display: block; width: 100%; max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .map-parking-list:empty { display: none; }
   .map-parking-bar.is-collapsed .map-parking-list { display: none; }
   .map-parking-meta-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; padding-top: 2px; }
@@ -564,7 +565,8 @@
   .map-parking-mini-btn { min-height: 26px; padding: 2px 7px; border-radius: 7px; border: 1px solid #bfdbfe; background: #ffffff; color: #1d4ed8; font-size: 0.7rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer; }
   .map-parking-mini-btn.is-active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
   .map-parking-mini-btn:disabled { opacity: 0.55; cursor: wait; }
-  .parking-item { background: #ffffff; border: 1px solid #dbeafe; border-radius: 9px; padding: 7px 9px; cursor: pointer; transition: border-color 0.12s ease, box-shadow 0.12s ease; }
+  .parking-item { display: block; width: 100%; margin-bottom: 5px; background: #ffffff; border: 1px solid #dbeafe; border-radius: 9px; padding: 7px 9px; cursor: pointer; transition: border-color 0.12s ease, box-shadow 0.12s ease; }
+  .parking-item:last-child { margin-bottom: 0; }
   .parking-item:hover { border-color: #60a5fa; }
   .parking-item.is-open { border-color: #1d4ed8; background: #f8fbff; box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12); }
   .parking-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -4385,7 +4387,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.75</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.76</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -6198,7 +6200,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.75';
+  const APP_VERSION = 'v8.76';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
