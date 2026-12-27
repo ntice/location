@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.81｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.82｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.81</title>
+  <title>位置紀錄工作台 v8.82</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.81" />
+  <meta property="og:title" content="位置紀錄工作台 v8.82" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -4413,7 +4413,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.81</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.82</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -5239,7 +5239,7 @@
           <span id="toolsMaintChev">▸</span>
         </button>
         <div id="toolsMaintPanel" class="collapsible-panel" style="border-top:none; padding-top:8px; margin-top:2px;">
-          <div class="help-text" style="margin:0 0 8px;">合併 30m 內或 300m 內同名／同地址紀錄；亦可將簡體字與英文路名整理為繁體中文，重大操作前皆自動保留還原點。</div>
+          <div class="help-text" style="margin:0 0 8px;">合併 30m 內或 300m 內同名／同地址紀錄；亦可將簡體字、英文拼音路名、開頭郵遞區號與「臺→台」整理為純繁體中文（台北市／台中市），重大操作前皆自動保留還原點。</div>
           <div class="grid-2 mb-6">
             <button id="scanDupBtn" class="btn-warn" type="button">🔍 合併重複</button>
             <button id="restoreSnapshotBtn" class="btn-outline" type="button">🛡️ 還原狀態</button>
@@ -6235,7 +6235,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.81';
+  const APP_VERSION = 'v8.82';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -13502,30 +13502,134 @@
     renderMainList();
     showToast(`🧹 已清理 ${unused.length} 個未使用的自訂分類`);
   }
+  function normalizeTwTaiVariant(raw) {
+    return String(raw || '').replace(/臺(?=[北中南東灣])/g, '台');
+  }
   function stripTrailingTwPostcode(rawText) {
     let s = String(rawText || '').trim();
     if (!s) return '';
     return s
-      .replace(/^\d{3,6}(?:-\d{2,4})?\s+(?=[\u4e00-\u9fff]{2,3}[縣市])/, '')
+      .replace(/^\d{3,6}(?:-\d{2,4})?\s*(?=(?:台灣|臺灣)?[\u4e00-\u9fff]{2,3}[縣市])/, '')
       .replace(/(?:[,，]\s*\d{3,6}(?:-\d{2,4})?|\s+\d{5,6}(?:-\d{2,4})?)\s*$/, '')
       .trim();
   }
+  function finalizeTwZhAddress(raw) {
+    return stripTrailingTwPostcode(normalizeTwTaiVariant(toTraditionalZhTw(String(raw || '').trim())));
+  }
+  function isLikelyInTaiwanCoords(lat, lng) {
+    const la = Number(lat), ln = Number(lng);
+    return Number.isFinite(la) && Number.isFinite(ln) && la >= 21.5 && la <= 26.6 && ln >= 118.0 && ln <= 122.3;
+  }
+  function hasLatinAddressGarbage(rawAddr) {
+    const s = String(rawAddr || '').trim();
+    if (!s || !/[A-Za-z]/.test(s)) return false;
+    // 排除常見無害單位標記（如 1F、B1、2FL、RM3），僅偵測英文地名／拼音殘留
+    const cleaned = s.replace(/\b(?:B\d{1,2}|\d{1,3}F(?:L)?|FL\.?|NO\.?|RM\.?|UNIT)\b/gi, '');
+    return /[A-Za-z]{2,}/.test(cleaned);
+  }
+  async function fetchPureZhTwAddressByCoords(lat, lng, extSignal, timeoutMs) {
+    if (!isLikelyInTaiwanCoords(lat, lng)) return '';
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return '';
+    const latNum = Number(lat), lngNum = Number(lng);
+    const localCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timedOut = false;
+    const onExtAbort = () => { if (localCtrl) try { localCtrl.abort(); } catch (e) {} };
+    if (extSignal && localCtrl) {
+      if (extSignal.aborted) return '';
+      extSignal.addEventListener('abort', onExtAbort, { once: true });
+    }
+    const timer = localCtrl ? setTimeout(() => { timedOut = true; try { localCtrl.abort(); } catch (e) {} }, timeoutMs || 4500) : null;
+    const sig = localCtrl ? localCtrl.signal : extSignal;
+    try {
+      // 1) 優先 ArcGIS reverseGeocode（無嚴格每秒限流，台灣門牌完整度高）
+      try {
+        const revUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&location=${lngNum.toFixed(6)},${latNum.toFixed(6)}&langCode=zh-TW&featureTypes=PointAddress,StreetAddress,StreetInt&outSR=4326`;
+        const res = await fetch(revUrl, sig ? { signal: sig } : undefined);
+        if (res && res.ok) {
+          const data = await res.json();
+          const a = data && data.address;
+          if (a && typeof a === 'object') {
+            const isFullTwZhAddr = s => !!(s && /[縣市]/.test(s) && /[路街道巷弄號]/.test(s) && !hasLatinAddressGarbage(s));
+            const hasDistAndRoad = s => {
+              if (!isFullTwZhAddr(s)) return false;
+              const afterCity = s.replace(/^(?:台灣|臺灣)?[\u4e00-\u9fff]{2,3}[縣市]/, '');
+              return /[區鄉鎮市]/.test(afterCity) && /[路街道巷弄號]/.test(afterCity);
+            };
+            const matchCand = finalizeTwZhAddress(String(a.Match_addr || '').replace(/[,，]\s*\d{3,6}.*$/, ''));
+            if (hasDistAndRoad(matchCand) && (!a.PlaceName || matchCand !== finalizeTwZhAddress(a.PlaceName))) {
+              return matchCand;
+            }
+            const addrParts = [];
+            for (const rawPart of [a.Region, a.Subregion, a.City, a.District, a.Address]) {
+              const p = finalizeTwZhAddress(rawPart);
+              if (!p) continue;
+              const joinedSoFar = addrParts.join('');
+              if (joinedSoFar && p.startsWith(joinedSoFar)) {
+                addrParts.length = 0;
+                addrParts.push(p);
+                continue;
+              }
+              if (addrParts.some(x => x === p || x.includes(p))) continue;
+              addrParts.push(p);
+            }
+            const joinedCand = finalizeTwZhAddress(addrParts.join(''));
+            if (hasDistAndRoad(joinedCand)) return joinedCand;
+            const placeNameClean = finalizeTwZhAddress(a.PlaceName || '');
+            let longCand = finalizeTwZhAddress(String(a.LongLabel || '').replace(/[,，]\s*\d{3,6}.*$/, ''));
+            if (placeNameClean && longCand.endsWith(placeNameClean)) {
+              longCand = finalizeTwZhAddress(longCand.slice(0, -placeNameClean.length));
+            }
+            if (hasDistAndRoad(longCand)) return longCand;
+            if (isFullTwZhAddr(joinedCand)) return joinedCand;
+            if (isFullTwZhAddr(matchCand)) return matchCand;
+          }
+        }
+      } catch (e) {}
+      if (timedOut || (extSignal && extSignal.aborted)) return '';
+      // 2) 備援 Nominatim reverse（遵循既有限流閘門）
+      try {
+        if (!isNominatimInCooldown()) {
+          const slotOk = await acquireNominatimSlot(sig, 1800);
+          if (slotOk && !timedOut) {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latNum.toFixed(6)}&lon=${lngNum.toFixed(6)}&zoom=18&addressdetails=1&namedetails=1&accept-language=zh-TW`;
+            const res = await fetch(url, sig ? { signal: sig } : undefined);
+            if (res && res.ok) {
+              const rawData = await res.json();
+              const norm = normalizeGeoItemToTraditional(rawData);
+              const addr = finalizeTwZhAddress(formatTwAddress(norm && norm.address, norm && norm.display_name));
+              if (addr && addr !== '無法解析詳細地址' && /[\u4e00-\u9fff]{4,}/.test(addr) && !hasLatinAddressGarbage(addr)) {
+                return addr;
+              }
+            } else if (res && (res.status === 429 || res.status === 503)) {
+              markNominatimRateLimited(res);
+            }
+          }
+        }
+      } catch (e) {}
+      return '';
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (extSignal && localCtrl) {
+        try { extSignal.removeEventListener('abort', onExtAbort); } catch (e) {}
+      }
+    }
+  }
   function formatTwAddress(addrObj, fallbackDisplay) {
     const addr = addrObj || {};
-    const city = toTraditionalZhTw(translateEnTwAdminText(addr.city || addr.county || '', true));
-    const district = toTraditionalZhTw(translateEnTwAdminText(addr.town || addr.suburb || addr.district || addr.city_district || '', true));
-    let road = stripTrailingTwPostcode(toTraditionalZhTw(translateEnTwRoadFragment(addr.road || addr.pedestrian || addr.neighbourhood || '')));
-    const villageFallback = stripTrailingTwPostcode(toTraditionalZhTw(translateEnTwAdminText(addr.village || addr.hamlet || addr.administrative || addr.city_district || addr.suburb || '', true)));
+    const city = finalizeTwZhAddress(translateEnTwAdminText(addr.city || addr.county || '', true));
+    const district = finalizeTwZhAddress(translateEnTwAdminText(addr.town || addr.suburb || addr.district || addr.city_district || '', true));
+    let road = finalizeTwZhAddress(translateEnTwRoadFragment(addr.road || addr.pedestrian || addr.neighbourhood || ''));
+    const villageFallback = finalizeTwZhAddress(translateEnTwAdminText(addr.village || addr.hamlet || addr.administrative || addr.city_district || addr.suburb || '', true));
     if (!road && villageFallback && villageFallback !== city && villageFallback !== district && !district.includes(villageFallback)) {
       road = villageFallback;
     } else if (road && !/[路街道段巷弄]$/.test(road) && /[村里]$/.test(district) && district.startsWith(road)) {
       road = '';
     }
-    const rawHouse = toTraditionalZhTw(String(addr.house_number || '').replace(/^No\.?\s*/i, '').trim());
+    const rawHouse = normalizeTwTaiVariant(toTraditionalZhTw(String(addr.house_number || '').replace(/^No\.?\s*/i, '').trim()));
     const house = rawHouse ? (/[號之樓室F層]$/i.test(rawHouse) ? rawHouse : rawHouse + '號') : '';
-    const joined = stripTrailingTwPostcode([city, district, road, house].filter(Boolean).join(''));
+    const joined = finalizeTwZhAddress([city, district, road, house].filter(Boolean).join(''));
     if (joined) return joined;
-    if (fallbackDisplay) return stripTrailingTwPostcode(toTraditionalZhTw(translateEnTwFullAddress(fallbackDisplay, true)));
+    if (fallbackDisplay) return finalizeTwZhAddress(translateEnTwFullAddress(fallbackDisplay, true));
     return '無法解析詳細地址';
   }
   function dmsToDecimal(deg, min, sec, dir) {
@@ -14177,7 +14281,25 @@
       if (!res.ok) throw new Error('HTTP');
       const data = await res.json();
       const cands = (data && Array.isArray(data.candidates)) ? data.candidates : [];
-      return cands.map(mapArcGisCandidateToRawItem).filter(Boolean);
+      const mapped = cands.map(mapArcGisCandidateToRawItem).filter(Boolean);
+      const fixTargets = mapped.filter(it => isLikelyInTaiwanCoords(it.lat, it.lon) && hasLatinAddressGarbage(formatTwAddress(it.address, it.display_name))).slice(0, 2);
+      if (fixTargets.length && !(signal && signal.aborted)) {
+        await Promise.all(fixTargets.map(async it => {
+          const pureZh = await fetchPureZhTwAddressByCoords(it.lat, it.lon, signal, 3200);
+          if (pureZh) {
+            it.display_name = pureZh;
+            it.parsedAddr = pureZh;
+            if (it.address) {
+              it.address.road = '';
+              it.address.house_number = '';
+              it.address.city = '';
+              it.address.town = '';
+              it.address.suburb = '';
+            }
+          }
+        }));
+      }
+      return mapped;
     };
     const primary = await runFind(queryText);
     if (signal && signal.aborted) return primary;
@@ -17066,7 +17188,12 @@
           }
         } catch (e) {}
       }
-      const finalRoad = road || toTraditionalZhTw(translateEnTwRoadFragment((mergedAddrObj && mergedAddrObj.road) || ''));
+      if (!budgetTimedOut && !(extSignal && extSignal.aborted) && isLikelyInTaiwanCoords(lat, lng) && hasLatinAddressGarbage(finalAddress)) {
+        const pureZh = await fetchPureZhTwAddressByCoords(lat, lng, secondarySignal, 3200);
+        if (pureZh) finalAddress = pureZh;
+      }
+      finalAddress = finalizeTwZhAddress(finalAddress);
+      const finalRoad = normalizeTwTaiVariant(road || toTraditionalZhTw(translateEnTwRoadFragment((mergedAddrObj && mergedAddrObj.road) || '')));
       const poiDisplayName = placeName ? formatCandidateDisplayName(placeName, { address: mergedAddrObj }, finalAddress) : '';
       const result = {
         address: finalAddress,
@@ -18808,7 +18935,7 @@
     const s = String(rawAddr || '').trim();
     if (!s) return s;
     if (s.startsWith('（')) return toTraditionalZhTw(s);
-    return toTraditionalZhTw(translateEnTwFullAddress(s, true));
+    return finalizeTwZhAddress(translateEnTwFullAddress(s, true));
   }
   function evaluateTraditionalRecordDiff(item, idx) {
     if (!item) return null;
@@ -18978,6 +19105,50 @@
       checkCancel: () => jobId !== state.tradNormJobId
     });
     if (!plan || jobId !== state.tradNormJobId) return;
+    // v8.82：針對台灣座標且地址仍殘留英文拼音（如 BeitouZhuzihu）的舊紀錄，自動以座標反查純繁體中文地址
+    const latinTargets = [];
+    for (let i = 0; i < (state.locations || []).length; i++) {
+      const it = state.locations[i];
+      if (!it || !isLikelyInTaiwanCoords(it.lat, it.lng)) continue;
+      const existingDiff = plan.recordDiffs.find(d => d.id === it.id);
+      const candAddr = existingDiff ? existingDiff.nextAddr : String(it.address || '');
+      if (hasLatinAddressGarbage(candAddr)) {
+        latinTargets.push({ idx: i, item: it, existingDiff });
+      }
+    }
+    if (latinTargets.length > 0 && navigator.onLine !== false) {
+      if (progWrap) progWrap.classList.add('show');
+      if (confirmBtn) confirmBtn.style.display = 'none';
+      if (!tradNormModal.classList.contains('show')) tradNormModal.classList.add('show');
+      for (let k = 0; k < latinTargets.length; k++) {
+        if (jobId !== state.tradNormJobId) return;
+        const t = latinTargets[k];
+        if (progText) progText.textContent = `🌏 正在反查繁中地址：${k + 1} / ${latinTargets.length} 筆…`;
+        if (progFill) progFill.style.width = `${Math.round(((k + 1) / latinTargets.length) * 100)}%`;
+        const pureZh = await fetchPureZhTwAddressByCoords(t.item.lat, t.item.lng, null, 4500);
+        if (jobId !== state.tradNormJobId) return;
+        if (pureZh && pureZh !== t.item.address) {
+          if (t.existingDiff) {
+            t.existingDiff.nextAddr = pureZh;
+            const ad = t.existingDiff.diffs.find(df => df.label === '地址');
+            if (ad) ad.to = pureZh;
+            else t.existingDiff.diffs.push({ label: '地址', from: t.item.address, to: pureZh });
+          } else {
+            plan.recordDiffs.push({
+              idx: t.idx,
+              id: t.item.id,
+              title: t.item.note || '未命名地點',
+              nextNote: normalizeLegacyNoteText(t.item.note) || t.item.note,
+              nextAddr: pureZh,
+              nextSlot: toTraditionalZhTw(t.item.parkSlot || '').trim(),
+              nextTag: normalizeLegacyTag(toTraditionalZhTw(t.item.tag || '行程')) || '行程',
+              diffs: [{ label: '地址', from: t.item.address, to: pureZh }]
+            });
+          }
+          if (!plan.changedAddrIds.includes(t.item.id)) plan.changedAddrIds.push(t.item.id);
+        }
+      }
+    }
     setTradScanUi(false, n);
     if (plan.recordDiffs.length === 0 && plan.otherDiffs.length === 0 && !plan.tagStylesDirty) {
       tradNormModal.classList.remove('show');
