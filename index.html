@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.80｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.81｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.80</title>
+  <title>位置紀錄工作台 v8.81</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.80" />
+  <meta property="og:title" content="位置紀錄工作台 v8.81" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <script>
     try {
@@ -521,6 +521,7 @@
   #page-map.is-map-fullscreen .map-float-toilet-center-btn { top: calc(10px + env(safe-area-inset-top, 0px)); }
   #page-map.is-map-fullscreen .map-float-locate-btn { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
   #page-map.is-map-fullscreen .map-float-fit-btn { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  #page-map.is-map-fullscreen .map-float-heading-btn { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(122px + env(safe-area-inset-bottom, 0px)); }
   #page-map.is-map-fullscreen .leaflet-top.leaflet-left { top: env(safe-area-inset-top, 0px); left: env(safe-area-inset-left, 0px); }
   #page-map.is-map-fullscreen .leaflet-bottom.leaflet-left { bottom: env(safe-area-inset-bottom, 0px); left: env(safe-area-inset-left, 0px); }
   /* v8.66：公廁模式中心瞄準十字準星（不攔截觸控）與全螢幕迷你篩選條 */
@@ -952,6 +953,17 @@
     .map-float-fit-btn.is-empty { opacity: 0.52; }
     html.ui-simple .map-float-fit-btn { width: 48px; height: 48px; bottom: 72px; font-size: 1.24rem; color: #166534; border-color: #86efac; }
     html.ui-simple .map-float-fit-btn:hover:not(:disabled) { background: #ecfdf5; }
+    /* v8.81：GPS 方向追蹤切換鈕與藍點方向箭頭 */
+    .map-float-heading-btn { position: absolute; right: 12px; bottom: 120px; z-index: 450; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: rgba(255, 255, 255, 0.96); color: #0f172a; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22); cursor: pointer; padding: 0; line-height: 1; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease; }
+    .map-float-heading-btn:hover:not(:disabled) { background: #eff6ff; border-color: #60a5fa; color: #1d4ed8; }
+    .map-float-heading-btn:active:not(:disabled) { transform: scale(0.95); }
+    .map-float-heading-btn.is-active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24), 0 3px 10px rgba(15, 23, 42, 0.24); }
+    html.ui-simple .map-float-heading-btn { width: 48px; height: 48px; bottom: 128px; color: #166534; border-color: #86efac; }
+    html.ui-simple .map-float-heading-btn.is-active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+    .gps-hdg-wrap { width: 44px; height: 44px; position: relative; pointer-events: none; }
+    .gps-hdg-rot { position: absolute; inset: 0; transform-origin: 50% 50%; transition: transform 0.12s linear; will-change: transform; opacity: 0; }
+    .gps-hdg-wrap.has-hdg .gps-hdg-rot { opacity: 1; }
+    .gps-hdg-dot { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #2563eb; border: 2.5px solid #ffffff; box-sizing: border-box; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24); }
     /* v8.41／v8.45：國土測繪圖層超出台灣範圍或極低層級（z<6）浮貼提示，不推擠地圖高度避免 ResizeObserver 震盪 */
     .map-nlsc-scope-hint { display: none; position: absolute; top: 8px; left: 52px; right: 8px; z-index: 460; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: 9px; background: rgba(239, 246, 255, 0.96); border: 1px solid #93c5fd; color: #1e3a8a; font-size: 0.75rem; font-weight: 700; line-height: 1.3; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16); }
     .map-nlsc-scope-hint.show { display: flex; }
@@ -968,6 +980,8 @@
       .map-float-fit-btn { right: 64px; bottom: 12px; }
       html.ui-simple .map-float-locate-btn { right: 12px; bottom: 12px; }
       html.ui-simple .map-float-fit-btn { right: 68px; bottom: 12px; }
+      .map-float-heading-btn { right: 116px; bottom: 12px; }
+      html.ui-simple .map-float-heading-btn { right: 124px; bottom: 12px; }
       #mapContainer { height: min(320px, 68vh); }
     }
     .modal-backdrop { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(15, 23, 42, 0.55); z-index: 999; align-items: center; justify-content: center; padding: 12px; }
@@ -4399,7 +4413,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.80</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.81</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
@@ -5055,6 +5069,7 @@
           <button type="button" class="map-fs-parking-btn" data-parking-filter="public" aria-pressed="false">公開</button>
           <button type="button" class="map-fs-parking-btn" data-parking-filter="free" aria-pressed="false">免費</button>
         </div>
+        <button id="mapFloatHeadingBtn" class="map-float-heading-btn" type="button" aria-label="切換 GPS 方向追蹤（藍點＋方向箭頭）" aria-pressed="false" title="開啟／關閉 GPS 方向追蹤（僅旋轉藍點箭頭，底圖不旋轉）"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button>
         <button id="mapFloatFitAllBtn" class="map-float-fit-btn is-empty" type="button" aria-label="縮放至目前標記範圍" title="縮放至目前標記或路線範圍">⤢</button>
         <button id="mapFloatLocateBtn" class="map-float-locate-btn" type="button" aria-label="定位到目前位置（長按切換跟隨移動）" aria-pressed="false" title="點一下：定位到目前位置｜長按或雙擊：切換跟隨移動">◎</button>
       </div>
@@ -6220,7 +6235,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.80';
+  const APP_VERSION = 'v8.81';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -27335,6 +27350,7 @@ ${incomingApiUrl}
       showToast('此瀏覽器不支援持續追蹤定位');
       return;
     }
+    if (typeof stopMapHeadingTracking === 'function' && hdgTrack.active) stopMapHeadingTracking(false);
     isMapFollowMode = true;
     state.mapShowUserLoc = true;
     mapFollowLastPanAt = 0;
@@ -27371,6 +27387,244 @@ ${incomingApiUrl}
       { enableHighAccuracy: true, maximumAge: 3000, timeout: 12000 }
     );
   }
+  // v8.81：GPS 方向追蹤（藍點 + 方向箭頭；底圖不旋轉；雙模式 GPS 航向 / 電子羅盤＋平滑濾波）
+  const hdgTrack = {
+    active: false,
+    watchId: null,
+    marker: null,
+    circle: null,
+    arrowEl: null,
+    wrapEl: null,
+    orientEvt: '',
+    orientHandler: null,
+    hasHeading: false,
+    smoothDeg: null,
+    displayDeg: 0,
+    lastGpsHdgAt: 0,
+    lastPaintAt: 0,
+    didInitialPan: false
+  };
+  function syncMapHeadingBtnUI() {
+    const btn = $('mapFloatHeadingBtn');
+    if (!btn) return;
+    btn.classList.toggle('is-active', hdgTrack.active);
+    btn.setAttribute('aria-pressed', hdgTrack.active ? 'true' : 'false');
+    btn.title = hdgTrack.active
+      ? '方向追蹤中（點一下關閉以省電）'
+      : '開啟／關閉 GPS 方向追蹤（僅旋轉藍點箭頭，底圖不旋轉）';
+  }
+  function normAngle360(deg) {
+    const v = Number(deg) % 360;
+    return v < 0 ? v + 360 : v;
+  }
+  function shortestAngleDelta(fromDeg, toDeg) {
+    return ((toDeg - fromDeg + 540) % 360) - 180;
+  }
+  function getScreenOrientAngle() {
+    try {
+      if (screen && screen.orientation && Number.isFinite(Number(screen.orientation.angle))) {
+        return Number(screen.orientation.angle);
+      }
+      if (typeof window.orientation === 'number') return window.orientation;
+    } catch (e) {}
+    return 0;
+  }
+  function extractCompassHeading(ev) {
+    if (!ev) return null;
+    if (typeof ev.webkitCompassHeading === 'number' && Number.isFinite(ev.webkitCompassHeading)) {
+      return normAngle360(ev.webkitCompassHeading);
+    }
+    if (typeof ev.alpha === 'number' && Number.isFinite(ev.alpha)) {
+      return normAngle360(360 - ev.alpha + getScreenOrientAngle());
+    }
+    return null;
+  }
+  function applyHeadingAngle(rawDeg, sourceAlpha, forceImmediate) {
+    if (!hdgTrack.active || !Number.isFinite(rawDeg)) return;
+    const target = normAngle360(rawDeg);
+    if (hdgTrack.smoothDeg === null) {
+      hdgTrack.smoothDeg = target;
+      hdgTrack.displayDeg = target;
+    } else {
+      const delta = shortestAngleDelta(hdgTrack.smoothDeg, target);
+      if (!forceImmediate && Math.abs(delta) < 1.2) return;
+      const step = forceImmediate ? delta : delta * sourceAlpha;
+      hdgTrack.smoothDeg = normAngle360(hdgTrack.smoothDeg + step);
+      hdgTrack.displayDeg += step;
+    }
+    hdgTrack.hasHeading = true;
+    const now = Date.now();
+    if (!forceImmediate && now - hdgTrack.lastPaintAt < 50) return;
+    hdgTrack.lastPaintAt = now;
+    if (hdgTrack.wrapEl) hdgTrack.wrapEl.classList.add('has-hdg');
+    if (hdgTrack.arrowEl) hdgTrack.arrowEl.style.transform = 'rotate(' + hdgTrack.displayDeg.toFixed(1) + 'deg)';
+  }
+  function ensureHeadingMarker(lat, lng, acc) {
+    if (!leafletMap || typeof L === 'undefined') return;
+    if (!hdgTrack.circle) {
+      hdgTrack.circle = L.circle([lat, lng], {
+        radius: Math.max(5, Math.min(acc || 20, 5000)),
+        color: '#2563eb',
+        weight: 1,
+        opacity: 0.36,
+        fillColor: '#3b82f6',
+        fillOpacity: 0.12,
+        interactive: false
+      }).addTo(leafletMap);
+    } else {
+      hdgTrack.circle.setLatLng([lat, lng]);
+      if (acc > 0 && acc <= 5000) hdgTrack.circle.setRadius(acc);
+    }
+    if (!hdgTrack.marker) {
+      const iconHtml =
+        '<div class="gps-hdg-wrap' + (hdgTrack.hasHeading ? ' has-hdg' : '') + '">' +
+        '<div class="gps-hdg-rot"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">' +
+        '<defs><linearGradient id="gpsHdgGrad" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#2563eb" stop-opacity="0.45"/>' +
+        '<stop offset="100%" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>' +
+        '<path d="M22 22 L10 5 A19 19 0 0 1 34 5 Z" fill="url(#gpsHdgGrad)"/>' +
+        '<path d="M22 4 L17 13 L22 11 L27 13 Z" fill="#2563eb" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>' +
+        '</svg></div>' +
+        '<div class="gps-hdg-dot"></div></div>';
+      const icon = L.divIcon({ className: '', html: iconHtml, iconSize: [44, 44], iconAnchor: [22, 22] });
+      hdgTrack.marker = L.marker([lat, lng], { icon, interactive: false, zIndexOffset: 900 }).addTo(leafletMap);
+      const rootEl = typeof hdgTrack.marker.getElement === 'function' ? hdgTrack.marker.getElement() : null;
+      hdgTrack.wrapEl = rootEl ? rootEl.querySelector('.gps-hdg-wrap') : null;
+      hdgTrack.arrowEl = rootEl ? rootEl.querySelector('.gps-hdg-rot') : null;
+      if (hdgTrack.hasHeading && hdgTrack.arrowEl) {
+        hdgTrack.arrowEl.style.transform = 'rotate(' + hdgTrack.displayDeg.toFixed(1) + 'deg)';
+      }
+    } else {
+      hdgTrack.marker.setLatLng([lat, lng]);
+    }
+  }
+  function attachCompassListener() {
+    if (!hdgTrack.active || hdgTrack.orientHandler) return;
+    const evtName = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+    const handler = ev => {
+      if (!hdgTrack.active) return;
+      if (Date.now() - hdgTrack.lastGpsHdgAt < 2500) return;
+      const deg = extractCompassHeading(ev);
+      if (deg !== null) applyHeadingAngle(deg, 0.2, false);
+    };
+    hdgTrack.orientEvt = evtName;
+    hdgTrack.orientHandler = handler;
+    try { window.addEventListener(evtName, handler, true); } catch (e) { hdgTrack.orientHandler = null; }
+  }
+  function detachCompassListener() {
+    if (hdgTrack.orientHandler && hdgTrack.orientEvt) {
+      try { window.removeEventListener(hdgTrack.orientEvt, hdgTrack.orientHandler, true); } catch (e) {}
+    }
+    hdgTrack.orientHandler = null;
+    hdgTrack.orientEvt = '';
+  }
+  function stopMapHeadingTracking(showNotice) {
+    if (hdgTrack.watchId !== null && typeof navigator !== 'undefined' && navigator.geolocation && typeof navigator.geolocation.clearWatch === 'function') {
+      try { navigator.geolocation.clearWatch(hdgTrack.watchId); } catch (e) {}
+    }
+    hdgTrack.watchId = null;
+    detachCompassListener();
+    if (hdgTrack.marker && leafletMap) {
+      try { leafletMap.removeLayer(hdgTrack.marker); } catch (e) {}
+    }
+    if (hdgTrack.circle && leafletMap) {
+      try { leafletMap.removeLayer(hdgTrack.circle); } catch (e) {}
+    }
+    hdgTrack.marker = null;
+    hdgTrack.circle = null;
+    hdgTrack.wrapEl = null;
+    hdgTrack.arrowEl = null;
+    const wasActive = hdgTrack.active;
+    hdgTrack.active = false;
+    hdgTrack.hasHeading = false;
+    hdgTrack.smoothDeg = null;
+    hdgTrack.displayDeg = 0;
+    hdgTrack.lastGpsHdgAt = 0;
+    hdgTrack.lastPaintAt = 0;
+    hdgTrack.didInitialPan = false;
+    syncMapHeadingBtnUI();
+    if (showNotice && wasActive && typeof showToast === 'function') showToast('已關閉 GPS 方向追蹤');
+  }
+  function startMapHeadingGeolocation() {
+    if (!hdgTrack.active) return;
+    if (typeof navigator === 'undefined' || !navigator.geolocation || typeof navigator.geolocation.watchPosition !== 'function') {
+      stopMapHeadingTracking(false);
+      showToast('此瀏覽器不支援 GPS 定位追蹤');
+      return;
+    }
+    hdgTrack.watchId = navigator.geolocation.watchPosition(
+      pos => {
+        if (!hdgTrack.active) return;
+        const c = pos && pos.coords;
+        if (!c) return;
+        const lat = Number(c.latitude);
+        const lng = Number(c.longitude);
+        const acc = Math.round(Number(c.accuracy) || 0);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        setCurrentRefCoords(lat, lng, acc);
+        if (isMapTabActive() && leafletMap) {
+          ensureHeadingMarker(lat, lng, acc);
+          if (!hdgTrack.didInitialPan) {
+            hdgTrack.didInitialPan = true;
+            try { leafletMap.panTo([lat, lng], { animate: true }); } catch (e) {}
+          }
+        }
+        const spd = Number(c.speed);
+        const hdg = Number(c.heading);
+        if (Number.isFinite(spd) && spd > 1.5 && Number.isFinite(hdg) && hdg >= 0 && hdg <= 360) {
+          hdgTrack.lastGpsHdgAt = Date.now();
+          applyHeadingAngle(hdg, 0.35, false);
+        }
+      },
+      err => {
+        if (!hdgTrack.active) return;
+        if (err && err.code === 1) {
+          stopMapHeadingTracking(false);
+          showToast('⚠️ 未取得定位權限，已關閉方向追蹤');
+        }
+      },
+      { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 }
+    );
+  }
+  function toggleMapHeadingTracking() {
+    if (hdgTrack.active) {
+      stopMapHeadingTracking(true);
+      return;
+    }
+    if (typeof navigator === 'undefined' || !navigator.geolocation || typeof navigator.geolocation.watchPosition !== 'function') {
+      showToast('此瀏覽器不支援 GPS 定位追蹤');
+      return;
+    }
+    if (typeof stopMapFollowMode === 'function' && isMapFollowMode) stopMapFollowMode(false);
+    hdgTrack.active = true;
+    hdgTrack.didInitialPan = false;
+    syncMapHeadingBtnUI();
+    const hasOrient = typeof window.DeviceOrientationEvent !== 'undefined';
+    if (hasOrient && typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+      let reqP;
+      try { reqP = window.DeviceOrientationEvent.requestPermission(); } catch (e) { reqP = Promise.resolve('denied'); }
+      Promise.resolve(reqP).then(state => {
+        if (!hdgTrack.active) return;
+        if (state === 'granted') {
+          attachCompassListener();
+          showToast('🧭 已開啟 GPS 方向追蹤');
+        } else {
+          showToast('📍 已開啟定位藍點（未授權羅盤，移動時仍會顯示 GPS 方向）');
+        }
+      }).catch(() => {
+        if (!hdgTrack.active) return;
+        showToast('📍 已開啟定位藍點（羅盤無法啟用，移動時仍會顯示 GPS 方向）');
+      });
+    } else if (hasOrient) {
+      attachCompassListener();
+      showToast('🧭 已開啟 GPS 方向追蹤');
+    } else {
+      showToast('📍 已開啟定位藍點（裝置無羅盤感測器，移動時顯示 GPS 方向）');
+    }
+    startMapHeadingGeolocation();
+  }
+  onEl('mapFloatHeadingBtn', 'click', () => toggleMapHeadingTracking());
+
   let isMapLocatingUser = false;
   function locateUserOnMap() {
     if (!navigator.geolocation) {
@@ -31106,6 +31360,7 @@ ${incomingApiUrl}
       clearMapZoomingGuard();
       // v8.11：切至背景時確實停止地圖跟隨模式（clearWatch），避免背景持續耗電
       if (typeof stopMapFollowMode === 'function' && isMapFollowMode) stopMapFollowMode(false);
+      if (typeof stopMapHeadingTracking === 'function' && hdgTrack.active) stopMapHeadingTracking(false);
       flushPendingSaveData();
       emergencyPersistPendingIdbToLs();
       if (persistGeoCacheTimer) persistGeoCacheNow();
@@ -32304,6 +32559,7 @@ ${incomingApiUrl}
   window.addEventListener('pagehide', e => {
     // v8.11：離開頁面時確實停止地圖跟隨模式（clearWatch）
     if (typeof stopMapFollowMode === 'function' && isMapFollowMode) stopMapFollowMode(false);
+    if (typeof stopMapHeadingTracking === 'function' && hdgTrack.active) stopMapHeadingTracking(false);
     // v8.56：離開頁面時清理定時器與進行中的維基百科請求
     if (typeof stopRelTimeTick === 'function') stopRelTimeTick();
     if (typeof abortPlaceInfoWikiFetch === 'function') abortPlaceInfoWikiFetch();
