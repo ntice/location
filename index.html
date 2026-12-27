@@ -1,13 +1,17 @@
-<!-- 位置紀錄工作台 v8.82｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.83｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.82</title>
+  <title>位置紀錄工作台 v8.83</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.82" />
+  <meta property="og:title" content="位置紀錄工作台 v8.83" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
+  <meta name="theme-color" id="metaThemeColor" content="#1d4ed8">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231d4ed8'/><path d='M32 10c-9.9 0-18 7.8-18 17.5 0 12.6 18 26.5 18 26.5s18-13.9 18-26.5C50 17.8 41.9 10 32 10z' fill='%23ffffff'/><circle cx='32' cy='27' r='6.5' fill='%23ef4444'/></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231d4ed8'/><path d='M32 10c-9.9 0-18 7.8-18 17.5 0 12.6 18 26.5 18 26.5s18-13.9 18-26.5C50 17.8 41.9 10 32 10z' fill='%23ffffff'/><circle cx='32' cy='27' r='6.5' fill='%23ef4444'/></svg>">
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E4%BD%8D%E7%BD%AE%E7%B4%80%E9%8C%84%E5%B7%A5%E4%BD%9C%E5%8F%B0%22%2C%22short_name%22%3A%22%E4%BD%8D%E7%BD%AE%E5%B7%A5%E4%BD%9C%E5%8F%B0%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f1f5f9%22%2C%22theme_color%22%3A%22%231d4ed8%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'16'%20fill%3D'%25231d4ed8'%2F%3E%3Cpath%20d%3D'M32%2010c-9.9%200-18%207.8-18%2017.5%200%2012.6%2018%2026.5%2018%2026.5s18-13.9%2018-26.5C50%2017.8%2041.9%2010%2032%2010z'%20fill%3D'%2523ffffff'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'27'%20r%3D'6.5'%20fill%3D'%2523ef4444'%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D">
   <script>
     try {
       var _rawSettings = localStorage.getItem('ntice_settings_v1');
@@ -22,6 +26,14 @@
       if (_parsedSettings && _parsedSettings.cloudEnabled === true) {
         document.documentElement.classList.add('cloud-enabled');
       }
+      // v8.83：深色模式 anti-FOUC 預套用（auto / light / dark）
+      var _tm = (_parsedSettings && (_parsedSettings.themeMode === 'dark' || _parsedSettings.themeMode === 'light' || _parsedSettings.themeMode === 'auto')) ? _parsedSettings.themeMode : 'auto';
+      var _isSysDark = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var _effTheme = _tm === 'dark' ? 'dark' : (_tm === 'light' ? 'light' : (_isSysDark ? 'dark' : 'light'));
+      document.documentElement.setAttribute('data-theme', _effTheme);
+      document.documentElement.setAttribute('data-theme-mode', _tm);
+      var _mtc = document.getElementById('metaThemeColor');
+      if (_mtc) _mtc.setAttribute('content', _effTheme === 'dark' ? '#0f172a' : '#1d4ed8');
     } catch (e) {
       document.documentElement.classList.add('ui-simple');
     }
@@ -357,7 +369,7 @@
   }
   @media (max-width: 430px) {
     h1 { font-size: 16.2px; gap: 4px; padding-top: 0; }
-    .ver-badge { font-size: 11px; padding: 0 1px; }
+    .ver-badge { font-size: 11.5px; padding: 0 1px; }
     .count-badge, html.ui-simple .count-badge { font-size: 11.5px; padding: 1px 6px; }
     .version-switch-group { min-height: 40px; height: 40px; padding: 2px 3px 2px 8px; gap: 4px; }
     .mode-status-text { font-size: 12.8px; }
@@ -478,7 +490,7 @@
   .toilet-act-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 3px 9px; border-radius: 7px; font-size: 0.74rem; font-weight: 700; text-decoration: none; border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a; cursor: pointer; }
   .toilet-act-btn.is-primary { background: #0f766e; border-color: #0f766e; color: #ffffff; }
   .toilet-more-btn { display: block; width: 100%; min-height: 34px; padding: 5px 10px; border-radius: 8px; border: 1px dashed #14b8a6; background: #ffffff; color: #0f766e; font-size: 0.76rem; font-weight: 700; cursor: pointer; text-align: center; }
-  .toilet-map-pin { width: 19px; height: 19px; border-radius: 50%; background: #0f766e; border: 1.5px solid #ffffff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28); display: flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; position: relative; transition: transform 0.12s ease; }
+  .toilet-map-pin { width: 20px; height: 20px; border-radius: 50%; background: #0f766e; border: 1.5px solid #ffffff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28); display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; position: relative; transition: transform 0.12s ease; }
   .toilet-map-pin.is-selected { transform: scale(1.28); background: #0d9488; box-shadow: 0 0 0 2.5px rgba(15, 118, 110, 0.34), 0 2px 6px rgba(15, 23, 42, 0.32); }
   .toilet-map-pin.is-diaper::after { content: '👶'; position: absolute; right: -3px; bottom: -3px; width: 10px; height: 10px; border-radius: 50%; background: #ffffff; font-size: 7px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(15,23,42,0.24); }
   .toilet-popup-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; font-size: 12px; }
@@ -519,9 +531,9 @@
   #page-map.is-map-fullscreen #mapContainer { width: 100% !important; height: 100% !important; border: none !important; border-radius: 0 !important; }
   #page-map.is-map-fullscreen .map-float-fs-btn { top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); background: rgba(15, 23, 42, 0.9); color: #ffffff; border-color: rgba(255, 255, 255, 0.4); font-size: 0.8rem; padding: 0 11px; }
   #page-map.is-map-fullscreen .map-float-toilet-center-btn { top: calc(10px + env(safe-area-inset-top, 0px)); }
-  #page-map.is-map-fullscreen .map-float-locate-btn { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
-  #page-map.is-map-fullscreen .map-float-fit-btn { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
-  #page-map.is-map-fullscreen .map-float-heading-btn { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(122px + env(safe-area-inset-bottom, 0px)); }
+  #page-map.is-map-fullscreen .map-float-locate-btn { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(34px + env(safe-area-inset-bottom, 0px)); }
+  #page-map.is-map-fullscreen .map-float-fit-btn { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  #page-map.is-map-fullscreen .map-float-heading-btn { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(138px + env(safe-area-inset-bottom, 0px)); }
   #page-map.is-map-fullscreen .leaflet-top.leaflet-left { top: env(safe-area-inset-top, 0px); left: env(safe-area-inset-left, 0px); }
   #page-map.is-map-fullscreen .leaflet-bottom.leaflet-left { bottom: env(safe-area-inset-bottom, 0px); left: env(safe-area-inset-left, 0px); }
   /* v8.66：公廁模式中心瞄準十字準星（不攔截觸控）與全螢幕迷你篩選條 */
@@ -594,7 +606,7 @@
   .parking-act-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 3px 9px; border-radius: 7px; font-size: 0.74rem; font-weight: 700; text-decoration: none; border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a; cursor: pointer; }
   .parking-act-btn.is-primary { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
   .parking-act-btn.is-rate { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
-  .parking-map-pin { width: 19px; height: 19px; border-radius: 5px; background: #1d4ed8; border: 1.5px solid #ffffff; color: #ffffff; font-size: 10px; font-weight: 900; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28); display: flex; align-items: center; justify-content: center; line-height: 1; position: relative; transition: transform 0.12s ease; }
+  .parking-map-pin { width: 20px; height: 20px; border-radius: 5px; background: #1d4ed8; border: 1.5px solid #ffffff; color: #ffffff; font-size: 11px; font-weight: 900; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28); display: flex; align-items: center; justify-content: center; line-height: 1; position: relative; transition: transform 0.12s ease; }
   .parking-map-pin.is-free { background: #059669; }
   .parking-map-pin.is-paid { background: #d97706; }
   .parking-map-pin.is-private { background: #64748b; }
@@ -879,7 +891,7 @@
     .rt-compare-pin { width: 19px; height: 19px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 0.58rem; border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.32); }
     .rt-compare-pin.is-endpoint { width: 22px; height: 22px; font-size: 0.6rem; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.42); }
     .rt-compare-pin.is-overlap { box-shadow: 0 0 0 3px #fde047, 0 0 0 5px #b45309, 0 3px 9px rgba(15, 23, 42, 0.5); }
-    .rt-compare-overlap-badge { position: absolute; top: -7px; right: -8px; padding: 0 4px; height: 14px; line-height: 14px; border-radius: 999px; background: #b45309; color: #fff; font-size: 9px; font-weight: 900; border: 1.5px solid #fff; white-space: nowrap; pointer-events: none; }
+    .rt-compare-overlap-badge { position: absolute; top: -7px; right: -8px; padding: 0 4px; height: 15px; line-height: 15px; border-radius: 999px; background: #b45309; color: #fff; font-size: 10.5px; font-weight: 900; border: 1.5px solid #fff; white-space: nowrap; pointer-events: none; }
     .rt-compare-pin-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
     .map-route-compare-legend { display: none; margin: 0 0 8px; padding: 8px 9px; border-radius: 10px; background: #f0f9ff; border: 1.5px solid #7dd3fc; gap: 6px; flex-direction: column; }
     .map-route-compare-legend.show { display: flex; }
@@ -937,7 +949,7 @@
     html.ui-simple .map-filter-banner .btn-xs { border-color: #22c55e; color: #166534; min-height: 34px; }
     @media (max-width: 640px) { #mapLocateMeBtn { display: none !important; } }
     .map-canvas-wrap { position: relative; width: 100%; }
-    .map-float-locate-btn { position: absolute; right: 12px; bottom: 16px; z-index: 450; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: rgba(255, 255, 255, 0.96); color: #1d4ed8; font-size: 1.25rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.24); cursor: pointer; padding: 0; line-height: 1; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+    .map-float-locate-btn { position: absolute; right: 12px; bottom: 32px; z-index: 450; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: rgba(255, 255, 255, 0.96); color: #1d4ed8; font-size: 1.25rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.24); cursor: pointer; padding: 0; line-height: 1; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
     .map-float-locate-btn:hover:not(:disabled) { background: #eff6ff; border-color: #60a5fa; }
     .map-float-locate-btn:active:not(:disabled) { transform: scale(0.95); }
     .map-float-locate-btn:disabled { opacity: 0.7; cursor: wait; }
@@ -947,18 +959,18 @@
     html.ui-simple .map-float-locate-btn.is-following { background: #15803d; border-color: #166534; color: #ffffff; }
     html.ui-simple .map-float-locate-btn:hover:not(:disabled) { background: #ecfdf5; }
     /* v8.40：全覽浮動按鈕（疊於定位鈕上方，方便縮放／平移後一鍵還原視野） */
-    .map-float-fit-btn { position: absolute; right: 12px; bottom: 68px; z-index: 450; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: rgba(255, 255, 255, 0.96); color: #0f172a; font-size: 1.15rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22); cursor: pointer; padding: 0; line-height: 1; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: opacity 0.15s ease, transform 0.12s ease; }
+    .map-float-fit-btn { position: absolute; right: 12px; bottom: 84px; z-index: 450; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: rgba(255, 255, 255, 0.96); color: #0f172a; font-size: 1.15rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22); cursor: pointer; padding: 0; line-height: 1; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: opacity 0.15s ease, transform 0.12s ease; }
     .map-float-fit-btn:hover:not(:disabled) { background: #f1f5f9; border-color: #60a5fa; color: #1d4ed8; }
     .map-float-fit-btn:active:not(:disabled) { transform: scale(0.95); }
     .map-float-fit-btn.is-empty { opacity: 0.52; }
-    html.ui-simple .map-float-fit-btn { width: 48px; height: 48px; bottom: 72px; font-size: 1.24rem; color: #166534; border-color: #86efac; }
+    html.ui-simple .map-float-fit-btn { width: 48px; height: 48px; bottom: 88px; font-size: 1.24rem; color: #166534; border-color: #86efac; }
     html.ui-simple .map-float-fit-btn:hover:not(:disabled) { background: #ecfdf5; }
     /* v8.81：GPS 方向追蹤切換鈕與藍點方向箭頭 */
-    .map-float-heading-btn { position: absolute; right: 12px; bottom: 120px; z-index: 450; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: rgba(255, 255, 255, 0.96); color: #0f172a; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22); cursor: pointer; padding: 0; line-height: 1; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease; }
+    .map-float-heading-btn { position: absolute; right: 12px; bottom: 136px; z-index: 450; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: rgba(255, 255, 255, 0.96); color: #0f172a; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22); cursor: pointer; padding: 0; line-height: 1; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease; }
     .map-float-heading-btn:hover:not(:disabled) { background: #eff6ff; border-color: #60a5fa; color: #1d4ed8; }
     .map-float-heading-btn:active:not(:disabled) { transform: scale(0.95); }
     .map-float-heading-btn.is-active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24), 0 3px 10px rgba(15, 23, 42, 0.24); }
-    html.ui-simple .map-float-heading-btn { width: 48px; height: 48px; bottom: 128px; color: #166534; border-color: #86efac; }
+    html.ui-simple .map-float-heading-btn { width: 48px; height: 48px; bottom: 144px; color: #166534; border-color: #86efac; }
     html.ui-simple .map-float-heading-btn.is-active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
     .gps-hdg-wrap { width: 44px; height: 44px; position: relative; pointer-events: none; }
     .gps-hdg-rot { position: absolute; inset: 0; transform-origin: 50% 50%; transition: transform 0.12s linear; will-change: transform; opacity: 0; }
@@ -4403,6 +4415,96 @@
     color: var(--text-subtle, #475569);
     font-weight: 600;
   }
+
+  /* v8.83：開啟地圖 Popup 時自動隱藏中心十字準星，避免遮擋「查費率」等操作鈕 */
+  #page-map.has-popup-open .map-center-crosshair { opacity: 0; visibility: hidden; }
+  /* v8.83：窄螢幕右下角浮動鈕與底圖版權文字留出安全間距 */
+  .leaflet-control-attribution { max-width: calc(100% - 6px); font-size: 10.5px; line-height: 1.3; padding: 1px 5px; }
+  /* v8.83：頂欄主題切換按鈕 */
+  .theme-toggle-btn { min-width: 34px; min-height: 32px; height: 32px; padding: 0 7px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 0.95rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; line-height: 1; }
+  .theme-toggle-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .theme-toggle-btn:active { transform: scale(0.95); }
+  /* v8.83：多點路線分段快捷切換列 */
+  .chained-seg-bar { display: none; flex-wrap: wrap; gap: 4px; width: 100%; margin-top: 4px; }
+  .chained-seg-bar.show { display: flex; }
+  .chained-seg-chip { min-height: 28px; padding: 2px 8px; border-radius: 7px; border: 1px solid #93c5fd; background: #ffffff; color: #1e3a8a; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .chained-seg-chip.is-current { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  /* v8.83：垃圾桶積壓快速清空提示連結按鈕 */
+  .trash-quick-empty-link { margin-left: 6px; padding: 1px 7px; min-height: 24px; border-radius: 6px; border: 1px solid #fca5a5; background: #fef2f2; color: #b91c1c; font-size: 0.78rem; font-weight: 800; cursor: pointer; vertical-align: middle; }
+  /* v8.83：深色模式（自動跟隨系統或手動切換） */
+  html[data-theme="dark"] { color-scheme: dark; --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --border: #334155; --primary-soft: #172554; --primary-border: #3b82f6; }
+  html[data-theme="dark"] body { background: #0f172a; color: #f1f5f9; }
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .modal-card,
+  html[data-theme="dark"] .record-item,
+  html[data-theme="dark"] .parking-item,
+  html[data-theme="dark"] .toilet-card,
+  html[data-theme="dark"] .wx2-card,
+  html[data-theme="dark"] .sheet-item,
+  html[data-theme="dark"] .trash-item,
+  html[data-theme="dark"] .candidate-item { background: #1e293b; border-color: #334155; color: #f1f5f9; }
+  html[data-theme="dark"] .top-bar h1,
+  html[data-theme="dark"] .section-title,
+  html[data-theme="dark"] .record-title,
+  html[data-theme="dark"] .parking-item-name,
+  html[data-theme="dark"] .wx2-modal-title,
+  html[data-theme="dark"] .candidate-name { color: #f8fafc; }
+  html[data-theme="dark"] .help-text,
+  html[data-theme="dark"] .record-addr,
+  html[data-theme="dark"] .parking-item-sub,
+  html[data-theme="dark"] .toilet-item-loc,
+  html[data-theme="dark"] .candidate-addr,
+  html[data-theme="dark"] .mode-status-text { color: #94a3b8; }
+  html[data-theme="dark"] .nav-tabs { background: #1e293b; border-color: #334155; }
+  html[data-theme="dark"] .tab-btn { color: #cbd5e1; }
+  html[data-theme="dark"] .tab-btn.active { background: #0f172a; color: #60a5fa; border-color: #334155; }
+  html[data-theme="dark"] input[type="text"],
+  html[data-theme="dark"] input[type="search"],
+  html[data-theme="dark"] input[type="number"],
+  html[data-theme="dark"] input[type="url"],
+  html[data-theme="dark"] input[type="password"],
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea { background: #0f172a; border-color: #475569; color: #f1f5f9; }
+  html[data-theme="dark"] input::placeholder,
+  html[data-theme="dark"] textarea::placeholder { color: #64748b; }
+  html[data-theme="dark"] .btn-outline,
+  html[data-theme="dark"] .theme-toggle-btn,
+  html[data-theme="dark"] .trash-header-btn,
+  html[data-theme="dark"] .version-switch-group,
+  html[data-theme="dark"] .parking-act-btn,
+  html[data-theme="dark"] .map-popup-btn,
+  html[data-theme="dark"] .chained-seg-chip { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+  html[data-theme="dark"] .version-switch-group { background: #1e293b; border-color: #b45309; }
+  html[data-theme="dark"] .btn-outline:hover,
+  html[data-theme="dark"] .theme-toggle-btn:hover { background: #334155; }
+  html[data-theme="dark"] .btn-primary,
+  html[data-theme="dark"] .map-popup-btn.is-primary,
+  html[data-theme="dark"] .parking-act-btn.is-primary,
+  html[data-theme="dark"] .chained-seg-chip.is-current { background: #2563eb; border-color: #3b82f6; color: #ffffff; }
+  html[data-theme="dark"] .banner-route { background: #172554; border-color: #3b82f6; color: #dbeafe; }
+  html[data-theme="dark"] .banner-danger { background: #450a0a; border-color: #b91c1c; color: #fecaca; }
+  html[data-theme="dark"] .thumb-dock,
+  html[data-theme="dark"] .toast { background: rgba(15, 23, 42, 0.96); border-color: #334155; color: #f8fafc; }
+  html[data-theme="dark"] .map-float-locate-btn,
+  html[data-theme="dark"] .map-float-fit-btn,
+  html[data-theme="dark"] .map-float-heading-btn,
+  html[data-theme="dark"] .map-float-fs-btn { background: rgba(30, 41, 59, 0.95); border-color: #475569; color: #e2e8f0; }
+  html[data-theme="dark"] .leaflet-popup-content-wrapper,
+  html[data-theme="dark"] .leaflet-popup-tip { background: #1e293b; color: #f1f5f9; }
+  html[data-theme="dark"] .map-popup-title { color: #f8fafc; }
+  html[data-theme="dark"] .map-popup-addr { color: #cbd5e1; }
+  html[data-theme="dark"] .leaflet-control-zoom a { background: #1e293b; color: #f1f5f9; border-color: #475569; }
+  html[data-theme="dark"] .leaflet-control-attribution { background: rgba(15, 23, 42, 0.82); color: #cbd5e1; }
+  html[data-theme="dark"] .leaflet-control-attribution a { color: #93c5fd; }
+  html[data-theme="dark"] .leaflet-tile-pane,
+  html[data-theme="dark"] .maplibregl-canvas { filter: brightness(0.84) contrast(1.06) saturate(0.92); }
+  html[data-theme="dark"] .parking-fare-row { background: #451a03; color: #fde68a; border-color: #92400e; }
+  html[data-theme="dark"] .parking-badge { background: #334155; color: #e2e8f0; }
+  html[data-theme="dark"] .parking-badge.is-paid { background: #78350f; color: #fde68a; }
+  html[data-theme="dark"] .parking-badge.is-free { background: #14532d; color: #bbf7d0; }
+  html[data-theme="dark"] .trash-quick-empty-link { background: #450a0a; border-color: #dc2626; color: #fecaca; }
+  html[data-theme="dark"] .wx2-rec-btn.is-in-wx { background: #422006; border-color: #d97706; color: #fde68a; }
+
   .pi-foot .btn-outline {
     min-height: 36px;
     padding: 6px 14px;
@@ -4413,8 +4515,9 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.82</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.83</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
+      <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="切換深淺色外觀" title="外觀模式：跟隨系統（點此切換）">🌓</button>
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
         <span id="currentModeLabel" class="mode-status-text is-simple">目前：簡易版</span>
         <button id="toggleSimpleModeBtn" class="btn-outline btn-xs" type="button" aria-pressed="true" title="目前為簡易版，點此切換為專業版介面">⇄ 切換</button>
@@ -4434,6 +4537,7 @@
       <button id="chainedRouteNextBtn" class="btn-primary btn-xs" type="button">▶️ 開下一段</button>
       <button id="chainedRouteDismissBtn" class="btn-outline btn-xs" type="button">✕ 結束</button>
     </span>
+    <div id="chainedRouteSegBar" class="chained-seg-bar" aria-label="多點路線分段切換"></div>
   </div>
   <div class="nav-tabs" role="tablist">
     <button class="tab-btn active" type="button" data-page="page-record"><span class="tab-ico" aria-hidden="true">📍</span><span class="tab-txt">記位置</span></button>
@@ -5522,8 +5626,8 @@
   </div>
 </div>
 <div id="mobileThumbDock" class="mobile-thumb-dock" aria-label="單手快捷操作列">
-  <button id="thumbDockRecordBtn" class="btn-primary" type="button">📍 記這位置</button>
-  <button id="thumbDockParkBtn" class="btn-outline" type="button" style="border-color:#4ade80; background:#ecfdf5; color:#14532d;">🅿️ 記停車位</button>
+  <button id="thumbDockRecordBtn" class="btn-primary" type="button">⚡ 一鍵定位</button>
+  <button id="thumbDockParkBtn" class="btn-outline" type="button" style="border-color:#4ade80; background:#ecfdf5; color:#14532d;">🅿️ 記停車</button>
   <button id="thumbDockTogglePageBtn" class="btn-outline" type="button">📋 已儲存紀錄</button>
 </div>
 <!-- 批次改日期視窗 -->
@@ -6189,12 +6293,25 @@
     </div>
   </div>
 </div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <script>
 (function() {
   // =========================================================================
   // =========================================================================
   const DATA_API_URL = "";
+  // v8.83：輕量錯誤紀錄（僅保留最近 20 筆供除錯排查，不跳出擾人 UI）
+  function reportSoftError(scope, err) {
+    try {
+      const msg = err && (err.message || String(err)) || 'unknown';
+      const rec = { t: Date.now(), scope: String(scope || ''), msg: String(msg).slice(0, 160) };
+      if (!Array.isArray(window.__nticeSoftErrors)) window.__nticeSoftErrors = [];
+      window.__nticeSoftErrors.push(rec);
+      if (window.__nticeSoftErrors.length > 20) window.__nticeSoftErrors.shift();
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+        console.warn('[ntice:' + rec.scope + ']', rec.msg);
+      }
+    } catch (_) {}
+  }
   async function fetchWithTimeout(url, options, timeoutMs) {
     const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : 15000;
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -6235,7 +6352,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.82';
+  const APP_VERSION = 'v8.83';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -6470,6 +6587,7 @@
       const parsed = JSON.parse(raw);
       return parsed !== null && parsed !== undefined ? parsed : fallbackVal;
     } catch (e) {
+      reportSoftError('storage.parse:' + String(key || ''), e);
       return fallbackVal;
     }
   }
@@ -7529,7 +7647,7 @@
     syncThumbDockVisibility(pageId);
     const thumbToggleBtn = $('thumbDockTogglePageBtn');
     if (thumbToggleBtn) {
-      thumbToggleBtn.textContent = pageId === 'page-list' ? '📍 記位置' : '📋 已儲存紀錄';
+      thumbToggleBtn.textContent = pageId === 'page-list' ? '✍️ 手動輸入' : '📋 已儲存紀錄';
       thumbToggleBtn.setAttribute('data-target-page', pageId === 'page-list' ? 'page-record' : 'page-list');
     }
     syncFloatingListControls();
@@ -10246,7 +10364,7 @@
   }
   function loadSettings() {
     // v8.13：新增 cloudEnabled（預設 false，共編資料於工具設定開啟後才顯示）
-    const d = { lastBackupMs: 0, baselineMs: 0, changes: 0, snoozeUntil: 0, navLaunchMode: 'auto', uiTextScale: 'normal', simpleMode: true, autoCollapseSearchAfterSave: true, autoFetchGpsOnBoot: true, cloudEnabled: false, proPageSize: PRO_PAGE_SIZE, mapTileMode: 'nlsc_emap', externalApiUrl: '', externalApiToken: '', compactRecordView: true, compactCloudView: true, compactDefaultV793Applied: false, favSortMode: 'custom' };
+    const d = { lastBackupMs: 0, baselineMs: 0, changes: 0, snoozeUntil: 0, navLaunchMode: 'auto', uiTextScale: 'normal', themeMode: 'auto', simpleMode: true, autoCollapseSearchAfterSave: true, autoFetchGpsOnBoot: true, cloudEnabled: false, proPageSize: PRO_PAGE_SIZE, mapTileMode: 'nlsc_emap', externalApiUrl: '', externalApiToken: '', compactRecordView: true, compactCloudView: true, compactDefaultV793Applied: false, favSortMode: 'custom' };
     const o = safeJsonStorageGet(SETTINGS_KEY, {});
     if (o && typeof o === 'object') {
       ['lastBackupMs', 'baselineMs', 'changes', 'snoozeUntil'].forEach(k => {
@@ -10254,6 +10372,7 @@
       });
       if (o.navLaunchMode === 'auto' || o.navLaunchMode === 'scheme' || o.navLaunchMode === 'web') d.navLaunchMode = o.navLaunchMode;
       if (o.uiTextScale === 'normal' || o.uiTextScale === 'large') d.uiTextScale = o.uiTextScale;
+      if (o.themeMode === 'auto' || o.themeMode === 'light' || o.themeMode === 'dark') d.themeMode = o.themeMode;
       if (typeof o.simpleMode === 'boolean') d.simpleMode = o.simpleMode;
       if (typeof o.autoCollapseSearchAfterSave === 'boolean') d.autoCollapseSearchAfterSave = o.autoCollapseSearchAfterSave;
       if (typeof o.autoFetchGpsOnBoot === 'boolean') d.autoFetchGpsOnBoot = o.autoFetchGpsOnBoot;
@@ -12035,6 +12154,8 @@
         totalEnd: Math.max(2, parseInt(raw.totalEnd, 10) || raw.remainingStops.length),
         segStart: Math.max(1, parseInt(raw.segStart, 10) || 1),
         segEnd: Math.max(1, parseInt(raw.segEnd, 10) || 10),
+        segNo: Math.max(1, parseInt(raw.segNo, 10) || 1),
+        allStops: Array.isArray(raw.allStops) ? raw.allStops.slice(0, 60) : null,
         savedAt: Number(raw.savedAt) || Date.now()
       };
     } catch (e) {
@@ -12050,27 +12171,21 @@
     } catch (e) {}
     syncChainedRouteBanner();
   }
-  function syncChainedRouteBanner() {
-    const banner = $('chainedRouteBanner');
-    const textEl = $('chainedRouteText');
-    const nextBtn = $('chainedRouteNextBtn');
-    if (!banner || !textEl || !nextBtn) return;
-    const ch = state.chainedRoute;
-    if (!ch || !Array.isArray(ch.remainingStops) || ch.remainingStops.length < 2) {
-      banner.classList.remove('show');
-      return;
+  // v8.83：多點路線依 Google Maps 上限（10 站）自動切段，前段終點作為後段起點銜接
+  function splitRouteStopsIntoSegments(allStops, maxPerSeg) {
+    const stops = Array.isArray(allStops) ? allStops : [];
+    const cap = Math.max(2, Number(maxPerSeg) || 10);
+    const step = cap - 1;
+    const segs = [];
+    for (let i = 0; i < stops.length - 1; i += step) {
+      const chunk = stops.slice(i, i + cap);
+      if (chunk.length < 2) break;
+      segs.push({ idx: segs.length, startNum: i + 1, endNum: i + chunk.length, stops: chunk });
+      if (i + cap >= stops.length) break;
     }
-    textEl.textContent = `🗺️ 多點路線接力中（已開第 ${ch.segStart}～${ch.segEnd} 站，剩餘第 ${ch.nextStart}～${ch.totalEnd} 站）`;
-    nextBtn.textContent = `▶️ 開第 ${ch.nextStart}～${ch.totalEnd} 站`;
-    banner.classList.add('show');
+    return segs;
   }
-  function launchGoogleRouteByStops(stops, navOpts) {
-    if (stops.length < 2) { showToast('需要至少 2 個有座標或地址的地點'); return; }
-    const startIdx = (navOpts && navOpts.startOffset) || 1;
-    const useStops = stops.slice(0, 10);
-    const hasRemaining = stops.length > 10;
-    const remainingStops = hasRemaining ? stops.slice(9) : null;
-    // Google Maps Directions URL 規範：多點中繼站必須以未編碼的管線符號 '|' 分隔，座標保留逗號，地址文字排除管線符號並進行 URL 編碼
+  function buildGoogleRouteUrlForStops(useStops) {
     const fmtStop = s => {
       if (s.lat && s.lng) return `${s.lat},${s.lng}`;
       const cleanText = String(s.query || '').replace(/\|/g, ' ').trim();
@@ -12079,7 +12194,71 @@
     const origin = fmtStop(useStops[0]);
     const dest = fmtStop(useStops[useStops.length - 1]);
     const wp = useStops.slice(1, -1).map(fmtStop).join('|');
-    const url = buildGoogleMapsDirUrl({ origin, destination: dest, waypoints: wp, preEncoded: true, travelmode: 'driving' });
+    return buildGoogleMapsDirUrl({ origin, destination: dest, waypoints: wp, preEncoded: true, travelmode: 'driving' });
+  }
+  function syncChainedRouteBanner() {
+    const banner = $('chainedRouteBanner');
+    const textEl = $('chainedRouteText');
+    const nextBtn = $('chainedRouteNextBtn');
+    const segBar = $('chainedRouteSegBar');
+    if (!banner || !textEl || !nextBtn) return;
+    const ch = state.chainedRoute;
+    if (!ch || !Array.isArray(ch.remainingStops) || ch.remainingStops.length < 2) {
+      banner.classList.remove('show');
+      if (segBar) { segBar.classList.remove('show'); segBar.innerHTML = ''; }
+      return;
+    }
+    const segCount = (Array.isArray(ch.allStops) && ch.allStops.length > 10)
+      ? splitRouteStopsIntoSegments(ch.allStops, 10)
+      : null;
+    const curSegNo = ch.segNo || Math.max(1, Math.ceil(ch.segStart / 9));
+    const totalSegs = segCount ? segCount.length : Math.max(curSegNo + 1, Math.ceil((ch.totalEnd - 1) / 9));
+    textEl.textContent = `🗺️ 多點路線自動分段（第 ${curSegNo}/${totalSegs} 段：第 ${ch.segStart}～${ch.segEnd} 站，共 ${ch.totalEnd} 站）`;
+    nextBtn.textContent = `▶️ 下一段（${ch.nextStart}～${Math.min(ch.nextStart + 9, ch.totalEnd)} 站）`;
+    if (segBar) {
+      if (segCount && segCount.length >= 2) {
+        segBar.innerHTML = segCount.map(seg => {
+          const isCur = (seg.idx + 1) === curSegNo;
+          return `<button type="button" class="chained-seg-chip${isCur ? ' is-current' : ''}" data-seg-idx="${seg.idx}">第 ${seg.idx + 1} 段 (${seg.startNum}-${seg.endNum})</button>`;
+        }).join('');
+        segBar.classList.add('show');
+        segBar.querySelectorAll('button[data-seg-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-seg-idx'), 10);
+            const target = segCount[idx];
+            if (!target) return;
+            openExternalUrl(buildGoogleRouteUrlForStops(target.stops), { fallbackLabel: `🗺️ 第 ${idx + 1} 段路線已就緒` });
+            const hasMore = idx + 1 < segCount.length;
+            if (hasMore) {
+              const nextSeg = segCount[idx + 1];
+              saveChainedRouteState({
+                allStops: ch.allStops,
+                remainingStops: ch.allStops.slice(nextSeg.startNum - 1),
+                nextStart: nextSeg.startNum,
+                totalEnd: ch.allStops.length,
+                segStart: target.startNum,
+                segEnd: target.endNum,
+                segNo: idx + 1
+              });
+              syncChainedRouteBanner();
+            }
+          });
+        });
+      } else {
+        segBar.classList.remove('show');
+        segBar.innerHTML = '';
+      }
+    }
+    banner.classList.add('show');
+  }
+  function launchGoogleRouteByStops(stops, navOpts) {
+    if (stops.length < 2) { showToast('需要至少 2 個有座標或地址的地點'); return; }
+    const startIdx = (navOpts && navOpts.startOffset) || 1;
+    const allStops = (navOpts && Array.isArray(navOpts.allStops) && navOpts.allStops.length >= stops.length) ? navOpts.allStops : stops.slice();
+    const useStops = stops.slice(0, 10);
+    const hasRemaining = stops.length > 10;
+    const remainingStops = hasRemaining ? stops.slice(9) : null;
+    const url = buildGoogleRouteUrlForStops(useStops);
     openExternalUrl(url, {
       fromAsync: !!(navOpts && navOpts.fromAsync) && !hasRemaining,
       fallbackLabel: '🗺️ Google 多點路線已就緒'
@@ -12087,13 +12266,14 @@
     if (hasRemaining) {
       const nextStart = startIdx + 9;
       const totalEnd = startIdx + stops.length - 1;
-      saveChainedRouteState({ remainingStops, nextStart, totalEnd, segStart: startIdx, segEnd: startIdx + 9 });
+      const curSegNo = Math.max(1, Math.ceil(startIdx / 9));
+      saveChainedRouteState({ allStops, remainingStops, nextStart, totalEnd, segStart: startIdx, segEnd: startIdx + 9, segNo: curSegNo });
       syncChainedRouteBanner();
       setTimeout(() => {
         showToast(
-          `⚠️ Google 地圖單次上限 10 站，已帶入第 ${startIdx}～${startIdx + 9} 站`,
-          `▶️ 開第 ${nextStart}～${totalEnd} 站`,
-          () => launchGoogleRouteByStops(remainingStops, { startOffset: nextStart }),
+          `⚠️ Google 地圖單次上限 10 站，已自動分段（目前第 ${startIdx}～${startIdx + 9} 站）`,
+          `▶️ 開下一段`,
+          () => launchGoogleRouteByStops(remainingStops, { startOffset: nextStart, allStops }),
           10000
         );
       }, 180);
@@ -12940,6 +13120,35 @@
     ['haiduan township', '海端鄉'], ['yanping township', '延平鄉'], ['jinfeng township', '金峰鄉'],
     ['daren township', '達仁鄉'], ['wuqiu township', '烏坵鄉'], ['juguang township', '莒光鄉']
   ];
+  // v8.83：由 EN_TW_ADMIN_MAP 自動衍生純行政區英文欄位對照（如 Zhonghe→中和區、Neihu→內湖區、Linkou→林口區）
+  const EN_TW_BARE_ADMIN_LOOKUP = (() => {
+    const map = Object.create(null);
+    const ambiguous = new Set(['east', 'west', 'south', 'north', 'central', 'west central']);
+    EN_TW_ADMIN_MAP.forEach(([en, zh]) => {
+      const bare = String(en || '').toLowerCase().replace(/\s+(?:district|township|city|county)$/i, '').trim();
+      if (!bare || ambiguous.has(bare)) return;
+      if (!map[bare]) map[bare] = zh;
+      const compact = bare.replace(/['’\-\s]+/g, '');
+      if (compact && !map[compact]) map[compact] = zh;
+    });
+    Object.assign(map, {
+      east: '東區', west: '西區', south: '南區', north: '北區', central: '中區',
+      'west central': '中西區', peitou: '北投區', chungho: '中和區', yungho: '永和區',
+      shihlin: '士林區', danshui: '淡水區', panchiao: '板橋區', hsintien: '新店區',
+      hsinchuang: '新莊區', hsichih: '汐止區', hsinyi: '信義區', taan: '大安區',
+      linkou: '林口區', neihu: '內湖區', zhonghe: '中和區', beitou: '北投區'
+    });
+    return map;
+  })();
+  function translateBareTwAdminField(raw) {
+    const s = String(raw || '').trim();
+    if (!s || !/[A-Za-z]/.test(s)) return s;
+    const tr = translateEnTwAdminText(s, true);
+    if (!/[A-Za-z]/.test(tr)) return normalizeTwTaiVariant(toTraditionalZhTw(tr));
+    const key = s.toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ').trim();
+    const compact = key.replace(/['\-\s]+/g, '');
+    return EN_TW_BARE_ADMIN_LOOKUP[key] || EN_TW_BARE_ADMIN_LOOKUP[compact] || tr;
+  }
   const EN_TW_BARE_CITIES = [
     ['taipei', '台北市'], ['new taipei', '新北市'], ['taoyuan', '桃園市'], ['taichung', '台中市'],
     ['tainan', '台南市'], ['kaohsiung', '高雄市'], ['keelung', '基隆市'],
@@ -12950,6 +13159,7 @@
   ];
   const EN_TW_ROAD_STEM_MAP = {
     xinyi: '信義', hsinyi: '信義',
+    nanhua: '南華', zhuzihu: '竹子湖', chenggong: '成功', wenhua: '文化', jinhua: '金華',
     zhongxiao: '忠孝', chunghsiao: '忠孝', 'chung hsiao': '忠孝',
     renai: '仁愛', "ren'ai": '仁愛', jenai: '仁愛', "jen'ai": '仁愛',
     heping: '和平', hoping: '和平',
@@ -14002,10 +14212,10 @@
     const lon = Number(coords[0]);
     const lat = Number(coords[1]);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-    const rawCity = toTraditionalZhTw(translateEnTwAdminText(props.city || '', true));
-    const rawCounty = toTraditionalZhTw(translateEnTwAdminText(props.county || '', true));
-    const rawDistrict = toTraditionalZhTw(translateEnTwAdminText(props.district || '', true));
-    const rawLocality = toTraditionalZhTw(translateEnTwAdminText(props.locality || '', true));
+    const rawCity = normalizeTwTaiVariant(toTraditionalZhTw(translateBareTwAdminField(props.city || '')));
+    const rawCounty = normalizeTwTaiVariant(toTraditionalZhTw(translateBareTwAdminField(props.county || '')));
+    const rawDistrict = normalizeTwTaiVariant(toTraditionalZhTw(translateBareTwAdminField(props.district || '')));
+    const rawLocality = normalizeTwTaiVariant(toTraditionalZhTw(translateBareTwAdminField(props.locality || '')));
     let city = '';
     let town = '';
     let suburb = '';
@@ -14177,10 +14387,10 @@
     const lon = Number(loc.x);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
     const attrs = (c && c.attributes) || {};
-    const rawRegion = toTraditionalZhTw(translateEnTwAdminText(attrs.Region || '', true));
-    const rawSubregion = toTraditionalZhTw(translateEnTwAdminText(attrs.Subregion || '', true));
-    const rawCityField = toTraditionalZhTw(translateEnTwAdminText(attrs.City || '', true));
-    const rawDistrict = toTraditionalZhTw(translateEnTwAdminText(attrs.District || '', true));
+    const rawRegion = normalizeTwTaiVariant(toTraditionalZhTw(translateBareTwAdminField(attrs.Region || '')));
+    const rawSubregion = normalizeTwTaiVariant(toTraditionalZhTw(translateBareTwAdminField(attrs.Subregion || '')));
+    const rawCityField = normalizeTwTaiVariant(toTraditionalZhTw(translateBareTwAdminField(attrs.City || '')));
+    const rawDistrict = normalizeTwTaiVariant(toTraditionalZhTw(translateBareTwAdminField(attrs.District || '')));
     const city = (/[縣市]$/.test(rawRegion) ? rawRegion : '')
       || (/[縣市]$/.test(rawSubregion) ? rawSubregion : '')
       || (/[縣市]$/.test(rawCityField) ? rawCityField : '')
@@ -14282,7 +14492,7 @@
       const data = await res.json();
       const cands = (data && Array.isArray(data.candidates)) ? data.candidates : [];
       const mapped = cands.map(mapArcGisCandidateToRawItem).filter(Boolean);
-      const fixTargets = mapped.filter(it => isLikelyInTaiwanCoords(it.lat, it.lon) && hasLatinAddressGarbage(formatTwAddress(it.address, it.display_name))).slice(0, 2);
+      const fixTargets = mapped.filter(it => isLikelyInTaiwanCoords(it.lat, it.lon) && hasLatinAddressGarbage(formatTwAddress(it.address, it.display_name))).slice(0, 6);
       if (fixTargets.length && !(signal && signal.aborted)) {
         await Promise.all(fixTargets.map(async it => {
           const pureZh = await fetchPureZhTwAddressByCoords(it.lat, it.lon, signal, 3200);
@@ -15730,7 +15940,7 @@
     const addr = (rawItem && rawItem.address) || {};
     const cityNorm = normalizeTwHomographs(addr.city || addr.county || '').trim();
     const rawDistricts = [addr.town, addr.city_district, addr.district, addr.suburb]
-      .map(s => normalizeTwHomographs(s).trim())
+      .map(s => normalizeTwHomographs(translateBareTwAdminField(s)).trim())
       .filter(s => s && s !== cityNorm);
     if (parsedAddr) {
       let cleanForDist = normalizeTwHomographs(parsedAddr).replace(/^\d{3,6}\s*/, '').replace(/^(?:台灣|臺灣)/, '');
@@ -15744,7 +15954,7 @@
     }
     // 優先選取真正的「鄉鎮市區」行政區，找不到才退而使用村里鄰
     let district = rawDistricts.find(d => /[鄉鎮市區]$/.test(d)) || rawDistricts[0] || '';
-    let road = normalizeTwHomographs(addr.road || addr.pedestrian || addr.neighbourhood || '').trim();
+    let road = normalizeTwHomographs(translateEnTwRoadFragment(addr.road || addr.pedestrian || addr.neighbourhood || '')).trim();
     if (road && !/[路街道段巷弄]$/.test(road) && /[村里]$/.test(district) && district.startsWith(road)) {
       road = '';
     }
@@ -16799,6 +17009,34 @@
         }
       }
       if (timer) { clearTimeout(timer); timer = null; }
+      // v8.83：排名後統一把所有來源（ArcGIS / Photon / Nominatim）仍夾雜英文拼音的台灣結果反查純繁體中文門牌
+      const latinHits = rankedItems.slice(0, 12).filter(m => {
+        if (!m || !isLikelyInTaiwanCoords(m.lat, m.lng)) return false;
+        const addrCand = m.parsedAddr || (m.raw && m.raw.display_name) || '';
+        const townCand = (m.raw && m.raw.address && (m.raw.address.town || m.raw.address.suburb || m.raw.address.road)) || '';
+        return hasLatinAddressGarbage(addrCand) || hasLatinAddressGarbage(townCand);
+      });
+      if (latinHits.length && !(sig && sig.aborted) && !isWeakNetworkHint()) {
+        const conc = 4;
+        for (let i = 0; i < latinHits.length; i += conc) {
+          if (sig && sig.aborted) break;
+          await Promise.all(latinHits.slice(i, i + conc).map(async m => {
+            try {
+              const pureZh = await fetchPureZhTwAddressByCoords(m.lat, m.lng, sig, 3200);
+              if (pureZh) {
+                m.parsedAddr = pureZh;
+                if (m.raw) {
+                  m.raw.display_name = pureZh;
+                  m.raw.parsedAddr = pureZh;
+                  if (m.raw.address) {
+                    ['city', 'county', 'town', 'city_district', 'district', 'suburb', 'village', 'neighbourhood', 'road', 'house_number'].forEach(k => { m.raw.address[k] = ''; });
+                  }
+                }
+              }
+            } catch (e) { reportSoftError('search.zhFix', e); }
+          }));
+        }
+      }
       const finalDistRef = getSearchDistanceRefCoords();
       const finalizedItems = finalizeEnrichedPlaceCandidates(rankedItems, rawQ, finalDistRef);
       const cleanQ = stripTrailingTwPostcode(rawQ);
@@ -17789,11 +18027,11 @@
     const tdPark = $('thumbDockParkBtn');
     if (tdRec) {
       tdRec.disabled = disabled;
-      tdRec.textContent = disabled ? busyText : '📍 記這位置';
+      tdRec.textContent = disabled ? busyText : '⚡ 一鍵定位';
     }
     if (tdPark) {
       tdPark.disabled = disabled;
-      tdPark.textContent = disabled ? '⏳ 定位中' : '🅿️ 記停車位';
+      tdPark.textContent = disabled ? '⏳ 定位中' : '🅿️ 記停車';
     }
     const sRec = $('simpleRecordHereBtn');
     const sPark = $('simpleRecordParkBtn');
@@ -20169,6 +20407,16 @@
         mapLayerGroup = L.layerGroup().addTo(leafletMap);
         if (typeof ensureToiletLayer === 'function') ensureToiletLayer();
         leafletMap.on('dragstart', () => { mapUserMovedDuringUpdate = true; });
+        leafletMap.on('popupopen', () => {
+          const pm = $('page-map');
+          if (pm) pm.classList.add('has-popup-open');
+        });
+        leafletMap.on('popupclose', () => {
+          const pm = $('page-map');
+          if (pm && !document.querySelector('#mapContainer .leaflet-popup')) {
+            pm.classList.remove('has-popup-open');
+          }
+        });
         leafletMap.on('zoomstart', () => {
           markMapZoomingStart();
           if (!mapProgrammaticViewport) mapUserMovedDuringUpdate = true;
@@ -23098,9 +23346,18 @@
     syncTrashBtnBadge();
     const total = state.trash.length;
     if (hint) {
-      hint.textContent = total > 0
-        ? `保留 ${TRASH_RETENTION_DAYS} 天（上限 ${TRASH_MAX_ITEMS} 筆）· 點列展開完整地址`
-        : `已刪除紀錄保留 ${TRASH_RETENTION_DAYS} 天（上限 ${TRASH_MAX_ITEMS} 筆）`;
+      const activeCount = Array.isArray(state.locations) ? state.locations.filter(x => x && !x.deleted).length : 0;
+      const isBacklogged = total >= 10 && total > activeCount * 2;
+      if (total > 0) {
+        hint.innerHTML = `保留 ${TRASH_RETENTION_DAYS} 天（上限 ${TRASH_MAX_ITEMS} 筆）· 點列展開完整地址`
+          + (isBacklogged ? `<button type="button" id="trashQuickEmptyHintBtn" class="trash-quick-empty-link">🔥 垃圾桶較多（${total} 筆），一鍵清空</button>` : '');
+        const qb = $('trashQuickEmptyHintBtn');
+        if (qb && emptyAllBtn) {
+          qb.addEventListener('click', () => { emptyAllBtn.click(); });
+        }
+      } else {
+        hint.textContent = `已刪除紀錄保留 ${TRASH_RETENTION_DAYS} 天（上限 ${TRASH_MAX_ITEMS} 筆）`;
+      }
     }
     if (searchWrap) searchWrap.style.display = total >= 3 ? 'block' : 'none';
     if (batchBar) batchBar.style.display = total > 0 ? 'flex' : 'none';
@@ -30925,12 +31182,56 @@ ${incomingApiUrl}
       clearChainedRouteState();
       return;
     }
-    launchGoogleRouteByStops(ch.remainingStops, { startOffset: ch.nextStart });
+    launchGoogleRouteByStops(ch.remainingStops, { startOffset: ch.nextStart, allStops: ch.allStops });
   });
   onEl('chainedRouteDismissBtn', 'click', () => {
     clearChainedRouteState();
     showToast('已結束接力導航提示');
   });
+  // v8.83：深色／淺色／跟隨系統外觀切換
+  function resolveEffectiveTheme(mode) {
+    const m = (mode === 'dark' || mode === 'light' || mode === 'auto') ? mode : 'auto';
+    if (m === 'dark' || m === 'light') return m;
+    try {
+      return (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    } catch (e) {
+      return 'light';
+    }
+  }
+  function applyThemeMode(mode, shouldPersist) {
+    const m = (mode === 'dark' || mode === 'light' || mode === 'auto') ? mode : 'auto';
+    const eff = resolveEffectiveTheme(m);
+    if (settings) settings.themeMode = m;
+    document.documentElement.setAttribute('data-theme', eff);
+    document.documentElement.setAttribute('data-theme-mode', m);
+    const metaTc = $('metaThemeColor');
+    if (metaTc) metaTc.setAttribute('content', eff === 'dark' ? '#0f172a' : '#1d4ed8');
+    const btn = $('themeToggleBtn');
+    if (btn) {
+      btn.textContent = m === 'dark' ? '🌙' : (m === 'light' ? '☀️' : '🌓');
+      const lbl = m === 'dark' ? '深色模式' : (m === 'light' ? '淺色模式' : '跟隨系統');
+      btn.setAttribute('title', '外觀模式：' + lbl + '（點此切換）');
+      btn.setAttribute('aria-label', '切換深淺色外觀，目前為' + lbl);
+    }
+    if (shouldPersist && typeof saveSettings === 'function') {
+      try { saveSettings(); } catch (e) { reportSoftError('theme.save', e); }
+    }
+  }
+  applyThemeMode((settings && settings.themeMode) || 'auto', false);
+  onEl('themeToggleBtn', 'click', () => {
+    const cur = (settings && settings.themeMode) || 'auto';
+    const next = cur === 'auto' ? 'dark' : (cur === 'dark' ? 'light' : 'auto');
+    applyThemeMode(next, true);
+    showToast(next === 'dark' ? '🌙 外觀：深色模式' : (next === 'light' ? '☀️ 外觀：淺色模式' : '🌓 外觀：跟隨系統'));
+  });
+  try {
+    if (typeof window.matchMedia === 'function') {
+      const _mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+      const _onSysTheme = () => { if (((settings && settings.themeMode) || 'auto') === 'auto') applyThemeMode('auto', false); };
+      if (typeof _mqDark.addEventListener === 'function') _mqDark.addEventListener('change', _onSysTheme);
+      else if (typeof _mqDark.addListener === 'function') _mqDark.addListener(_onSysTheme);
+    }
+  } catch (e) { reportSoftError('theme.mq', e); }
   // 分類與樣式管理視窗
   $('openTagStyleBtn').addEventListener('click', openTagStyleModal);
   $('styleTagSelect').addEventListener('change', e => loadStyleFormForTag(e.target.value));
@@ -37257,8 +37558,10 @@ ${incomingApiUrl}
     if (ref) out.sort((a, b) => a.dist - b.dist);
     return out;
   }
-  function buildParkingBadgesHtml(it) {
-    let h = '<span class="parking-badge">' + esc(it.pTypeLabel) + '</span>';
+  function buildParkingBadgesHtml(it, skipGenericType) {
+    const typeLbl = String(it && it.pTypeLabel || '').trim();
+    const isRedundant = !!(skipGenericType && typeLbl && typeLbl === String(it && it.name || '').trim());
+    let h = (typeLbl && !isRedundant) ? ('<span class="parking-badge">' + esc(typeLbl) + '</span>') : '';
     if (it.fee === 'free') h += '<span class="parking-badge is-free">免費</span>';
     else if (it.fee === 'paid') h += '<span class="parking-badge is-paid">收費</span>';
     if (it.capacity > 0) h += '<span class="parking-badge is-cap">約 ' + it.capacity + ' 格</span>';
@@ -37287,7 +37590,7 @@ ${incomingApiUrl}
       const popupHtml =
         '<div class="map-popup-box">' +
         '<b class="map-popup-title">🅿️ ' + esc(p.name) + '</b>' +
-        '<div class="toilet-popup-tags">' + buildParkingBadgesHtml(p) + '</div>' +
+        (function() { const b = buildParkingBadgesHtml(p, true); return b ? ('<div class="toilet-popup-tags">' + b + '</div>') : ''; })() +
         (p.fare ? '<span class="map-popup-addr" style="color:#92400e;font-weight:700;">💰 ' + esc(p.fare) + '</span>' : '') +
         (distStr ? '<span class="map-popup-addr">📏 ' + esc(parkingRefLabel || '距離') + '：約 ' + esc(distStr) + '</span>' : '') +
         (p.payment ? '<span class="map-popup-addr">💳 ' + esc(p.payment) + '</span>' : '') +
@@ -37338,7 +37641,7 @@ ${incomingApiUrl}
           '<span class="parking-item-name">' + esc(p.name) + '</span>' +
           '<span class="parking-item-dist">' + esc(distStr) + '</span>' +
           '</div>' +
-          '<div class="parking-item-meta">' + buildParkingBadgesHtml(p) + '</div>' +
+          (function() { const b = buildParkingBadgesHtml(p, true); return b ? ('<div class="parking-item-meta">' + b + '</div>') : ''; })() +
           (p.fare ? '<div class="parking-fare-row">💰 ' + esc(p.fare) + '</div>' : '') +
           (subMeta ? '<div class="parking-item-sub">' + esc(subMeta) + '</div>' : '') +
           (p.addr ? '<div class="parking-item-sub">' + esc(p.addr) + '</div>' : '') +
@@ -39263,7 +39566,7 @@ ${incomingApiUrl}
         if (btn) {
           btn.setAttribute('data-wx2-import-id', recId);
           btn.classList.toggle('is-in-wx', matchIdx >= 0);
-          btn.textContent = matchIdx >= 0 ? '⛅ 查看' : '⛅ 天氣';
+          btn.textContent = matchIdx >= 0 ? '⛅ 已加' : '⛅ 天氣';
           btn.setAttribute('title', matchIdx >= 0 ? ('點此前往天氣頁查看「' + rec.note + '」') : '導入並前往天氣頁查看');
           btn.setAttribute('aria-label', matchIdx >= 0 ? ('查看「' + rec.note + '」天氣') : ('將「' + rec.note + '」導入天氣'));
         }
