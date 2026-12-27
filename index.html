@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.83｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.84｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.83</title>
+  <title>位置紀錄工作台 v8.84</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.83" />
+  <meta property="og:title" content="位置紀錄工作台 v8.84" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <meta name="theme-color" id="metaThemeColor" content="#1d4ed8">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231d4ed8'/><path d='M32 10c-9.9 0-18 7.8-18 17.5 0 12.6 18 26.5 18 26.5s18-13.9 18-26.5C50 17.8 41.9 10 32 10z' fill='%23ffffff'/><circle cx='32' cy='27' r='6.5' fill='%23ef4444'/></svg>">
@@ -682,7 +682,11 @@
     @media (min-width: 600px) { .place-tag-select { padding: 4px 20px 4px 7px !important; font-size: 0.82rem !important; max-width: 86px; min-height: 36px !important; } }
     .place-btns a.nav-link { padding: 5px 8px; font-size: 0.8rem; min-height: 36px; white-space: nowrap; }
     .place-btns button[data-cand-idx],
-    .place-btns button[data-cand-cloud-idx] { padding: 5px 9px; font-size: 0.8rem; min-height: 36px; white-space: nowrap; }
+    .place-btns button[data-cand-map-idx],
+    .place-btns a.cand-map-link,
+    .place-btns button[data-cand-cloud-idx] { padding: 5px 9px; font-size: 0.8rem; min-height: 36px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+    .search-preview-pin { width: 26px; height: 26px; border-radius: 50% 50% 50% 0; background: #ef4444; border: 2.5px solid #ffffff; transform: rotate(-45deg); box-shadow: 0 3px 10px rgba(239, 68, 68, 0.45); display: flex; align-items: center; justify-content: center; }
+    .search-preview-pin::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #ffffff; }
     .place-btns button.cloud-save-btn { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
     .place-btns button.cloud-save-btn:hover:not(:disabled) { background: #dbeafe; }
     @media (max-width: 540px) {
@@ -4515,7 +4519,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.83</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.84</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="切換深淺色外觀" title="外觀模式：跟隨系統（點此切換）">🌓</button>
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
@@ -6352,7 +6356,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.83';
+  const APP_VERSION = 'v8.84';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -7672,6 +7676,7 @@
     refreshViews();
     state.mapOpenedFromCloud = false;
     state.mapOpenedFromRoutes = false;
+    state.mapSearchPreview = null;
     state.mapCompareRouteIds = [];
     state.mapCompareLegendCollapsed = false;
     if (state.mapCompareHiddenRouteIds && typeof state.mapCompareHiddenRouteIds.clear === 'function') state.mapCompareHiddenRouteIds.clear();
@@ -12450,6 +12455,7 @@
   }
   function focusSingleRecordOnMap(id, opts) {
     if (!id) return;
+    state.mapSearchPreview = null;
     state.selectedIds.clear();
     state.selectedIds.add(id);
     state.mapForceAllMode = false;
@@ -12457,6 +12463,29 @@
     state.mapOpenedFromRoutes = false;
     state.mapOpenedFromFavorites = false;
     state.mapDataSource = state.mapOpenedFromCloud ? 'cloud' : 'local';
+    switchMainPage('page-map');
+  }
+  // v8.84：從搜尋結果一鍵於內建地圖預覽臨時點位（含一鍵導航／Google 地圖／存入紀錄）
+  function previewSearchCandidateOnMap(cand, chosenTag) {
+    if (!cand || !hasValidCoords(cand.lat, cand.lng)) {
+      const { mapHref } = getItemNavAndMapLinks({ note: cand && (cand.displayName || cand.name), address: cand && cand.address, lat: cand && cand.lat, lng: cand && cand.lng });
+      openExternalUrl(mapHref, { fallbackLabel: '🗺️ Google 地圖查看' });
+      return;
+    }
+    state.selectedIds.clear();
+    state.mapForceAllMode = false;
+    state.mapOpenedFromCloud = false;
+    state.mapOpenedFromRoutes = false;
+    state.mapOpenedFromFavorites = false;
+    state.mapDataSource = 'preview';
+    state.mapSearchPreview = {
+      name: cand.name || cand.displayName || '搜尋地點',
+      displayName: cand.displayName || cand.name || '搜尋地點',
+      address: cand.address || '',
+      lat: String(cand.lat),
+      lng: String(cand.lng),
+      tag: chosenTag || '行程'
+    };
     switchMainPage('page-map');
   }
   function handleSheetClick(e) {
@@ -17204,7 +17233,11 @@
     const tagOptsHtml = buildTagOptionsHtml(allTags, false);
     const preferredTag = '行程';
     const proCardsHtml = state.lastSearchCandidates.map((c, idx) => {
-      const { preferredHref, preferredSchemeHref } = getItemNavAndMapLinks({ note: c.displayName || c.name, address: c.address, lat: c.lat, lng: c.lng });
+      const hasCoord = hasValidCoords(c.lat, c.lng);
+      const { preferredHref, preferredSchemeHref, mapHref } = getItemNavAndMapLinks({ note: c.displayName || c.name, address: c.address, lat: c.lat, lng: c.lng });
+      const mapBtnHtml = hasCoord
+        ? `<button class="btn-outline btn-xs" type="button" data-cand-map-idx="${idx}" title="在內建地圖預覽此位置">🗺️ 地圖</button>`
+        : `<a class="btn-outline btn-xs cand-map-link" href="${mapHref}" target="_blank" rel="noopener noreferrer" title="在 Google 地圖查看">🗺️ 地圖</a>`;
       const hintText = c.matchedHint && c.matchedHint !== c.address ? `（${c.matchedHint}）` : '';
       const distTitleAttr = c.distSourceLabel ? ` title="距離計算基準：${esc(c.distSourceLabel)}"` : '';
       const distBadge = c.distText ? `<span class="place-dist-badge"${distTitleAttr}>距 ${esc(c.distText)}</span>` : '';
@@ -17216,6 +17249,7 @@
           </div>
           <div class="place-btns">
             <select class="place-tag-select" aria-label="選擇存入分類">${tagOptsHtml}</select>
+            ${mapBtnHtml}
             <a class="nav-link" href="${preferredHref}" data-scheme="${esc(preferredSchemeHref)}" target="_blank" rel="noopener noreferrer">導航</a>
             <button class="btn-primary btn-xs" type="button" data-cand-idx="${idx}">+存入</button>
             <button class="btn-outline btn-xs cloud-save-btn" type="button" data-cand-cloud-idx="${idx}" title="將此筆查詢結果寫入外部 Google 試算表">☁️ 一鍵存入</button>
@@ -17249,7 +17283,10 @@
         const simpleList = state.lastSearchCandidates.slice(0, 6);
         const simpleCardsHtml = simpleList.map((c, idx) => {
           const hasCoord = hasValidCoords(c.lat, c.lng);
-          const { preferredHref, preferredSchemeHref } = getItemNavAndMapLinks({ note: c.displayName || c.name, address: c.address, lat: c.lat, lng: c.lng });
+          const { preferredHref, preferredSchemeHref, mapHref } = getItemNavAndMapLinks({ note: c.displayName || c.name, address: c.address, lat: c.lat, lng: c.lng });
+          const simpleMapBtnHtml = hasCoord
+            ? `<button class="btn-outline" type="button" data-simple-cand-map="${idx}">🗺️ 看地圖</button>`
+            : `<a class="btn-outline" href="${mapHref}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">🗺️ 看地圖</a>`;
           const distBadge = c.distText ? ` <span class="place-dist-badge">距 ${esc(c.distText)}</span>` : '';
           const coordHintHtml = hasCoord ? '' : '<span class="simple-cand-coord-hint">（依地址導航）</span>';
           const addrDisplay = c.address || (hasCoord ? `${c.lat}, ${c.lng}` : '依店名／關鍵字查詢');
@@ -17258,6 +17295,7 @@
               <div class="simple-cand-name">${esc(c.displayName || c.name)}${distBadge}</div>
               <div class="simple-cand-addr">${esc(addrDisplay)}${coordHintHtml}</div>
               <div class="simple-cand-acts">
+                ${simpleMapBtnHtml}
                 <a class="nav-link" href="${preferredHref}" data-scheme="${esc(preferredSchemeHref)}" target="_blank" rel="noopener noreferrer">🧭 直接導航</a>
                 <button class="btn-primary" type="button" data-simple-cand-save="${idx}">📍 記下來</button>
                 <button class="btn-outline cloud-save-btn" type="button" data-simple-cand-cloud="${idx}">☁️ 一鍵存入</button>
@@ -21158,6 +21196,49 @@
       }
     }
     if (typeof syncMapSourceSwitchUI === 'function') syncMapSourceSwitchUI();
+    // v8.84：搜尋結果單點地圖預覽模式
+    if (state.mapDataSource === 'preview' && state.mapSearchPreview && hasValidCoords(state.mapSearchPreview.lat, state.mapSearchPreview.lng)) {
+      const pv = state.mapSearchPreview;
+      const pvLat = parseFloat(pv.lat);
+      const pvLng = parseFloat(pv.lng);
+      hideSelectFirstBanner();
+      const capBannerEl = $('mapRenderCapBanner');
+      if (capBannerEl) capBannerEl.style.display = 'none';
+      if (helpEl) helpEl.textContent = '📍 搜尋結果預覽：「' + pv.displayName + '」（可於圖釘視窗直接導航或存入）';
+      if (selBanner) selBanner.style.display = 'none';
+      mapLayerGroup.clearLayers();
+      const navLinks = getItemNavAndMapLinks({ note: pv.displayName, address: pv.address, lat: pv.lat, lng: pv.lng });
+      const icon = L.divIcon({ className: '', html: '<div class="search-preview-pin"></div>', iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -24] });
+      const popupHtml =
+        '<div class="map-popup-box">' +
+        '<b class="map-popup-title">📍 ' + esc(pv.displayName) + '</b>' +
+        (pv.address ? '<span class="map-popup-addr">' + esc(pv.address) + '</span>' : '') +
+        '<span class="map-popup-addr" style="font-size:0.76rem;opacity:0.8;">' + esc(pv.lat + ', ' + pv.lng) + '</span>' +
+        '<div class="map-popup-actions">' +
+        '<a class="map-popup-btn is-primary" href="' + navLinks.preferredHref + '" data-scheme="' + esc(navLinks.preferredSchemeHref) + '" target="_blank" rel="noopener noreferrer">🧭 導航前往</a>' +
+        '<a class="map-popup-btn" href="' + navLinks.mapHref + '" target="_blank" rel="noopener noreferrer">🗺️ Google 地圖</a>' +
+        '<button type="button" class="map-popup-btn" id="mapPreviewSaveCandBtn">+ 存入紀錄</button>' +
+        '</div></div>';
+      const mk = L.marker([pvLat, pvLng], { icon, zIndexOffset: 500 }).bindPopup(popupHtml, { maxWidth: 270 }).addTo(mapLayerGroup);
+      mk.on('popupopen', () => {
+        const sb = $('mapPreviewSaveCandBtn');
+        if (sb) {
+          sb.onclick = () => {
+            const saved = saveSearchResultRecord(pv.name, pv.address, pv.lat, pv.lng, pv.tag || '行程');
+            if (saved) {
+              showToast('✅ 已存入「' + (saved.note || pv.name) + '」');
+              state.mapSearchPreview = null;
+              focusSingleRecordOnMap(saved.id);
+            }
+          };
+        }
+      });
+      if (!preserveViewport) {
+        leafletMap.setView([pvLat, pvLng], 16, { animate: !!animateViewport });
+      }
+      setTimeout(() => { try { mk.openPopup(); } catch (_) {} }, 60);
+      return;
+    }
     const mapSrc = (state.mapDataSource === 'cloud' || state.mapDataSource === 'all' || state.mapDataSource === 'routes' || state.mapDataSource === 'favorites') ? state.mapDataSource : 'local';
     const cmpLegendEl = $('mapRouteCompareLegend');
     if (mapSrc !== 'routes' || useSelectionScope || !Array.isArray(state.mapCompareRouteIds) || state.mapCompareRouteIds.length < 2) {
@@ -29137,6 +29218,14 @@ ${incomingApiUrl}
       toggleLowConfDrawer(lowConfBtn);
       return;
     }
+    const mapBtn = e.target.closest('button[data-simple-cand-map]');
+    if (mapBtn) {
+      const idx = parseInt(mapBtn.getAttribute('data-simple-cand-map'), 10);
+      const cand = state.lastSearchCandidates[idx];
+      if (!cand) return;
+      previewSearchCandidateOnMap(cand, '行程');
+      return;
+    }
     const cloudBtn = e.target.closest('button[data-simple-cand-cloud]');
     if (cloudBtn) {
       const idx = parseInt(cloudBtn.getAttribute('data-simple-cand-cloud'), 10);
@@ -29430,7 +29519,18 @@ ${incomingApiUrl}
       toggleLowConfDrawer(lowConfBtn);
       return;
     }
-    if (e.target.closest('a.nav-link') || e.target.closest('select.place-tag-select')) return;
+    if (e.target.closest('a.nav-link') || e.target.closest('a.cand-map-link') || e.target.closest('select.place-tag-select')) return;
+    const mapCandBtn = e.target.closest('button[data-cand-map-idx]');
+    if (mapCandBtn) {
+      const idx = parseInt(mapCandBtn.getAttribute('data-cand-map-idx'), 10);
+      const cand = state.lastSearchCandidates[idx];
+      if (!cand) return;
+      const rowEl = mapCandBtn.closest('.place-candidate');
+      const rowTagSel = rowEl ? rowEl.querySelector('select.place-tag-select') : null;
+      const chosenTag = (rowTagSel && rowTagSel.value) ? rowTagSel.value : '行程';
+      previewSearchCandidateOnMap(cand, chosenTag);
+      return;
+    }
     const pickTrigger = e.target.closest('[data-cand-pick]');
     if (pickTrigger) {
       const idx = parseInt(pickTrigger.getAttribute('data-cand-pick'), 10);
