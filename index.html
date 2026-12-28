@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.88｜更新日期：2026-12-28｜由 v8.87 升級：修復我的最愛多選後「看地圖」未統一顯示當前所選地標、備份同步 favListNames、最愛移回已儲存紀錄支援「保留原時間／設為今天」、窄螢幕共編 5 欄地圖來源列改為橫向滑動並清理舊版殘留已隱藏分支｜新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.92｜更新日期：2026-12-28｜由 v8.91 升級：日期分組右側精簡為「🗺️ 路線」＋「⋯」浮動選單並嚴格鎖定單行、展開篩選或月曆時自動暫停搜尋列黏性以免遮擋清單、移除與工具列排序鈕重複的 activeSortChip｜篩選抽屜大幅瘦身並將排序與距離改為緊湊下拉選單、專業模式工具列外顯排序徽章並支援一鍵循環切換、搜尋列＋快選條支援長清單捲動黏性置頂（動態避開頂部工具列）、簡易模式開放左側固定「📅 今日」、日期分組改為高密度單行標頭與精簡按鈕｜修復「🎛️ 篩選」因缺 search-card-collapsible 導致排序與進階面板打不開、固定「今日／月曆」於左側不隨分類滑走、分類超過 6 個自動顯示「更多 ▾」快選下拉、簡易版新增一鍵排序按鈕、修正最愛／路線分頁重複顯示全選與誤顯示重設鈕、清除舊版無用 CSS 選擇器｜重構已儲存紀錄篩選為整合式單區工具列（搜尋共用三頁籤、單排橫向快選分類／今日／月曆膠囊、點選式排序與距離面板）、抽出 toMapFavPoint 共用轉換函式、保留原時間移回加上非時間排序提示、移除 2 個殘留 DOM 查詢｜修復我的最愛多選後「看地圖」未統一顯示當前所選地標、備份同步 favListNames、最愛移回已儲存紀錄支援「保留原時間／設為今天」、窄螢幕共編 5 欄地圖來源列改為橫向滑動並清理舊版殘留已隱藏分支｜新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.88</title>
+  <title>位置紀錄工作台 v8.92</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.88" />
+  <meta property="og:title" content="位置紀錄工作台 v8.92" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <meta name="theme-color" id="metaThemeColor" content="#1d4ed8">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231d4ed8'/><path d='M32 10c-9.9 0-18 7.8-18 17.5 0 12.6 18 26.5 18 26.5s18-13.9 18-26.5C50 17.8 41.9 10 32 10z' fill='%23ffffff'/><circle cx='32' cy='27' r='6.5' fill='%23ef4444'/></svg>">
@@ -128,6 +128,7 @@
   @media (max-height: 480px) {
     .top-bar { position: static; }
     .record-list-header { position: static; }
+    .record-list-tag-tabs-wrap { position: static !important; box-shadow: none !important; }
     .record-list-header.is-stuck { box-shadow: none; border-bottom-color: #e2e8f0; }
   }
   .count-badge { font-size: 13px; color: #1d4ed8; background: #eff6ff; border: 1px solid #dbeafe; padding: 2px 8px; border-radius: 7px; white-space: nowrap; font-weight: 700; }
@@ -200,7 +201,7 @@
   #page-map.page.active { position: static; left: auto; right: auto; top: auto; height: auto; overflow: visible; visibility: visible; opacity: 1; pointer-events: auto; z-index: auto; contain: none; }
   /* v8.47：中低階手機端停用毛玻璃 blur，降低切換地圖與捲動時的 GPU 合成開銷 */
   @media (max-width: 900px) {
-    .top-bar, .record-list-header, .mobile-thumb-dock { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .top-bar, .record-list-header, .record-list-tag-tabs-wrap, .mobile-thumb-dock { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     .top-bar { background: rgba(241, 245, 249, 0.985); }
     html.ui-simple .top-bar { background: rgba(242, 245, 243, 0.985); }
     .record-list-header { background: rgba(255, 255, 255, 0.985); }
@@ -813,12 +814,17 @@
     .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
     .cal-day-btn.is-selected .cal-dot { background: #fff; }
     .cal-cnt { font-size: 0.7rem; line-height: 1; font-weight: 700; opacity: 0.9; }
-    .active-filter-chip { display: inline-flex; align-items: center; gap: 4px; background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; border-radius: 999px; padding: 4px 10px; min-height: 30px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-    .day-group-block { border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; margin-bottom: 11px; background: #f8fafc; }
+    .active-filter-chip { display: inline-flex; align-items: center; gap: 3px; background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; border-radius: 999px; padding: 2px 8px; min-height: 24px; font-size: 0.74rem; font-weight: 700; cursor: pointer; line-height: 1.1; }
+    .day-group-block { border: 1px solid var(--border); border-radius: 9px; padding: 5px 6px; margin-bottom: 6px; background: #f8fafc; }
     .day-group-block:last-child { margin-bottom: 0; }
-    .day-group-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-    .day-group-title { font-size: 0.96rem; font-weight: 800; color: #0f172a; }
-    .day-group-sub { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+    .day-group-head { display: flex; justify-content: space-between; align-items: center; gap: 4px 6px; padding-bottom: 4px; margin-bottom: 5px; border-bottom: 1px solid var(--border); flex-wrap: nowrap; min-width: 0; }
+    .day-group-title-row { display: inline-flex; align-items: center; gap: 5px; min-width: 0; flex-wrap: nowrap; }
+    .day-group-title { font-size: 0.86rem; font-weight: 800; color: #0f172a; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .day-group-sub { font-size: 0.7rem; color: #475569; background: #e2e8f0; border-radius: 999px; padding: 1px 6px; font-weight: 800; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .day-group-acts { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; flex-wrap: nowrap; }
+    .day-group-acts .btn-xs { min-height: 26px; height: 26px; padding: 0 6px; font-size: 0.72rem; border-radius: 6px; line-height: 1; white-space: nowrap; }
+    .day-group-block > .record-item { margin-bottom: 4px; }
+    .day-group-block > .record-item:last-child { margin-bottom: 0; }
     .multi-box-badge { width: 24px; height: 24px; border-radius: 7px; border: 2px solid #475569; background: #fff; color: transparent; font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .multi-box-badge.checked { background: var(--primary); border-color: var(--primary); color: #fff; }
     .select-mode-hint { display: none; background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; border-radius: 9px; padding: 8px 10px; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; line-height: 1.45; }
@@ -1035,7 +1041,6 @@
     .map-filter-banner .btn-xs { min-height: 28px; padding: 3px 9px; font-size: 0.75rem; font-weight: 800; background: #ffffff; border-color: #f59e0b; color: #92400e; flex-shrink: 0; }
     html.ui-simple .map-filter-banner { background: #f0fdf4; border-color: #86efac; color: #166534; font-size: 0.85rem; }
     html.ui-simple .map-filter-banner .btn-xs { border-color: #22c55e; color: #166534; min-height: 34px; }
-    @media (max-width: 640px) { #mapLocateMeBtn { display: none !important; } }
     .map-canvas-wrap { position: relative; width: 100%; }
     .map-float-locate-btn { position: absolute; right: 12px; bottom: 32px; z-index: 450; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: rgba(255, 255, 255, 0.96); color: #1d4ed8; font-size: 1.25rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.24); cursor: pointer; padding: 0; line-height: 1; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
     .map-float-locate-btn:hover:not(:disabled) { background: #eff6ff; border-color: #60a5fa; }
@@ -1118,40 +1123,78 @@
     .list-filter-card { padding: 9px 10px; }
     .list-search-filter-row { flex-wrap: nowrap; gap: 6px; margin-bottom: 0; min-width: 0; }
     .list-search-box { flex: 1 1 90px; min-width: 0; gap: 4px; }
-    .list-search-box input { height: 40px; min-height: 40px; padding: 6px 8px; box-sizing: border-box; }
-    .list-search-box .clear-search-btn { min-height: 36px; height: 36px; padding: 0 8px; line-height: 1; }
-    .list-adv-filter-btn { flex-shrink: 0; height: 40px; min-height: 40px; padding: 0 9px; box-sizing: border-box; white-space: nowrap; }
-    .list-quick-tag-strip { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0; padding-bottom: 0; }
+    .list-search-box input { height: 36px; min-height: 36px; padding: 4px 8px; box-sizing: border-box; font-size: 0.9rem; }
+    .list-search-box .clear-search-btn { min-height: 32px; height: 32px; padding: 0 7px; line-height: 1; }
+    .list-adv-filter-btn { flex-shrink: 0; height: 36px; min-height: 36px; padding: 0 8px; box-sizing: border-box; white-space: nowrap; font-size: 0.76rem; }
+    .list-quick-tag-strip { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0; padding-bottom: 0; }
     .list-quick-tag-strip::-webkit-scrollbar { display: none; }
-    .list-quick-tag-chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; min-height: 31px; height: 31px; padding: 4px 10px; border-radius: 9px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.78rem; font-weight: 700; white-space: nowrap; line-height: 1; transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease; }
+    .list-quick-tag-chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; min-height: 28px; height: 28px; padding: 2px 8px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.75rem; font-weight: 700; white-space: nowrap; line-height: 1; transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease; }
     .list-quick-tag-chip:hover { border-color: #93c5fd; background: #eff6ff; color: #1e40af; }
-    .list-quick-tag-chip.active { border-color: var(--primary); background: #dbeafe; color: #1d4ed8; font-weight: 800; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), inset 0 0 0 1px rgba(37, 99, 235, 0.16); }
-    .list-quick-tag-chip .chip-cnt { font-size: 0.7rem; opacity: 0.78; font-variant-numeric: tabular-nums; }
-    .record-list-tag-tabs-wrap { margin: 0 calc(-1 * var(--card-px)) 10px; padding: 7px var(--card-px) 8px; background: #f8fafc; border-bottom: 1.5px solid #e2e8f0; }
-    html.ui-simple #page-list .record-list-tag-tabs-wrap { background: #f6f9f7; border-bottom-color: #d5e2da; padding: 8px var(--card-px); }
-    .list-unified-ctrl-row { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; flex-wrap: nowrap; }
-    .list-category-select { flex: 1 1 0; min-width: 0; width: auto; height: 38px; min-height: 38px; padding: 0 28px 0 10px; border-radius: 9px; border: 1.5px solid #cbd5e1; background-color: #ffffff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%23475569' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 9px center; background-size: 11px 11px; -webkit-appearance: none; appearance: none; color: #0f172a; font-size: 16px; font-weight: 700; line-height: 1.25; cursor: pointer; text-overflow: ellipsis; }
-    @media (min-width: 600px) { .list-category-select { font-size: 0.86rem; } }
-    html.ui-simple #page-list .list-category-select { height: 42px; min-height: 42px; border-color: #b7ccbe; border-radius: 10px; }
-    .list-category-select:hover { border-color: #93c5fd; }
-    html.ui-simple #page-list .list-category-select:hover { border-color: #86efac; }
-    .list-row-action-btn { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 38px; min-height: 38px; padding: 0 10px; border-radius: 9px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.84rem; font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease; }
-    html.ui-simple #page-list .list-row-action-btn { height: 42px; min-height: 42px; padding: 0 10px; border-radius: 10px; border-color: #b7ccbe; font-size: 0.86rem; }
-    .list-row-fav-btn:hover { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
-    .list-row-fav-btn.is-active { background: #fef3c7; border-color: #d97706; color: #92400e; box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.18); }
-    .list-row-btn-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #d97706; color: #ffffff; font-size: 0.68rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-    .list-unified-ctrl-row .saved-routes-header-btn { height: 38px; min-height: 38px; min-width: auto; padding: 0 10px; border-radius: 9px; border: 1.5px solid #cbd5e1; font-size: 0.84rem; opacity: 1; }
-    html.ui-simple #page-list .list-unified-ctrl-row .saved-routes-header-btn { height: 42px; min-height: 42px; min-width: auto; padding: 0 10px; border-radius: 10px; border-color: #b7ccbe; font-size: 0.86rem; }
-    .list-unified-ctrl-row .saved-routes-header-btn.is-empty { opacity: 1; color: #334155; }
-    .list-unified-ctrl-row .saved-routes-header-btn:hover { border-color: #38bdf8; background: #eff6ff; color: #0369a1; }
-    @media (max-width: 370px) {
-      .list-unified-ctrl-row { gap: 4px; }
-      .list-category-select { padding: 0 22px 0 8px; background-position: right 6px center; }
-      .list-row-action-btn,
-      .list-unified-ctrl-row .saved-routes-header-btn { padding: 0 7px !important; font-size: 0.78rem !important; gap: 2px; }
+    .list-quick-tag-chip.active { border-color: var(--primary); background: #dbeafe; color: #1d4ed8; font-weight: 800; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), inset 0 0 0 1px rgba(37, 99, 235, 0.16); }
+    .list-quick-tag-chip .chip-cnt { font-size: 0.68rem; opacity: 0.78; font-variant-numeric: tabular-nums; }
+    .record-list-tag-tabs-wrap { position: sticky; top: var(--top-bar-h, 0px); z-index: 42; margin: 0 calc(-1 * var(--card-px)) 8px; padding: 6px var(--card-px) 6px; background: rgba(248, 250, 252, 0.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1.5px solid #e2e8f0; transition: box-shadow 0.16s ease, border-color 0.16s ease; }
+    .record-list-tag-tabs-wrap.is-stuck { box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1); border-bottom-color: #cbd5e1; }
+    .record-list-tag-tabs-wrap.is-unpinned { position: static !important; box-shadow: none !important; }
+    html.ui-simple #page-list .record-list-tag-tabs-wrap { background: rgba(246, 249, 247, 0.97); border-bottom-color: #d5e2da; padding: 7px var(--card-px); }
+    /* v8.91：緊湊整合式搜尋＋黏性置頂工具列、下拉式排序/距離面板、專業模式外顯排序徽章、簡易模式開放今日 */
+    .list-unified-toolbar { display: flex; flex-direction: column; gap: 5px; margin-top: 0; }
+    .list-records-filter-zone { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; }
+    .list-unified-toolbar.is-expanded #listFilterExpandedBody { display: block; }
+    .list-quick-sort-btn { flex-shrink: 0; height: 36px; min-height: 36px; padding: 0 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 2px; box-sizing: border-box; }
+    .list-quick-sort-btn.active-toggle { border-color: var(--primary); background: #dbeafe; color: #1d4ed8; font-weight: 800; }
+    @media (max-width: 400px) {
+      .list-adv-filter-btn { padding: 0 7px; font-size: 0.74rem; }
+      .list-quick-sort-btn { padding: 0 6px; font-size: 0.72rem; }
     }
-    .list-category-select.is-mode-muted { opacity: 0.72; background-color: #f8fafc; }
-    .list-unified-ctrl-row .saved-routes-header-btn.is-active { background: #e0f2fe; border-color: #0284c7; color: #0369a1; box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.18); }
+    .list-quick-strip-bar { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; padding: 0; }
+    .list-quick-pinned-left { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; }
+    .list-quick-strip-sep { flex: 0 0 1px; width: 1px; height: 16px; background: #cbd5e1; margin: 0 1px; }
+    .list-quick-date-chip.active, .list-quick-date-chip.active-toggle { border-color: var(--primary); background: #dbeafe; color: #1d4ed8; font-weight: 800; }
+    .list-quick-tag-strip { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 0; }
+    .list-quick-tag-strip::-webkit-scrollbar { display: none; }
+    .list-more-cat-wrap { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 28px; min-height: 28px; padding: 0 8px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 0.74rem; font-weight: 800; white-space: nowrap; overflow: hidden; }
+    .list-more-cat-wrap:hover { border-color: #93c5fd; background: #eff6ff; color: #1e40af; }
+    .list-more-cat-wrap.has-active { border-color: var(--primary); background: #dbeafe; color: #1d4ed8; }
+    .list-more-cat-label { pointer-events: none; line-height: 1; }
+    .list-more-cat-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+    @media (max-width: 520px) { #proListGestureHint { display: none; } }
+    .list-compact-filter-panel { display: flex; flex-direction: column; gap: 6px; padding: 7px 8px; border-radius: 9px; background: #ffffff; border: 1px solid #cbd5e1; }
+    .list-select-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-items: center; }
+    .list-select-field { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .list-select-lbl { flex: 0 0 auto; font-size: 0.74rem; font-weight: 800; color: #475569; white-space: nowrap; }
+    .list-filter-select { flex: 1 1 auto; min-width: 0; width: 100%; height: 32px; min-height: 32px; padding: 0 6px; border-radius: 7px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .list-filter-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16); }
+    @media (max-width: 640px) { .list-filter-select { font-size: 16px; height: 34px; min-height: 34px; } }
+    .list-header-select-pair { display: inline-flex; align-items: center; gap: 4px; }
+    .list-header-compact-btn { min-height: 28px; height: 28px; padding: 0 7px; font-size: 0.74rem; }
+    .list-records-filter-zone .record-list-mini-cal { margin: 2px 0 0; }
+    html.ui-simple #page-list .list-unified-toolbar { margin-top: 2px; }
+    html.ui-simple #page-list #listFilterCard { display: flex !important; }
+    html.ui-simple #page-list #toggleAdvancedFilterBtn,
+    html.ui-simple #page-list #listFilterExpandedBody,
+    html.ui-simple #page-list #toggleMiniCalBtn,
+    html.ui-simple #page-list .list-quick-strip-sep,
+    html.ui-simple #page-list .list-header-select-pair,
+    html.ui-simple #page-list .list-header-compact-btn { display: none !important; }
+    html.ui-simple #page-list .list-search-box input { height: 40px; min-height: 40px; font-size: 0.96rem; }
+    html.ui-simple #page-list .list-quick-tag-chip { min-height: 34px; height: 34px; padding: 0 10px; font-size: 0.84rem; }
+    html.ui-simple #page-list .list-more-cat-wrap { min-height: 34px; height: 34px; padding: 0 10px; font-size: 0.8rem; }
+    html.ui-simple #page-list #listQuickSortBtn { min-height: 40px; height: 40px; padding: 0 9px; font-size: 0.8rem; }
+    html[data-theme="dark"] .list-compact-filter-panel { background: #1e293b; border-color: #334155; }
+    html[data-theme="dark"] .list-select-lbl { color: #cbd5e1; }
+    html[data-theme="dark"] .list-filter-select { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+    html[data-theme="dark"] .list-quick-sort-btn.active-toggle { background: #1e3a8a; border-color: #60a5fa; color: #eff6ff; }
+    html[data-theme="dark"] .list-quick-strip-sep { background: #334155; }
+    html[data-theme="dark"] .list-more-cat-wrap { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+    html[data-theme="dark"] .list-more-cat-wrap.has-active { background: #1e3a8a; border-color: #60a5fa; color: #eff6ff; }
+    html[data-theme="dark"] .list-quick-date-chip.active, html[data-theme="dark"] .list-quick-date-chip.active-toggle { background: #1e3a8a; border-color: #60a5fa; color: #eff6ff; }
+    html[data-theme="dark"] #recordListTagTabsWrap { background: rgba(15, 23, 42, 0.96); border-bottom-color: #334155; }
+    html[data-theme="dark"] .day-group-block { background: #0f172a; border-color: #334155; }
+    html[data-theme="dark"] .day-group-toolbar { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+    html[data-theme="dark"] .day-group-head { border-bottom-color: #334155; }
+    html[data-theme="dark"] .day-group-title { color: #f1f5f9; }
+    html[data-theme="dark"] .day-group-sub { background: #334155; color: #e2e8f0; }
+    .list-row-btn-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #d97706; color: #ffffff; font-size: 0.68rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
     .record-item button.nav-link { display: inline-flex; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 0.82rem; font-weight: 800; padding: 6px 11px; border-radius: 8px; min-height: 34px; background: var(--primary); color: #ffffff; border: none; cursor: pointer; white-space: nowrap; }
     .record-item button.nav-link:hover { background: var(--primary-strong); }
     html:not(.ui-simple) .record-item.is-anchor-card button.nav-link { min-height: 28px; height: 28px; padding: 3px 9px; font-size: 0.79rem; border-radius: 7px; min-width: 66px; box-sizing: border-box; }
@@ -1304,8 +1347,6 @@
       .route-select-bar-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .list-view-seg-btn { font-size: 0.8rem; padding: 0 5px; gap: 3px; }
     }
-    html.ui-simple #recordListHeader .record-list-header-acts { display: flex !important; }
-    html.ui-simple #recordListHeader .record-list-header-acts-group.is-filters,
     html.ui-simple #recordListHeader #toggleCompactRecordViewBtn { display: none !important; }
     .list-view-seg-btn .tab-lbl-short { display: none; }
     @media (max-width: 350px) {
@@ -1320,13 +1361,14 @@
     .list-collapsed-quick-btn:hover { border-color: #93c5fd; background: #eff6ff; color: #1e40af; }
     .list-collapsed-quick-btn.active,
     .list-collapsed-quick-btn.active-toggle { border-color: var(--primary); background: #dbeafe; color: #1d4ed8; font-weight: 800; }
-    .list-quick-reset-btn { flex-shrink: 0; min-height: 40px; height: 40px; padding: 0 9px; border-radius: 9px; border: 1.5px solid #93c5fd; background: #eff6ff; color: #1e40af; font-size: 0.82rem; font-weight: 800; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; box-sizing: border-box; }
+    .list-quick-reset-btn { flex-shrink: 0; min-height: 36px; height: 36px; min-width: 34px; padding: 0 8px; border-radius: 8px; border: 1.5px solid #93c5fd; background: #eff6ff; color: #1e40af; font-size: 0.88rem; font-weight: 800; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; box-sizing: border-box; cursor: pointer; }
+    html.ui-simple #page-list .list-quick-reset-btn { min-height: 40px; height: 40px; min-width: 38px; }
     .list-quick-reset-btn:hover, .list-quick-reset-btn:active { background: #dbeafe; border-color: #60a5fa; color: #1e3a8a; }
-    .list-active-chips-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
-    .list-filter-drawer { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
-    .list-drawer-actions-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
-    .list-drawer-actions-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-    .list-drawer-actions-row .btn-xs { min-height: 35px; padding: 4px 10px; font-size: 0.8rem; }
+    .list-active-chips-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+    .list-filter-drawer { margin-top: 1px; padding-top: 0; border-top: none; }
+    .list-drawer-actions-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; margin-top: 0; }
+    .list-drawer-actions-left { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
+    .list-drawer-actions-row .btn-xs { min-height: 29px; height: 29px; padding: 0 8px; font-size: 0.74rem; border-radius: 7px; }
     .list-drawer-close-btn { flex-shrink: 0; }
     .record-list-mini-cal { margin: 0 calc(-1 * var(--card-px)); padding: 9px var(--card-px) 10px; background: #f8fafc; border-top: none; border-bottom: 1.5px solid #e2e8f0; }
     @media (max-width: 480px) {
@@ -1519,21 +1561,16 @@
   #slotSwapTargetSelect { flex: 1; min-width: 0; padding: 6px 7px; }
   @media (min-width: 600px) { #slotSwapTargetSelect { font-size: 0.8rem; } }
   .record-list-header {
-    position: sticky;
-    top: 0;
-    z-index: 40;
+    position: static;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 7px;
+    gap: 6px;
     margin: -14px calc(-1 * var(--card-px)) 0;
-    padding: 10px var(--card-px) 8px;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    padding: 9px var(--card-px) 6px;
+    background: rgba(255, 255, 255, 0.98);
     border-radius: 14px 14px 0 0;
     border-bottom: 1px solid #e2e8f0;
-    transition: box-shadow 0.16s ease, border-color 0.16s ease;
   }
   .record-list-header.is-stuck {
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
@@ -1617,52 +1654,6 @@
   @media (max-width: 390px) { .pro-list-gesture-hint { font-size: 0.69rem; } }
   @media (max-width: 340px) { .pro-list-gesture-hint { white-space: normal; } }
   @media (max-width: 440px) { html.ui-large .pro-list-gesture-hint { white-space: normal; } }
-  .record-list-header-acts {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    flex-wrap: wrap;
-    width: 100%;
-    padding-top: 7px;
-    border-top: 1px dashed #e2e8f0;
-  }
-  .record-list-header-acts-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    min-width: 0;
-  }
-  .record-list-header-acts-group.is-select {
-    margin-left: auto;
-    flex-shrink: 0;
-  }
-  #recordListHeader .record-list-header-acts button {
-    min-height: 34px;
-    height: 34px;
-    padding: 4px 10px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    border-radius: 8px;
-    border-width: 1px;
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    line-height: 1.1;
-    white-space: nowrap;
-  }
-  html.ui-large #recordListHeader .record-list-header-acts button {
-    min-height: 37px;
-    height: 37px;
-    font-size: 0.84rem;
-  }
-  @media (max-width: 390px) {
-    #recordListHeader .record-list-header-acts { gap: 4px; padding-top: 6px; }
-    #recordListHeader .record-list-header-acts-group { gap: 4px; }
-    #recordListHeader .record-list-header-acts button { min-height: 32px; height: 32px; padding: 3px 7px; font-size: 0.76rem; }
-  }
   .route-stats-bar { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 9px; padding: 8px 10px; font-size: 0.84rem; font-weight: 700; margin-bottom: 8px; line-height: 1.45; }
   .mobile-thumb-dock { display: none; }
   @media (max-width: 600px) {
@@ -1731,10 +1722,20 @@
   .storage-cap-fill.is-warn { background: #d97706; }
   .storage-cap-fill.is-danger { background: #dc2626; }
   .storage-cap-meta { font-size: 0.74rem; color: #475569; word-break: break-word; }
-  .day-group-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; margin-bottom: 9px; font-size: 0.8rem; color: #334155; font-weight: 700; }
-  .day-group-head-toggle { flex: 1; min-width: 170px; cursor: pointer; user-select: none; display: flex; align-items: flex-start; gap: 6px; }
-  .day-group-chev { font-size: 0.9rem; font-weight: 800; color: var(--primary); line-height: 1.4; flex-shrink: 0; }
+  .day-group-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; margin-bottom: 6px; font-size: 0.74rem; color: #334155; font-weight: 700; }
+  .day-group-toolbar-acts { display: inline-flex; gap: 4px; flex-shrink: 0; }
+  .day-group-toolbar .btn-xs { min-height: 24px; height: 24px; padding: 0 7px; font-size: 0.72rem; border-radius: 6px; }
+  .day-group-head-toggle { flex: 1 1 auto; min-width: 0; cursor: pointer; user-select: none; display: flex; align-items: center; gap: 4px; }
+  .day-group-chev { font-size: 0.8rem; font-weight: 800; color: var(--primary); line-height: 1; flex-shrink: 0; width: 10px; text-align: center; }
   .day-group-block.is-collapsed .day-group-head { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
+  .day-group-more-btn { min-width: 28px; font-weight: 900; font-size: 0.9rem; letter-spacing: 0.04em; }
+  .day-group-more-menu { display: none; position: fixed; z-index: 992; min-width: 168px; max-width: calc(100vw - 24px); background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 11px; padding: 5px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2); flex-direction: column; gap: 2px; }
+  .day-group-more-menu.show { display: flex; }
+  .day-group-more-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 6px 10px; border: none; border-radius: 8px; background: transparent; color: #0f172a; font-size: 0.84rem; font-weight: 700; text-align: left; cursor: pointer; white-space: nowrap; }
+  .day-group-more-item:hover, .day-group-more-item:focus-visible { background: #eff6ff; color: #1d4ed8; }
+  html[data-theme="dark"] .day-group-more-menu { background: #1e293b; border-color: #475569; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45); }
+  html[data-theme="dark"] .day-group-more-item { color: #f1f5f9; }
+  html[data-theme="dark"] .day-group-more-item:hover, html[data-theme="dark"] .day-group-more-item:focus-visible { background: #334155; color: #93c5fd; }
   .floating-fab-group { position: fixed; right: 12px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 870; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; pointer-events: none; }
   .scroll-top-btn { display: none; align-items: center; justify-content: center; gap: 4px; padding: 9px 13px; min-height: 42px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.24); pointer-events: auto; background: rgba(15, 23, 42, 0.9); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); }
   .scroll-top-btn.show { display: inline-flex; }
@@ -1931,12 +1932,12 @@
   .simple-slot-label.has-sub { -webkit-line-clamp: 1; font-size: 0.96rem; }
   .simple-slot-sub { font-size: 0.74rem; font-weight: 700; color: #475569; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   html:not(.ui-simple) #page-list .record-list-header { margin: -14px calc(-1 * var(--card-px)) 0; padding: 9px var(--card-px) 8px; gap: 6px; }
-  html:not(.ui-simple) #page-list .record-list-tag-tabs-wrap { margin: 0 calc(-1 * var(--card-px)) 8px; padding: 6px var(--card-px) 7px; }
-  html:not(.ui-simple) .day-group-toolbar { padding: 5px 8px; margin-bottom: 6px; font-size: 0.76rem; }
-  html:not(.ui-simple) .day-group-block { padding: 7px 8px; margin-bottom: 7px; border-radius: 10px; }
-  html:not(.ui-simple) .day-group-head { padding-bottom: 5px; margin-bottom: 5px; gap: 4px; }
-  html:not(.ui-simple) .day-group-title { font-size: 0.9rem; line-height: 1.25; }
-  html:not(.ui-simple) .day-group-sub { font-size: 0.74rem; line-height: 1.25; }
+  html:not(.ui-simple) #page-list .record-list-tag-tabs-wrap { margin: 0 calc(-1 * var(--card-px)) 7px; padding: 5px var(--card-px) 5px; }
+  html:not(.ui-simple) .day-group-toolbar { padding: 4px 7px; margin-bottom: 5px; font-size: 0.72rem; }
+  html:not(.ui-simple) .day-group-block { padding: 4px 5px; margin-bottom: 5px; border-radius: 8px; }
+  html:not(.ui-simple) .day-group-head { padding-bottom: 3px; margin-bottom: 4px; gap: 4px; }
+  html:not(.ui-simple) .day-group-title { font-size: 0.83rem; line-height: 1.2; }
+  html:not(.ui-simple) .day-group-sub { font-size: 0.68rem; line-height: 1.25; padding: 1px 5px; }
   html:not(.ui-simple) .record-item { border-radius: 10px; padding: 6px 9px; margin-bottom: 5px; gap: 3px; }
   html:not(.ui-simple) .record-item.is-pinned { padding-left: 8px; }
   html:not(.ui-simple) .record-item.is-swipeable { padding: 0; }
@@ -2006,9 +2007,7 @@
   .simple-only-block { display: none; }
   html.ui-simple .simple-only-block { display: block; }
   html.ui-simple #chainedRouteBanner,
-  html.ui-simple #listFilterCard,
   html.ui-simple #filterMissingAddrQuickBtn,
-  html.ui-simple #recordListHeader .record-list-header-acts,
   html.ui-simple #listCollapsedTodayBtn,
   html.ui-simple #toggleMiniCalBtn,
   html.ui-simple #miniCalWrap,
@@ -2551,12 +2550,7 @@
     html.ui-simple .container { max-width: 680px; }
     .workspace-grid { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); gap: 14px; align-items: start; }
     html.ui-simple .workspace-grid { grid-template-columns: 1fr; }
-    .list-desktop-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 14px; align-items: start; }
-    html.ui-simple .list-desktop-layout { grid-template-columns: 1fr; }
-    .list-col-side { position: sticky; top: 64px; }
-    #listFilterCard { padding: 12px 13px; }
-    #listFilterCard #listFilterExpandedBody { display: block; }
-    #listFilterCard #toggleAdvancedFilterBtn, #listFilterCard #collapseListFilterBtn { display: none; }
+    .list-desktop-layout { display: block; max-width: 860px; margin: 0 auto; }
     #mapContainer { height: 520px; }
   }
   /* =========================================================================
@@ -4655,7 +4649,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.88</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.92</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="切換深淺色外觀" title="外觀模式：跟隨系統（點此切換）">🌓</button>
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
@@ -4884,49 +4878,6 @@
   <section id="page-list" class="page">
     <!-- v8.31：已取消頂端常駐「我的最愛」卡片，改由分類列右側「⭐ 最愛」原地展開（無浮動窗） -->
     <div class="list-desktop-layout">
-    <div class="list-col-side">
-    <div id="listFilterCard" class="card search-card-collapsible list-filter-card">
-      <div class="input-row list-search-filter-row">
-        <div class="search-box list-search-box">
-          <input type="text" id="searchInput" placeholder="搜尋名稱、車格、地址...">
-          <button type="button" id="clearSearchBtn" class="clear-search-btn" aria-label="清除搜尋" title="清除搜尋">✕</button>
-        </div>
-        <button id="toggleAdvancedFilterBtn" class="btn-outline btn-xs list-adv-filter-btn" type="button" aria-expanded="false" title="展開進階篩選（距離／排序／地址／分組）">🎛️ 篩選</button>
-        <button type="button" id="listCollapsedResetBtn" class="list-quick-reset-btn init-hidden" title="清除搜尋與所有篩選條件，恢復查看全部紀錄" aria-label="重設已儲存紀錄篩選">↺ 重設</button>
-      </div>
-      <div id="listActiveChipsRow" class="list-active-chips-row init-hidden">
-        <span id="activeDateChip" class="active-filter-chip init-hidden" title="點此取消日期篩選"></span>
-        <span id="activeMissingChip" class="active-filter-chip init-hidden" title="點此取消僅顯示缺座標紀錄">⚠️ 僅缺座標 ✕</span>
-        <span id="activeMissingAddrChip" class="active-filter-chip init-hidden" title="點此取消僅顯示無詳細地址（僅座標）紀錄">📍 無詳細地址 ✕</span>
-      </div>
-      <div id="listFilterExpandedBody" class="search-card-expanded-body list-filter-drawer">
-        <div id="advancedFilterPanel">
-          <div class="filter-dual-row filter-dual-row--tight">
-            <select id="filterRadiusSelect" aria-label="篩選距離半徑">
-              <option value="0">📍 距離：不限範圍</option>
-              <option value="500">📍 500 公尺內</option>
-              <option value="1000">📍 1 公里內</option>
-              <option value="3000">📍 3 公里內</option>
-              <option value="5000">📍 5 公里內</option>
-            </select>
-            <select id="sortSelect" aria-label="排序方式">
-              <option value="new">🧭 排序：最新優先</option>
-              <option value="old">🧭 排序：最舊優先</option>
-              <option value="name">🧭 排序：名稱筆畫</option>
-              <option value="dist">🧭 排序：離我最近</option>
-            </select>
-          </div>
-          <div class="list-drawer-actions-row">
-            <div class="list-drawer-actions-left">
-              <button id="toggleMissingAddrFilterBtn" class="btn-outline btn-xs" type="button" title="僅顯示已有座標但尚未取得詳細地址的紀錄（例：離線或弱網儲存）">📍 無詳細地址</button>
-              <button id="toggleGroupModeBtn" class="btn-outline btn-xs" type="button">🗂️ 依日期分組</button>
-            </div>
-            <button type="button" id="collapseListFilterBtn" class="btn-outline btn-xs list-drawer-close-btn" aria-label="收合篩選抽屜">✕ 收合</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    </div>
     <div class="list-col-main">
     <div id="recordListCard" class="card list-main-card is-view-records">
       <div id="recordListHeader" class="record-list-header">
@@ -4935,48 +4886,101 @@
           <span id="recordListCountBadge" class="record-list-count-badge">0 筆</span>
           <span id="proListGestureHint" class="pro-list-gesture-hint">左滑可置頂</span>
           <span class="record-list-header-right-tools">
+            <span class="list-select-pair list-header-select-pair" role="group" aria-label="多選控制">
+              <button id="listInlineSelectAllBtn" class="btn-outline btn-xs" type="button" title="進入多選模式並全選目前顯示項目">全選</button>
+              <button id="listInlineExitSelectBtn" class="btn-outline btn-xs" type="button" disabled title="退出多選模式">退出</button>
+            </span>
+            <button type="button" id="toggleCompactRecordViewBtn" class="compact-view-header-btn list-header-compact-btn" aria-pressed="false" title="切換精簡檢視（僅顯示名稱與地址）">📄 精簡</button>
             <button type="button" id="simpleCompactRecordViewBtn" class="compact-view-header-btn simple-compact-header-btn" aria-pressed="false" title="切換精簡檢視（僅顯示名稱與地址）">📄 精簡</button>
             <!-- v8.86：隱藏紀錄功能已全面取消 -->
             <!-- v8.18：垃圾桶迷你按鈕（已刪除紀錄保留 30 天） -->
             <button type="button" id="openTrashModalBtn" class="trash-header-btn is-empty" aria-label="垃圾桶（已刪除紀錄）" title="查看垃圾桶（已刪除紀錄保留 30 天）">🗑️<span id="trashBtnCountBadge" class="trash-btn-badge init-hidden">0</span></button>
           </span>
         </div>
-        <div class="record-list-header-acts">
-          <div class="record-list-header-acts-group is-filters">
-            <button type="button" id="listCollapsedTodayBtn" class="list-collapsed-quick-btn" aria-pressed="false" title="一鍵切換只看今日／全期">📅 今日</button>
-            <button type="button" id="toggleMiniCalBtn" class="list-collapsed-quick-btn" aria-expanded="false" title="展開或收合月曆篩選" aria-label="月曆篩選">📅<span class="cal-btn-label"> 月曆</span></button>
-          </div>
-          <div class="record-list-header-acts-group is-select">
-            <span class="list-select-pair" role="group" aria-label="多選控制">
-              <button id="listInlineSelectAllBtn" class="btn-outline btn-xs" type="button" title="進入多選模式並全選目前顯示項目">全選</button>
-              <button id="listInlineExitSelectBtn" class="btn-outline btn-xs" type="button" disabled title="退出多選模式">退出</button>
-            </span>
-            <button type="button" id="toggleCompactRecordViewBtn" class="compact-view-header-btn" aria-pressed="false" title="切換精簡檢視（僅顯示名稱與地址）">📄 精簡</button>
-          </div>
-        </div>
-      </div>
-      <div id="miniCalWrap" class="mini-cal-wrap record-list-mini-cal">
-        <div class="cal-header">
-          <button type="button" id="prevMonthBtn" class="btn-outline btn-xs">◀ 上月</button>
-          <div class="cal-month-group">
-            <span id="calMonthTitle" class="cal-month-title"></span>
-            <button type="button" id="jumpCalTodayBtn" class="btn-outline btn-xs">本月</button>
-          </div>
-          <button type="button" id="nextMonthBtn" class="btn-outline btn-xs">下月 ▶</button>
-        </div>
-        <div class="cal-weekdays">
-          <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
-        </div>
-        <div id="calGrid" class="cal-grid"></div>
-      </div>
-      <div id="recordListTagTabsWrap" class="record-list-tag-tabs-wrap">
         <div class="list-view-segmented-bar" role="tablist" aria-label="切換檢視模式">
           <button type="button" id="listModeRecordsBtn" class="list-view-seg-btn is-records-tab is-active" role="tab" aria-selected="true" title="檢視已儲存紀錄">📋 <span class="tab-lbl-full">已儲存紀錄</span><span class="tab-lbl-short">紀錄</span></button>
           <button type="button" id="toggleInlineFavoritesBtn" class="list-view-seg-btn is-fav-tab" role="tab" aria-selected="false" aria-pressed="false" title="檢視我的最愛">⭐ <span class="tab-lbl-full">我的最愛</span><span class="tab-lbl-short">最愛</span><span id="inlineFavBtnCountBadge" class="list-row-btn-badge init-hidden">0</span></button>
           <button type="button" id="openSavedRoutesBtn" class="list-view-seg-btn is-route-tab saved-routes-header-btn is-empty" role="tab" aria-selected="false" aria-pressed="false" aria-label="收藏路線" title="檢視收藏路線">🔖 <span class="tab-lbl-full">收藏路線</span><span class="tab-lbl-short">路線</span><span id="savedRoutesBtnCountBadge" class="saved-routes-btn-badge init-hidden">0</span></button>
         </div>
-        <div id="recordsModeSubbar" class="list-unified-ctrl-row" role="group" aria-label="分類篩選">
-          <select id="listCategorySelect" class="list-category-select" aria-label="已儲存紀錄分類篩選"></select>
+      </div>
+      <div id="recordListTagTabsWrap" class="record-list-tag-tabs-wrap">
+        <div id="listFilterCard" class="list-unified-toolbar search-card-collapsible">
+          <div class="input-row list-search-filter-row">
+            <div class="search-box list-search-box">
+              <input type="text" id="searchInput" placeholder="搜尋名稱、車格、地址...">
+              <button type="button" id="clearSearchBtn" class="clear-search-btn" aria-label="清除搜尋" title="清除搜尋">✕</button>
+            </div>
+            <button id="listQuickSortBtn" class="btn-outline btn-xs list-quick-sort-btn" type="button" title="目前排序（點此一鍵循環切換：最新／離我最近／名稱／最舊）">↕️ 最新</button>
+            <button id="toggleAdvancedFilterBtn" class="btn-outline btn-xs list-adv-filter-btn" type="button" aria-expanded="false" title="展開排序、距離與檢視選項">🎛️ 篩選</button>
+            <button type="button" id="listCollapsedResetBtn" class="list-quick-reset-btn init-hidden" title="清除搜尋與所有篩選條件，恢復查看全部紀錄" aria-label="重設已儲存紀錄篩選">↺</button>
+          </div>
+          <div id="recordsModeSubbar" class="list-records-filter-zone" role="group" aria-label="已儲存紀錄快選篩選">
+            <div class="list-quick-strip-bar">
+              <div class="list-quick-pinned-left">
+                <button type="button" id="listCollapsedTodayBtn" class="list-quick-tag-chip list-quick-date-chip" aria-pressed="false" title="一鍵切換只看今日／全期">📅 今日</button>
+                <button type="button" id="toggleMiniCalBtn" class="list-quick-tag-chip list-quick-date-chip" aria-expanded="false" title="展開或收合月曆篩選" aria-label="月曆篩選">🗓️ 月曆</button>
+              </div>
+              <span class="list-quick-strip-sep" aria-hidden="true"></span>
+              <div id="listQuickTagStrip" class="list-quick-tag-strip" role="group" aria-label="分類快速篩選"></div>
+              <div id="listMoreCatWrap" class="list-more-cat-wrap init-hidden" title="從下拉選單快速切換全部類別">
+                <span class="list-more-cat-label" aria-hidden="true">更多 ▾</span>
+                <select id="listCategorySelect" class="list-more-cat-select" aria-label="已儲存紀錄全部分類篩選"></select>
+              </div>
+            </div>
+            <div id="listActiveChipsRow" class="list-active-chips-row init-hidden">
+              <span id="activeDateChip" class="active-filter-chip init-hidden" title="點此取消日期篩選"></span>
+              <span id="activeRadiusChip" class="active-filter-chip init-hidden" title="點此取消距離篩選"></span>
+              <span id="activeGroupChip" class="active-filter-chip init-hidden" title="點此取消依日期分組">🗂️ 依日期分組 ✕</span>
+              <span id="activeMissingChip" class="active-filter-chip init-hidden" title="點此取消僅顯示缺座標紀錄">⚠️ 僅缺座標 ✕</span>
+              <span id="activeMissingAddrChip" class="active-filter-chip init-hidden" title="點此取消僅顯示無詳細地址（僅座標）紀錄">📍 無詳細地址 ✕</span>
+            </div>
+            <div id="listFilterExpandedBody" class="search-card-expanded-body list-filter-drawer">
+              <div id="advancedFilterPanel" class="list-compact-filter-panel">
+                <div class="list-select-grid">
+                  <label class="list-select-field" for="sortSelect">
+                    <span class="list-select-lbl">排序</span>
+                    <select id="sortSelect" class="list-filter-select" aria-label="排序方式">
+                      <option value="new">最新優先</option>
+                      <option value="old">最舊優先</option>
+                      <option value="name">名稱筆畫</option>
+                      <option value="dist">離我最近</option>
+                    </select>
+                  </label>
+                  <label class="list-select-field" for="filterRadiusSelect">
+                    <span class="list-select-lbl">距離</span>
+                    <select id="filterRadiusSelect" class="list-filter-select" aria-label="篩選距離半徑">
+                      <option value="0">不限範圍</option>
+                      <option value="500">500m 內</option>
+                      <option value="1000">1km 內</option>
+                      <option value="3000">3km 內</option>
+                      <option value="5000">5km 內</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="list-drawer-actions-row">
+                  <div class="list-drawer-actions-left">
+                    <button id="toggleMissingAddrFilterBtn" class="btn-outline btn-xs" type="button" title="僅顯示已有座標但尚未取得詳細地址的紀錄（例：離線或弱網儲存）">📍 缺地址</button>
+                    <button id="toggleGroupModeBtn" class="btn-outline btn-xs" type="button">🗂️ 日期分組</button>
+                  </div>
+                  <button type="button" id="collapseListFilterBtn" class="btn-outline btn-xs list-drawer-close-btn" aria-label="收合篩選面板">✕ 收合</button>
+                </div>
+              </div>
+            </div>
+            <div id="miniCalWrap" class="mini-cal-wrap record-list-mini-cal">
+              <div class="cal-header">
+                <button type="button" id="prevMonthBtn" class="btn-outline btn-xs">◀ 上月</button>
+                <div class="cal-month-group">
+                  <span id="calMonthTitle" class="cal-month-title"></span>
+                  <button type="button" id="jumpCalTodayBtn" class="btn-outline btn-xs">本月</button>
+                </div>
+                <button type="button" id="nextMonthBtn" class="btn-outline btn-xs">下月 ▶</button>
+              </div>
+              <div class="cal-weekdays">
+                <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+              </div>
+              <div id="calGrid" class="cal-grid"></div>
+            </div>
+          </div>
         </div>
         <div id="favModeSubbar" class="list-mode-subbar" role="group" aria-label="我的最愛操作列">
           <div class="fav-list-group-row">
@@ -5874,6 +5878,11 @@
   <div class="sheet-card" id="sheetBody"></div>
 </div>
 <div id="quickTagPopover" class="quick-tag-popover" role="dialog" aria-label="快速更改紀錄分類"></div>
+<div id="dayGroupMoreMenu" class="day-group-more-menu" role="menu" aria-label="日期分組更多操作">
+  <button type="button" class="day-group-more-item" role="menuitem" data-day-menu-act="import-slots">⭐ 加到我的最愛</button>
+  <button type="button" class="day-group-more-item" role="menuitem" data-day-menu-act="copy">📋 複製本日行程</button>
+  <button type="button" class="day-group-more-item" role="menuitem" data-day-menu-act="copy-map">🔗 複製行程（含地圖）</button>
+</div>
 <div id="floatingFabGroup" class="floating-fab-group">
   <button id="scrollTopBtn" class="scroll-top-btn" type="button" title="回到畫面頂部與篩選列" aria-label="回到頂部">🔝 頂部</button>
 </div>
@@ -6574,7 +6583,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.88';
+  const APP_VERSION = 'v8.92';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -7816,6 +7825,7 @@
       setCurrentAddrDetailsOpen(false);
     }
     if (typeof closeQuickTagPopover === 'function') closeQuickTagPopover();
+    if (typeof closeDayGroupMoreMenu === 'function') closeDayGroupMoreMenu();
     if (typeof closeAllRecordSwipes === 'function') closeAllRecordSwipes();
     if (pageId !== 'page-list' && state.batchSheetOpen) closeActionSheet();
     // v8.12：離開地圖頁時自動清除拖曳微調圖釘與點擊監聽器
@@ -8669,7 +8679,10 @@
     syncRouteStopsWithState();
     saveData({ trackChange: createdCnt > 0 });
     refreshViews();
-    const timeLabel = timeMode === 'original' ? '（保留原時間）' : '（設為今天）';
+    const nonTimeSortHint = (timeMode === 'original' && state.sortMode && state.sortMode !== 'new' && state.sortMode !== 'old')
+      ? `，目前依${state.sortMode === 'name' ? '名稱' : '距離'}排序顯示`
+      : '';
+    const timeLabel = timeMode === 'original' ? `（保留原時間${nonTimeSortHint}）` : '（設為今天）';
     const msg = isMove
       ? (createdCnt > 0
           ? `⇄ 已移動 ${createdCnt} 筆至「已儲存紀錄」${timeLabel}${skippedDup ? '（' + skippedDup + ' 筆原紀錄已存在，僅移出最愛）' : ''}`
@@ -8991,8 +9004,13 @@
       allSelected = scopeCount > 0 && scope.every(id => state.selectedIds.has(id));
       labelBase = allSelected ? (isMultiPage ? '取消本頁' : '取消全選') : (isMultiPage ? '全選本頁' : '全選');
     }
+    const showRecHeaderTools = onListPage && mode === 'records';
+    const compactHdrBtn = $('toggleCompactRecordViewBtn');
+    if (compactHdrBtn) compactHdrBtn.style.display = showRecHeaderTools ? 'inline-flex' : 'none';
+    const pairWrap = allBtn && allBtn.parentElement ? allBtn.parentElement : null;
+    if (pairWrap) pairWrap.style.display = showRecHeaderTools ? 'inline-flex' : 'none';
     if (allBtn) {
-      allBtn.style.display = onListPage ? 'inline-flex' : 'none';
+      allBtn.style.display = showRecHeaderTools ? 'inline-flex' : 'none';
       allBtn.disabled = scopeCount === 0;
       allBtn.textContent = scopeCount > 0 ? `${labelBase}` : '全選';
       allBtn.classList.toggle('active-toggle', activeSelMode && allSelected);
@@ -9001,7 +9019,7 @@
         : '進入多選模式並全選目前顯示項目';
     }
     if (exitBtn) {
-      exitBtn.style.display = onListPage ? 'inline-flex' : 'none';
+      exitBtn.style.display = showRecHeaderTools ? 'inline-flex' : 'none';
       exitBtn.disabled = !activeSelMode;
       exitBtn.title = activeSelMode ? '退出多選模式並清除勾選' : '目前不在多選模式';
     }
@@ -9206,6 +9224,14 @@
         : '檢視收藏路線（尚未收藏路線）';
     }
     if (recSub) recSub.style.display = mode === 'records' ? 'flex' : 'none';
+    const advBtnEl = $('toggleAdvancedFilterBtn');
+    if (advBtnEl) advBtnEl.style.display = (mode === 'records' && !(settings && settings.simpleMode)) ? 'inline-flex' : 'none';
+    if (typeof syncListFilterSummaryUI === 'function') syncListFilterSummaryUI();
+    if (typeof searchInput !== 'undefined' && searchInput) {
+      searchInput.placeholder = mode === 'favorites'
+        ? '搜尋最愛名稱、地址...'
+        : (mode === 'routes' ? '搜尋收藏路線名稱、站點...' : '搜尋名稱、車格、地址...');
+    }
     if (favSub) favSub.classList.toggle('show', mode === 'favorites');
     if (routeSub) routeSub.classList.toggle('show', mode === 'routes');
     if ($('favSortSelect')) $('favSortSelect').value = state.favSortMode || 'custom';
@@ -10954,6 +10980,35 @@
     if (pop) pop.classList.remove('show');
     quickTagPopoverState.id = null;
   }
+  let dayGroupMoreMenuState = { dateKey: null };
+  function closeDayGroupMoreMenu() {
+    const menu = $('dayGroupMoreMenu');
+    if (menu) menu.classList.remove('show');
+    dayGroupMoreMenuState.dateKey = null;
+  }
+  function openDayGroupMoreMenu(anchorEl, dateKey) {
+    const menu = $('dayGroupMoreMenu');
+    if (!menu || !anchorEl || !dateKey) return;
+    if (menu.classList.contains('show') && dayGroupMoreMenuState.dateKey === dateKey) {
+      closeDayGroupMoreMenu();
+      return;
+    }
+    closeQuickTagPopover();
+    dayGroupMoreMenuState.dateKey = dateKey;
+    menu.classList.add('show');
+    const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+    const r = anchorEl.getBoundingClientRect();
+    const mw = menu.offsetWidth || 176;
+    const mh = menu.offsetHeight || 124;
+    let left = r.right - mw;
+    if (left < 10) left = 10;
+    if (left + mw > vw - 10) left = Math.max(10, vw - mw - 10);
+    let top = r.bottom + 5;
+    if (top + mh > vh - 12 && r.top - mh - 5 >= 10) top = r.top - mh - 5;
+    menu.style.left = Math.round(left) + 'px';
+    menu.style.top = Math.round(top) + 'px';
+  }
   function quickChangeRecordTag(id, rawTag) {
     if (guardIdbHydrating('更改分類')) return false;
     const item = state.locations.find(x => x.id === id);
@@ -11942,7 +11997,7 @@
         const dayEntries = state._lastGroupedMap.get(dk);
         if (!dayEntries) return;
         const selCnt = state.selectMode ? dayEntries.filter(x => state.selectedIds.has(x.item.id)).length : 0;
-        subEl.textContent = `共 ${dayEntries.length} 筆${selCnt > 0 ? ` · 已勾選 ${selCnt} 筆` : ''}（點標題展開）`;
+        subEl.textContent = `${dayEntries.length} 筆${selCnt > 0 ? ` · ✓${selCnt}` : ''}`;
       });
     }
   }
@@ -21685,6 +21740,20 @@
       }
     }
   }
+  function toMapFavPoint(favIdx, slot, locMap) {
+    const linked = (slot && slot.id && !slot.detached && locMap && locMap.has(slot.id)) ? locMap.get(slot.id) : null;
+    return {
+      favIdx,
+      id: linked ? linked.id : '',
+      isLinked: !!linked,
+      isStandaloneFav: !linked,
+      note: slot.label || slot.fallbackNote || (linked && linked.note) || '我的最愛',
+      tag: slot.tag || (linked && linked.tag) || '行程',
+      address: slot.address || (linked && linked.address) || '',
+      lat: String(slot.lat),
+      lng: String(slot.lng)
+    };
+  }
   function buildMapFavPointsForList(listId, locMap) {
     const target = normalizeFavListId(listId != null ? listId : getActiveFavListId());
     const map = locMap || buildLocationIdMap();
@@ -21693,18 +21762,7 @@
       if (!raw || normalizeFavListId(raw.favList) !== target) return;
       const slot = resolveQuickNavSlotItem(raw, map);
       if (!slot || !hasValidCoords(slot.lat, slot.lng)) return;
-      const linked = (slot.id && !slot.detached && map.has(slot.id)) ? map.get(slot.id) : null;
-      out.push({
-        favIdx,
-        id: linked ? linked.id : '',
-        isLinked: !!linked,
-        isStandaloneFav: !linked,
-        note: slot.label || slot.fallbackNote || (linked && linked.note) || '我的最愛',
-        tag: slot.tag || (linked && linked.tag) || '行程',
-        address: slot.address || (linked && linked.address) || '',
-        lat: String(slot.lat),
-        lng: String(slot.lng)
-      });
+      out.push(toMapFavPoint(favIdx, slot, map));
     });
     return out;
   }
@@ -21773,20 +21831,7 @@
     state.selectedIds.clear();
     state.mapSearchPreview = null;
     state.mapFavListMode = false;
-    state.mapFavPoints = withCoord.map(({ favIdx, slot }) => {
-      const linked = (slot.id && !slot.detached && locMap.has(slot.id)) ? locMap.get(slot.id) : null;
-      return {
-        favIdx,
-        id: linked ? linked.id : '',
-        isLinked: !!linked,
-        isStandaloneFav: !linked,
-        note: slot.label || slot.fallbackNote || (linked && linked.note) || '我的最愛',
-        tag: slot.tag || (linked && linked.tag) || '行程',
-        address: slot.address || (linked && linked.address) || '',
-        lat: String(slot.lat),
-        lng: String(slot.lng)
-      };
-    });
+    state.mapFavPoints = withCoord.map(({ favIdx, slot }) => toMapFavPoint(favIdx, slot, locMap));
     state.mapForceAllMode = false;
     state.mapOpenedFromCloud = false;
     state.mapOpenedFromRoutes = false;
@@ -22454,6 +22499,34 @@
       if (state.activeTag === 'ARCHIVED') state.activeTag = 'ALL';
       selEl.innerHTML = opts.join('');
       selEl.value = state.activeTag || 'ALL';
+    }
+    const stripEl = $('listQuickTagStrip');
+    if (stripEl) {
+      const sortedTagsForStrip = allTags
+        .filter(t => (tagCounts.get(t) || 0) > 0 || state.activeTag === t)
+        .sort((a, b) => {
+          const aPark = a === '停車' ? 1 : 0;
+          const bPark = b === '停車' ? 1 : 0;
+          if (aPark !== bPark) return bPark - aPark;
+          return (tagCounts.get(b) || 0) - (tagCounts.get(a) || 0);
+        });
+      const chips = [
+        `<button type="button" class="list-quick-tag-chip ${state.activeTag === 'ALL' ? 'active' : ''}" data-quick-tag="ALL" aria-pressed="${state.activeTag === 'ALL' ? 'true' : 'false'}">全部 <span class="chip-cnt">${activeTotal}</span></button>`
+      ];
+      sortedTagsForStrip.forEach(t => {
+        const st = getTagStyle(t);
+        const cnt = tagCounts.get(t) || 0;
+        const on = state.activeTag === t;
+        chips.push(`<button type="button" class="list-quick-tag-chip ${on ? 'active' : ''}" data-quick-tag="${esc(t)}" aria-pressed="${on ? 'true' : 'false'}">${esc(st.icon)} ${esc(t)} <span class="chip-cnt">${cnt}</span></button>`);
+      });
+      stripEl.innerHTML = chips.join('');
+    }
+    const moreWrap = $('listMoreCatWrap');
+    if (moreWrap) {
+      const hasManyTags = allTags.filter(t => (tagCounts.get(t) || 0) > 0 || state.activeTag === t).length > 6;
+      moreWrap.classList.toggle('init-hidden', !hasManyTags);
+      moreWrap.style.display = hasManyTags ? 'inline-flex' : 'none';
+      moreWrap.classList.toggle('has-active', hasManyTags && state.activeTag !== 'ALL');
     }
   }
   function getRecordSearchHay(item) {
@@ -23282,9 +23355,20 @@
     if (activeMissingAddrChip) {
       activeMissingAddrChip.style.display = showMissingAddrChip ? 'inline-flex' : 'none';
     }
+    const activeRadiusChip = $('activeRadiusChip');
+    const showRadiusChip = state.radiusMetersFilter > 0;
+    if (activeRadiusChip) {
+      activeRadiusChip.textContent = showRadiusChip ? `📍 ${state.radiusMetersFilter >= 1000 ? (state.radiusMetersFilter / 1000) + 'km' : state.radiusMetersFilter + 'm'} 內 ✕` : '';
+      activeRadiusChip.style.display = showRadiusChip ? 'inline-flex' : 'none';
+    }
+    const activeGroupChip = $('activeGroupChip');
+    const showGroupChip = !!state.groupByDate;
+    if (activeGroupChip) {
+      activeGroupChip.style.display = showGroupChip ? 'inline-flex' : 'none';
+    }
     const chipsRowEl = $('listActiveChipsRow');
     if (chipsRowEl) {
-      chipsRowEl.style.display = (showDateChip || showMissingChip || showMissingAddrChip) ? 'flex' : 'none';
+      chipsRowEl.style.display = (showDateChip || showRadiusChip || showGroupChip || showMissingChip || showMissingAddrChip) ? 'flex' : 'none';
     }
     let activeMissingAddrCount = 0;
     for (let i = 0; i < state.locations.length; i++) {
@@ -23298,7 +23382,7 @@
     const missingAddrFilterBtn = $('toggleMissingAddrFilterBtn');
     if (missingAddrFilterBtn) {
       missingAddrFilterBtn.classList.toggle('active-toggle', !!state.filterMissingAddr);
-      missingAddrFilterBtn.textContent = activeMissingAddrCount > 0 ? `📍 無詳細地址 (${activeMissingAddrCount})` : '📍 無詳細地址';
+      missingAddrFilterBtn.textContent = activeMissingAddrCount > 0 ? `📍 缺地址 (${activeMissingAddrCount})` : '📍 缺地址';
     }
     toggleGroupModeBtn.classList.toggle('active-toggle', state.groupByDate);
     state._lastFilteredCount = idbState.hydrating ? 0 : filtered.length;
@@ -23359,10 +23443,10 @@
         : state.expandedDateGroups.has(dk));
       const toolbarHtml = sortedDateKeys.length > 3
         ? `<div class="day-group-toolbar">
-            <span>📅 共 ${sortedDateKeys.length} 個日期分組（預設展開前 3 組以維持流暢）</span>
-            <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              <button type="button" class="btn-outline btn-xs" data-all-day-expand="1">展開全部</button>
-              <button type="button" class="btn-outline btn-xs" data-all-day-expand="0">僅留前 3 組</button>
+            <span>📅 ${sortedDateKeys.length} 組 · 預設展開前 3</span>
+            <div class="day-group-toolbar-acts">
+              <button type="button" class="btn-outline btn-xs" data-all-day-expand="1">全展開</button>
+              <button type="button" class="btn-outline btn-xs" data-all-day-expand="0">前 3 組</button>
             </div>
           </div>`
         : '';
@@ -23378,16 +23462,14 @@
             <div class="day-group-head">
               <div class="day-group-head-toggle" tabindex="0" role="button" aria-expanded="${expanded ? 'true' : 'false'}" data-toggle-day-group="${esc(dk)}" data-day-default-idx="${idx}" title="點此展開／收合此日期分組">
                 <span class="day-group-chev">${expanded ? '▾' : '▸'}</span>
-                <div style="min-width:0;">
-                  <div class="day-group-title">📅 ${esc(formatDateWithWeekday(dk))}</div>
-                  <div class="day-group-sub">共 ${dayEntries.length} 筆${!expanded && selCnt > 0 ? ` · 已勾選 ${selCnt} 筆` : ''}${expanded ? '' : '（點標題展開）'}</div>
+                <div class="day-group-title-row">
+                  <span class="day-group-title">${esc(formatDateWithWeekday(dk))}</span>
+                  <span class="day-group-sub">${dayEntries.length} 筆${!expanded && selCnt > 0 ? ` · ✓${selCnt}` : ''}</span>
                 </div>
               </div>
-              <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                <button type="button" class="btn-outline btn-xs" data-day-import-slots="${esc(dk)}" title="將本日行程直接加入「我的最愛」">⭐ 加到最愛</button>
-                <button type="button" class="btn-success btn-xs" data-day-route="${esc(dk)}" ${dayEntries.length < 2 ? 'disabled' : ''}>🗺️ 本日路線</button>
-                <button type="button" class="btn-outline btn-xs" data-day-copy="${esc(dk)}">📋 複製行程</button>
-                <button type="button" class="btn-outline btn-xs" data-day-copy-map="${esc(dk)}" title="複製本日行程並附上各站 Google 地圖連結">🔗 複製(含地圖)</button>
+              <div class="day-group-acts">
+                <button type="button" class="btn-success btn-xs" data-day-route="${esc(dk)}" ${dayEntries.length < 2 ? 'disabled' : ''} title="規劃本日多點路線" aria-label="規劃本日路線">🗺️ 路線</button>
+                <button type="button" class="btn-outline btn-xs day-group-more-btn" data-day-more-menu="${esc(dk)}" aria-haspopup="menu" title="更多本日操作（加到最愛／複製行程）" aria-label="更多本日操作">⋯</button>
               </div>
             </div>
             ${rowsHtml}
@@ -24960,10 +25042,8 @@
     const showCustomOpt = !isFull && hasStandaloneQuickNavSlots();
     const hasCloudCache = state.locations.some(x => x && x.cloudSynced);
     const scopeBar = $('batchExportScopeBar');
-    const onlyActWrap = $('batchExportOnlyActiveWrap');
     const cloudWrap = $('batchExportIncludeCloudWrap');
     const customWrap = $('batchExportIncludeCustomSlotsWrap');
-    if (onlyActWrap) onlyActWrap.style.display = isTools ? 'inline-flex' : 'none';
     if (cloudWrap) cloudWrap.style.display = (isTools && hasCloudCache) ? 'inline-flex' : 'none';
     if (customWrap) customWrap.style.display = showCustomOpt ? 'inline-flex' : 'none';
     if (scopeBar) scopeBar.style.display = (isTools || showCustomOpt) ? 'flex' : 'none';
@@ -29036,16 +29116,10 @@ ${incomingApiUrl}
       return;
     }
     if (isMapLocatingUser) return;
-    const topBtn = $('mapLocateMeBtn');
     const floatBtn = $('mapFloatLocateBtn');
-    const origTopText = topBtn ? topBtn.textContent : '🎯 目前位置';
     const origFloatText = floatBtn ? floatBtn.textContent : '◎';
     const setBusy = busy => {
       isMapLocatingUser = busy;
-      if (topBtn) {
-        topBtn.disabled = busy;
-        topBtn.textContent = busy ? '⏳ 定位中...' : origTopText;
-      }
       if (floatBtn) {
         floatBtn.disabled = busy;
         floatBtn.textContent = busy ? '…' : origFloatText;
@@ -29075,7 +29149,6 @@ ${incomingApiUrl}
       { highAccTimeout: 12000, lowAccTimeout: 6000, highAccMaxAge: 0, lowAccMaxAge: 10000, targetAccuracy: 25 }
     );
   }
-  onEl('mapLocateMeBtn', 'click', locateUserOnMap);
   onEl('mapFloatLocateBtn', 'pointerdown', () => {
     mapFloatLongPressFired = false;
     clearTimeout(mapFloatLongPressTimer);
@@ -29752,17 +29825,42 @@ ${incomingApiUrl}
     const hasSearch = !!searchInput.value.trim();
     const hasCategoryFilter = state.activeTag !== 'ALL';
     const hasCustomSort = state.sortMode !== 'new';
-    const showReset = anyFilterActive || hasSearch || hasCategoryFilter || hasCustomSort || !!state.groupByDate;
+    const isRecordsTab = (state.listViewMode || 'records') === 'records';
+    const showReset = isRecordsTab
+      ? (anyFilterActive || hasSearch || hasCategoryFilter || hasCustomSort || !!state.groupByDate)
+      : hasSearch;
+    const quickSortBtn = $('listQuickSortBtn');
+    if (quickSortBtn) {
+      const sMap = { new: '最新', old: '最舊', name: '名稱', dist: '最近' };
+      quickSortBtn.textContent = `↕️ ${sMap[state.sortMode || 'new'] || '最新'}`;
+      quickSortBtn.classList.toggle('active-toggle', !!(state.sortMode && state.sortMode !== 'new'));
+      quickSortBtn.style.display = isRecordsTab ? 'inline-flex' : 'none';
+    }
     const advBtn = $('toggleAdvancedFilterBtn');
     const advDrawerOpen = !!state.listFilterExpanded;
     if (advBtn) {
-      advBtn.textContent = advActiveCount > 0 ? `🎛️ 篩選(${advActiveCount})` : '🎛️ 篩選';
+      advBtn.textContent = advActiveCount > 0 ? `🎛️ 篩選 ${advActiveCount}` : '🎛️ 篩選';
       advBtn.classList.toggle('active-toggle', advDrawerOpen);
       advBtn.classList.toggle('has-active-filters', !advDrawerOpen && advActiveCount > 0);
       advBtn.setAttribute('aria-expanded', advDrawerOpen ? 'true' : 'false');
+      advBtn.style.display = (isRecordsTab && !(settings && settings.simpleMode)) ? 'inline-flex' : 'none';
+    }
+    if (typeof sortSelect !== 'undefined' && sortSelect) {
+      sortSelect.value = state.sortMode || 'new';
+      sortSelect.classList.toggle('filter-select-active', !!(state.sortMode && state.sortMode !== 'new'));
+    }
+    if (typeof filterRadiusSelect !== 'undefined' && filterRadiusSelect) {
+      filterRadiusSelect.value = String(state.radiusMetersFilter || 0);
+      filterRadiusSelect.classList.toggle('filter-select-active', (state.radiusMetersFilter || 0) > 0);
     }
     if (toggleMiniCalBtn) {
       toggleMiniCalBtn.setAttribute('aria-expanded', state.calOpen ? 'true' : 'false');
+    }
+    const stickyTabsWrap = $('recordListTagTabsWrap');
+    if (stickyTabsWrap) {
+      const shouldUnpin = isRecordsTab && (!!state.calOpen || !!state.listFilterExpanded);
+      stickyTabsWrap.classList.toggle('is-unpinned', shouldUnpin);
+      if (shouldUnpin) stickyTabsWrap.classList.remove('is-stuck');
     }
     const collapsedResetBtn = $('listCollapsedResetBtn');
     if (collapsedResetBtn) {
@@ -29805,6 +29903,45 @@ ${incomingApiUrl}
     showToast((settings && settings.simpleMode) ? '↩️ 已返回全部地點' : '↺ 已重設「已儲存紀錄」篩選條件');
   }
   // 列表頁常駐快速分類膠囊、快捷控制列與單層雙分頁篩選抽屜
+  function applyListCategorySelection(nextTag) {
+    const cleanTag = nextTag || 'ALL';
+    const wasOtherMode = state.listViewMode !== 'records';
+    if (!wasOtherMode && state.activeTag === cleanTag) return;
+    state.listViewMode = 'records';
+    state.activeTag = cleanTag;
+    state.listPage = 1;
+    syncFilterTagSelect();
+    syncListViewModeUI();
+    refreshListAndCal(true);
+    if (settings && settings.simpleMode && state.selectMode && state.selectedIds.size > 0) {
+      const visibleSet = new Set(state.currentFilteredIds);
+      let dropped = 0;
+      Array.from(state.selectedIds).forEach(id => {
+        if (!visibleSet.has(id)) { state.selectedIds.delete(id); dropped++; }
+      });
+      if (dropped > 0) {
+        updateSelectionButtons();
+        renderMainList();
+        showToast(`ℹ️ 已自動移除 ${dropped} 筆不在目前分類的勾選`);
+      }
+    }
+  }
+  onEl('listQuickTagStrip', 'click', e => {
+    const btn = e.target.closest('[data-quick-tag]');
+    if (!btn) return;
+    applyListCategorySelection(btn.getAttribute('data-quick-tag'));
+    try { btn.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (_) {}
+  });
+  onEl('activeRadiusChip', 'click', () => {
+    state.radiusMetersFilter = 0;
+    if (filterRadiusSelect) filterRadiusSelect.value = '0';
+    refreshListAndCal(true);
+  });
+  onEl('activeGroupChip', 'click', () => {
+    state.groupByDate = false;
+    state.listPage = 1;
+    renderMainList();
+  });
   onEl('listCategorySelect', 'change', e => {
     const nextTag = (e && e.target && e.target.value) ? e.target.value : 'ALL';
     const wasOtherMode = state.listViewMode !== 'records';
@@ -29889,7 +30026,28 @@ ${incomingApiUrl}
     refreshListAndCal(true);
   });
   onEl('collapseListFilterBtn', 'click', () => setListFilterExpanded(false, false));
-  onEl('listCollapsedResetBtn', 'click', resetAllListFilters);
+  onEl('listCollapsedResetBtn', 'click', () => {
+    if ((state.listViewMode || 'records') !== 'records') {
+      clearListSearchInputSilent();
+      syncListFilterSummaryUI();
+      renderMainList();
+      return;
+    }
+    resetAllListFilters();
+  });
+  onEl('listQuickSortBtn', 'click', () => {
+    const order = ['new', 'dist', 'name', 'old'];
+    const labels = { new: '最新優先', dist: '離我最近', name: '名稱筆畫', old: '最舊優先' };
+    const curIdx = order.indexOf(state.sortMode || 'new');
+    const nextSort = order[(curIdx + 1) % order.length];
+    state.sortMode = nextSort;
+    if (sortSelect) sortSelect.value = nextSort;
+    state.listPage = 1;
+    syncListFilterSummaryUI();
+    showToast(`↕️ 已切換為「${labels[nextSort]}」`);
+    if (nextSort === 'dist' && !state.currentRefCoords) ensureCurrentCoords(() => renderMainList());
+    else renderMainList();
+  });
   $('toggleAdvancedFilterBtn').addEventListener('click', () => {
     setListFilterExpanded(!state.listFilterExpanded, false);
   });
@@ -30726,6 +30884,7 @@ ${incomingApiUrl}
   sortSelect.addEventListener('change', () => {
     state.sortMode = sortSelect.value;
     state.listPage = 1;
+    syncListFilterSummaryUI();
     if (state.sortMode === 'dist' && !state.currentRefCoords) {
       ensureCurrentCoords(() => renderMainList());
     } else {
@@ -30737,6 +30896,7 @@ ${incomingApiUrl}
       const rad = parseInt(filterRadiusSelect.value, 10) || 0;
       const applyRadius = () => {
         state.radiusMetersFilter = rad;
+        syncListFilterSummaryUI();
         refreshListAndCal(true);
       };
       if (rad > 0 && !state.currentRefCoords) ensureCurrentCoords(applyRadius);
@@ -30784,36 +30944,21 @@ ${incomingApiUrl}
       updateSelectionButtons();
       return;
     }
-    const dayImportBtn = e.target.closest('button[data-day-import-slots]');
-    if (dayImportBtn) {
+    const dayMoreBtn = e.target.closest('button[data-day-more-menu]');
+    if (dayMoreBtn) {
       e.stopPropagation();
-      openDayImportSlotsModal(dayImportBtn.getAttribute('data-day-import-slots'));
+      openDayGroupMoreMenu(dayMoreBtn, dayMoreBtn.getAttribute('data-day-more-menu'));
       return;
     }
     const dayRouteBtn = e.target.closest('button[data-day-route]');
     if (dayRouteBtn) {
       e.stopPropagation();
+      closeDayGroupMoreMenu();
       const dk = dayRouteBtn.getAttribute('data-day-route');
       const dayEntries = (state._lastGroupedMap && state._lastGroupedMap.get(dk)) || [];
       if (dayEntries.length < 2) return;
       const stopsList = dayEntries.map(x => buildRouteStopFromRecord(x.item)).filter(Boolean);
       openRouteOrderModalWithStops(stopsList, `📅 ${dk.slice(5)} 單日路線（導航前增減／調整）`);
-      return;
-    }
-    const dayCopyBtn = e.target.closest('button[data-day-copy]');
-    if (dayCopyBtn) {
-      e.stopPropagation();
-      const dk = dayCopyBtn.getAttribute('data-day-copy');
-      const dayEntries = (state._lastGroupedMap && state._lastGroupedMap.get(dk)) || [];
-      if (dayEntries.length) copyDayItineraryText(dk, dayEntries, false);
-      return;
-    }
-    const dayCopyMapBtn = e.target.closest('button[data-day-copy-map]');
-    if (dayCopyMapBtn) {
-      e.stopPropagation();
-      const dk = dayCopyMapBtn.getAttribute('data-day-copy-map');
-      const dayEntries = (state._lastGroupedMap && state._lastGroupedMap.get(dk)) || [];
-      if (dayEntries.length) copyDayItineraryText(dk, dayEntries, true);
       return;
     }
     const toggleDayEl = e.target.closest('[data-toggle-day-group]');
@@ -31095,6 +31240,23 @@ ${incomingApiUrl}
   };
   $('recordList').addEventListener('touchend', finishRecordSwipe, { passive: true });
   $('recordList').addEventListener('touchcancel', finishRecordSwipe, { passive: true });
+  if ($('dayGroupMoreMenu')) {
+    $('dayGroupMoreMenu').addEventListener('click', e => {
+      const itemBtn = e.target.closest('[data-day-menu-act]');
+      if (!itemBtn) return;
+      e.stopPropagation();
+      const act = itemBtn.getAttribute('data-day-menu-act');
+      const dk = dayGroupMoreMenuState.dateKey;
+      closeDayGroupMoreMenu();
+      if (!dk) return;
+      if (act === 'import-slots') {
+        openDayImportSlotsModal(dk);
+      } else if (act === 'copy' || act === 'copy-map') {
+        const dayEntries = (state._lastGroupedMap && state._lastGroupedMap.get(dk)) || [];
+        if (dayEntries.length) copyDayItineraryText(dk, dayEntries, act === 'copy-map');
+      }
+    });
+  }
   if ($('quickTagPopover')) {
     $('quickTagPopover').addEventListener('click', e => {
       if (e.target.closest('[data-qtag-close]')) {
@@ -32795,6 +32957,12 @@ ${incomingApiUrl}
         closeQuickTagPopover();
       }
     }
+    const dayMenu = $('dayGroupMoreMenu');
+    if (dayMenu && dayMenu.classList.contains('show')) {
+      if (!dayMenu.contains(e.target) && !e.target.closest('button[data-day-more-menu]')) {
+        closeDayGroupMoreMenu();
+      }
+    }
     if (!e.target.closest('.record-item.is-swipe-open')) {
       closeAllRecordSwipes();
     }
@@ -32816,6 +32984,7 @@ ${incomingApiUrl}
     }
     closeActionSheet();
     closeQuickTagPopover();
+    closeDayGroupMoreMenu();
     closeAllRecordSwipes();
     if (typeof setCurrentAddrDetailsOpen === 'function') setCurrentAddrDetailsOpen(false);
     const confirmModalEl = $('confirmActionModal');
@@ -33061,21 +33230,35 @@ ${incomingApiUrl}
     const el = $('storageErrorBanner');
     if (el) el.classList.remove('show');
   });
+  function syncTopBarStickyOffset() {
+    const topBarEl = document.querySelector('.top-bar');
+    if (!topBarEl || !document.documentElement) return 0;
+    const pos = window.getComputedStyle(topBarEl).position;
+    const h = (pos === 'sticky' || pos === 'fixed')
+      ? Math.max(0, Math.round(topBarEl.getBoundingClientRect().height))
+      : 0;
+    document.documentElement.style.setProperty('--top-bar-h', h + 'px');
+    return h;
+  }
   function syncFloatingListControls() {
     const scrollTopBtn = $('scrollTopBtn');
-    const headerEl = $('recordListHeader');
+    const stickyWrapEl = $('recordListTagTabsWrap');
+    const topH = syncTopBarStickyOffset();
     const y = window.scrollY || document.documentElement.scrollTop || 0;
     const onListPage = !!($('page-list') && $('page-list').classList.contains('active'));
     if (scrollTopBtn) {
       scrollTopBtn.classList.toggle('show', y > 360);
     }
-    if (headerEl) {
+    if (stickyWrapEl) {
+      const isRecordsTab = (state.listViewMode || 'records') === 'records';
+      const shouldUnpin = isRecordsTab && (!!state.calOpen || !!state.listFilterExpanded);
+      stickyWrapEl.classList.toggle('is-unpinned', shouldUnpin);
       let stuck = false;
-      if (onListPage && y > 10) {
-        const rect = headerEl.getBoundingClientRect();
-        stuck = rect.top <= 1 && rect.bottom > 0;
+      if (!shouldUnpin && onListPage && y > 10) {
+        const rect = stickyWrapEl.getBoundingClientRect();
+        stuck = rect.top <= topH + 1 && rect.bottom > topH;
       }
-      headerEl.classList.toggle('is-stuck', stuck);
+      stickyWrapEl.classList.toggle('is-stuck', stuck);
     }
   }
   let scrollRafId = 0;
@@ -33085,6 +33268,7 @@ ${incomingApiUrl}
     scrollRafId = raf(() => {
       scrollRafId = 0;
       closeAllRecordSwipes();
+      closeDayGroupMoreMenu();
       const qPop = $('quickTagPopover');
       if (qPop && qPop.classList.contains('show')) {
         const activeEl = document.activeElement;
