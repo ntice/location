@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.87｜更新日期：2026-12-25｜由 v8.66 升級：新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.88｜更新日期：2026-12-28｜由 v8.87 升級：修復我的最愛多選後「看地圖」未統一顯示當前所選地標、備份同步 favListNames、最愛移回已儲存紀錄支援「保留原時間／設為今天」、窄螢幕共編 5 欄地圖來源列改為橫向滑動並清理舊版殘留已隱藏分支｜新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.87</title>
+  <title>位置紀錄工作台 v8.88</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.87" />
+  <meta property="og:title" content="位置紀錄工作台 v8.88" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <meta name="theme-color" id="metaThemeColor" content="#1d4ed8">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231d4ed8'/><path d='M32 10c-9.9 0-18 7.8-18 17.5 0 12.6 18 26.5 18 26.5s18-13.9 18-26.5C50 17.8 41.9 10 32 10z' fill='%23ffffff'/><circle cx='32' cy='27' r='6.5' fill='%23ef4444'/></svg>">
@@ -955,11 +955,13 @@
       100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
     }
     .user-loc-pin { background: #2563eb; border-radius: 50%; width: 14px; height: 14px; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25); animation: userLocPulse 2s ease-out infinite; }
-    /* v8.87：地圖來源切換支援「我的最愛」與「收藏路線」（共編關閉顯示 3 欄，開啟顯示 5 欄） */
+    /* v8.88：地圖來源切換支援「我的最愛」與「收藏路線」（窄螢幕共編 5 欄改橫向滑動維持點按舒適度） */
     .map-source-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0 0 8px; padding: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; }
     html.cloud-enabled .map-source-switch { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    @media (max-width: 440px) {
-      html.cloud-enabled .map-source-switch .map-source-btn { font-size: 0.68rem; padding: 5px 2px; letter-spacing: -0.02em; }
+    @media (max-width: 520px) {
+      html.cloud-enabled .map-source-switch { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-snap-type: x proximity; gap: 5px; }
+      html.cloud-enabled .map-source-switch::-webkit-scrollbar { display: none; }
+      html.cloud-enabled .map-source-switch .map-source-btn { flex: 0 0 auto; white-space: nowrap; min-height: 36px; padding: 6px 11px; font-size: 0.78rem; scroll-snap-align: center; }
     }
     .map-fav-picker-bar { display: none; margin: 0 0 8px; padding: 6px 8px; border-radius: 10px; background: #fffbeb; border: 1px solid #fcd34d; gap: 5px; align-items: center; }
     .map-fav-picker-bar.show { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -2012,7 +2014,7 @@
   html.ui-simple #miniCalWrap,
   html.ui-simple #missingCoordRetryBar,
   html.ui-simple #missingAddrBackfillBar,
-  html.ui-simple #mapSelectionBanner,
+  html.ui-simple #mapSelectionBanner:not(.is-fav-selection),
   html.ui-simple #mapRenderCapBanner,
   html.ui-simple #mapGeocodeProgressBar,
   html.ui-simple #mapGeocodeResumeBar,
@@ -4653,7 +4655,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.87</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.88</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="切換深淺色外觀" title="外觀模式：跟隨系統（點此切換）">🌓</button>
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
@@ -6572,7 +6574,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.87';
+  const APP_VERSION = 'v8.88';
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -8251,6 +8253,8 @@
       if (customFg) out.customFg = customFg;
       if (s.customTag) out.customTag = true;
       if (s.detached) out.detached = true;
+      if (typeof s.origTimestamp === 'string' && s.origTimestamp.trim()) out.origTimestamp = s.origTimestamp.trim().slice(0, 32);
+      if (typeof s.origDateKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.origDateKey.trim())) out.origDateKey = s.origDateKey.trim();
       return out;
     });
     return compactQuickNavSlotsArray(sanitized).slots;
@@ -8430,7 +8434,24 @@
     let dupCnt = 0;
     validItems.forEach(it => {
       const slotObj = makeDetachedSlotFromRecord(it, targetList);
-      if (isDuplicateSlotInList(state.quickNavSlots, slotObj, targetList)) {
+      const existingIdx = state.quickNavSlots.findIndex(s =>
+        s && normalizeFavListId(s.favList) === targetList &&
+        ((it.id && s.id && s.id === it.id) || isDuplicateSlotInList([s], slotObj, targetList))
+      );
+      if (existingIdx >= 0) {
+        const cur = state.quickNavSlots[existingIdx];
+        if (cur) {
+          state.quickNavSlots[existingIdx] = {
+            ...cur,
+            id: '',
+            detached: true,
+            address: slotObj.address || cur.address,
+            lat: slotObj.lat || cur.lat,
+            lng: slotObj.lng || cur.lng,
+            origTimestamp: slotObj.origTimestamp || cur.origTimestamp || '',
+            origDateKey: slotObj.origDateKey || cur.origDateKey || ''
+          };
+        }
         dupCnt++;
       } else {
         state.quickNavSlots.push(slotObj);
@@ -8560,23 +8581,41 @@
       : `📋 已複製 ${addedCnt} 筆至「${listName}」${dupCnt ? '（略過 ' + dupCnt + ' 筆重複）' : ''}`;
     offerUndo(msg, snap);
   }
-  function buildRecordPartialFromFavSlot(resolved) {
+  function buildRecordPartialFromFavSlot(resolved, opts) {
     const valid = hasValidCoords(resolved.lat, resolved.lng);
     const cleanAddr = (resolved.address && !String(resolved.address).startsWith('（')) ? String(resolved.address).trim() : '';
     const note = String(resolved.label || resolved.fallbackNote || '我的最愛').trim() || '我的最愛';
+    const useOrigTime = !!(opts && opts.timeMode === 'original');
+    const linked = (opts && opts.linkedRec) || null;
+    const origTs = (linked && linked.timestamp) || resolved.origTimestamp || '';
+    const origDk = (linked && linked.dateKey) || resolved.origDateKey || '';
+    const hasOrigTs = useOrigTime && !!String(origTs || '').trim();
+    const hasOrigDk = useOrigTime && /^\d{4}-\d{2}-\d{2}$/.test(String(origDk || '').trim());
+    let derivedDk = '';
+    if (hasOrigTs && !hasOrigDk) {
+      const m = String(origTs).trim().match(/^(\d{4})[\/-](\d{2})[\/-](\d{2})/);
+      if (m) derivedDk = `${m[1]}-${m[2]}-${m[3]}`;
+    }
     return {
       note,
       tag: normalizeLegacyTag(resolved.tag || '行程') || '行程',
       address: cleanAddr || (valid ? '' : '（未填寫地址）'),
       lat: valid ? String(resolved.lat) : '',
       lng: valid ? String(resolved.lng) : '',
-      timestamp: nowTimeStr(),
-      dateKey: getTodayDateKey(),
+      timestamp: hasOrigTs ? String(origTs).trim() : nowTimeStr(),
+      dateKey: hasOrigDk ? String(origDk).trim() : (derivedDk || getTodayDateKey()),
       archived: false
     };
   }
-  function transferFavSlotsToRecords(slotIndices, mode) {
+  function hasSlotOriginalTime(raw, locMap) {
+    if (!raw) return false;
+    if (raw.origTimestamp || (raw.origDateKey && /^\d{4}-\d{2}-\d{2}$/.test(String(raw.origDateKey)))) return true;
+    const linked = (raw.id && !raw.detached && locMap) ? locMap.get(raw.id) : null;
+    return !!(linked && (linked.timestamp || linked.dateKey));
+  }
+  function transferFavSlotsToRecords(slotIndices, mode, opts) {
     const isMove = mode === 'move';
+    const timeMode = (opts && opts.timeMode === 'original') ? 'original' : 'today';
     if (guardIdbHydrating(isMove ? '移動至已儲存紀錄' : '複製至已儲存紀錄')) return;
     const locMap = buildLocationIdMap();
     const idxs = Array.from(new Set((Array.isArray(slotIndices) ? slotIndices : []).filter(i => Number.isInteger(i) && i >= 0 && i < state.quickNavSlots.length && state.quickNavSlots[i]))).sort((a, b) => a - b);
@@ -8588,14 +8627,14 @@
     idxs.forEach(idx => {
       const raw = state.quickNavSlots[idx];
       if (!raw) return;
+      const linkedRec = (raw.id && !raw.detached && locMap.has(raw.id)) ? locMap.get(raw.id) : null;
       const resolved = resolveQuickNavSlotItem(raw, locMap) || raw;
-      const isLiveLinked = !!(raw.id && !raw.detached && locMap.has(raw.id));
-      if (isLiveLinked && isMove) {
+      if (linkedRec && isMove) {
         removeSet.add(idx);
         skippedDup++;
         return;
       }
-      const partial = buildRecordPartialFromFavSlot(resolved);
+      const partial = buildRecordPartialFromFavSlot(resolved, { timeMode, linkedRec });
       const existsExact = state.locations.some(x => {
         if (!x) return false;
         if (partial.lat && partial.lng && hasValidCoords(x.lat, x.lng) && Math.abs(Number(x.lat) - Number(partial.lat)) < 1e-5 && Math.abs(Number(x.lng) - Number(partial.lng)) < 1e-5 && String(x.note || '').trim() === partial.note) return true;
@@ -8609,7 +8648,7 @@
       }
       const rec = normalizeRecords([{ id: newId(), ...partial, archived: false }])[0];
       state.locations.unshift(rec);
-      if (rec && rec.tag === '停車' && settings) {
+      if (rec && rec.tag === '停車' && settings && timeMode !== 'original') {
         settings.activeParkingNavId = rec.id;
         persistSettings();
       }
@@ -8630,11 +8669,12 @@
     syncRouteStopsWithState();
     saveData({ trackChange: createdCnt > 0 });
     refreshViews();
+    const timeLabel = timeMode === 'original' ? '（保留原時間）' : '（設為今天）';
     const msg = isMove
       ? (createdCnt > 0
-          ? `⇄ 已移動 ${createdCnt} 筆至「已儲存紀錄」${skippedDup ? '（' + skippedDup + ' 筆原紀錄已存在，僅移出最愛）' : ''}`
+          ? `⇄ 已移動 ${createdCnt} 筆至「已儲存紀錄」${timeLabel}${skippedDup ? '（' + skippedDup + ' 筆原紀錄已存在，僅移出最愛）' : ''}`
           : `⇄ 原紀錄已存在於「已儲存紀錄」，已移出 ${removeSet.size} 筆最愛`)
-      : `📋 已複製 ${createdCnt} 筆至「已儲存紀錄」${skippedDup ? '（略過 ' + skippedDup + ' 筆重複）' : ''}`;
+      : `📋 已複製 ${createdCnt} 筆至「已儲存紀錄」${timeLabel}${skippedDup ? '（略過 ' + skippedDup + ' 筆重複）' : ''}`;
     offerUndo(msg, snap);
   }
   function openFavTransferSheet(slotIndices) {
@@ -8644,6 +8684,7 @@
     const firstResolved = resolveQuickNavSlotItem(state.quickNavSlots[idxs[0]], locMap) || state.quickNavSlots[idxs[0]];
     const headText = idxs.length === 1 ? `「${firstResolved.label || firstResolved.fallbackNote || '我的最愛'}」` : `已選 ${idxs.length} 筆最愛`;
     const activeList = getActiveFavListId();
+    const anyHasOrigTime = idxs.some(i => hasSlotOriginalTime(state.quickNavSlots[i], locMap));
     const otherLists = [1, 2, 3].filter(lid => idxs.some(i => normalizeFavListId(state.quickNavSlots[i] && state.quickNavSlots[i].favList) !== lid));
     const listMoveRows = otherLists.map(lid => `<button class="sheet-item" type="button" data-fav-xfer="list-move" data-fav-xfer-list="${lid}">⇄ 移動到「${esc(getFavListLabel(lid))}」<span class="sheet-meta">從目前清單移至目標清單 · 目前共 ${getFavListCount(lid, locMap)} 筆</span></button>`).join('');
     const listCopyRows = otherLists.map(lid => `<button class="sheet-item" type="button" data-fav-xfer="list-copy" data-fav-xfer-list="${lid}">📋 複製到「${esc(getFavListLabel(lid))}」<span class="sheet-meta">兩組最愛皆保留 · 目前共 ${getFavListCount(lid, locMap)} 筆</span></button>`).join('');
@@ -8651,8 +8692,9 @@
       <div class="sheet-title">⇄ 移動／複製最愛地點</div>
       <div class="sheet-sub">來源：${esc(headText)}（${esc(getFavListLabel(activeList))}）</div>
       <div class="fav-transfer-section-lbl">📋 與「已儲存紀錄」之間</div>
-      <button class="sheet-item" type="button" data-fav-xfer="rec-copy">📋 複製到「已儲存紀錄」<span class="sheet-meta">新增一份至已儲存紀錄，並保留此最愛</span></button>
-      <button class="sheet-item" type="button" data-fav-xfer="rec-move">⇄ 移動到「已儲存紀錄」<span class="sheet-meta">移入已儲存紀錄（若原紀錄已存在則僅移出最愛）</span></button>
+      <button class="sheet-item" type="button" data-fav-xfer="rec-copy">📋 複製到「已儲存紀錄」<span class="sheet-meta">設為今天排最上方，並保留此最愛</span></button>
+      <button class="sheet-item" type="button" data-fav-xfer="rec-move-today">⇄ 移動到「已儲存紀錄」（設為今天）<span class="sheet-meta">移入並排在最上方；若原紀錄已存在則僅移出最愛</span></button>
+      ${anyHasOrigTime ? '<button class="sheet-item" type="button" data-fav-xfer="rec-move-orig">🕒 移動到「已儲存紀錄」（保留原時間）<span class="sheet-meta">還原紀錄原本的建立日期與時間（無原紀錄時間者設為今天）</span></button>' : ''}
       ${otherLists.length ? `<div class="fav-transfer-section-lbl">⭐ 移動到其他最愛清單</div>${listMoveRows}<div class="fav-transfer-section-lbl">📑 複製到其他最愛清單</div>${listCopyRows}` : ''}
       <button class="sheet-item cancel" type="button" data-sheet="close">取消</button>
     `;
@@ -8661,8 +8703,9 @@
         const kind = btn.getAttribute('data-fav-xfer');
         const lid = normalizeFavListId(btn.getAttribute('data-fav-xfer-list'));
         closeActionSheet();
-        if (kind === 'rec-copy') transferFavSlotsToRecords(idxs, 'copy');
-        else if (kind === 'rec-move') transferFavSlotsToRecords(idxs, 'move');
+        if (kind === 'rec-copy') transferFavSlotsToRecords(idxs, 'copy', { timeMode: 'today' });
+        else if (kind === 'rec-move-today') transferFavSlotsToRecords(idxs, 'move', { timeMode: 'today' });
+        else if (kind === 'rec-move-orig') transferFavSlotsToRecords(idxs, 'move', { timeMode: 'original' });
         else if (kind === 'list-move') transferFavSlotsToList(idxs, lid, 'move');
         else if (kind === 'list-copy') transferFavSlotsToList(idxs, lid, 'copy');
       });
@@ -8683,6 +8726,12 @@
       lng: valid ? item.lng : ''
     };
     if (favList > 1) obj.favList = favList;
+    if (item && typeof item.timestamp === 'string' && item.timestamp.trim()) obj.origTimestamp = item.timestamp.trim().slice(0, 32);
+    if (item && typeof item.dateKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.dateKey.trim())) obj.origDateKey = item.dateKey.trim();
+    else if (item && typeof getRecordDateKey === 'function') {
+      const dk = getRecordDateKey(item);
+      if (dk && /^\d{4}-\d{2}-\d{2}$/.test(dk)) obj.origDateKey = dk;
+    }
     return obj;
   }
   function persistQuickNavSlots() {
@@ -11821,12 +11870,7 @@
       return;
     }
     const localRecs = state.locations.filter(x => x && !x.cloudSynced);
-    const activeCount = localRecs.filter(x => !x.archived).length;
-    const archCount = localRecs.length - activeCount;
-    const isSimpleMode = !!(settings && settings.simpleMode);
-    badge.textContent = (!isSimpleMode && archCount > 0)
-      ? `${activeCount} 筆 · 已隱藏 ${archCount}`
-      : `${isSimpleMode ? activeCount : localRecs.length} 筆`;
+    badge.textContent = `${localRecs.length} 筆`;
   }
   function refreshViews(opts) {
     const scope = (opts && opts.scope) || 'full';
@@ -21566,16 +21610,20 @@
     const showNum = points.length >= 2;
     const activeFavListName = getFavListLabel(getActiveFavListId());
     if (selBanner) {
+      selBanner.classList.toggle('is-fav-selection', !state.mapFavListMode);
       selBanner.style.display = 'flex';
       const txtEl = $('mapSelectionBannerText');
       if (txtEl) {
         txtEl.textContent = state.mapFavListMode
           ? `⭐ 「${activeFavListName}」共顯示 ${points.length} 個有座標地點`
-          : `⭐ 已顯示所選 ${points.length} 個我的最愛地點（含獨立最愛）`;
+          : `⭐ 已顯示所選 ${points.length} 個我的最愛地點`;
       }
       if ($('mapRouteFromCurWrap')) $('mapRouteFromCurWrap').style.display = 'none';
       if ($('mapLaunchSelectedRouteBtn')) $('mapLaunchSelectedRouteBtn').style.display = 'none';
-      if ($('mapToggleScopeBtn')) $('mapToggleScopeBtn').style.display = 'none';
+      if ($('mapToggleScopeBtn')) {
+        $('mapToggleScopeBtn').style.display = state.mapFavListMode ? 'none' : 'inline-block';
+        if (!state.mapFavListMode) $('mapToggleScopeBtn').textContent = '顯示整組';
+      }
       if ($('mapClearSelBtn')) $('mapClearSelBtn').style.display = 'none';
       if ($('jumpBackToSelectListBtn')) $('jumpBackToSelectListBtn').style.display = 'none';
     }
@@ -21626,9 +21674,15 @@
       });
     }
     if (helpEl) {
-      helpEl.textContent = points.length
-        ? `已在地圖標示「${activeFavListName}」${polyCoords.length} 個地點，點擊圖示可看地址、導航或編輯。`
-        : `「${activeFavListName}」尚無可顯示座標的地點，請回清單新增或編輯補齊座標。`;
+      if (state.mapFavListMode) {
+        helpEl.textContent = points.length
+          ? `已在地圖標示「${activeFavListName}」${polyCoords.length} 個地點，點擊圖示可看地址、導航或編輯。`
+          : `「${activeFavListName}」尚無可顯示座標的地點，請回清單新增或編輯補齊座標。`;
+      } else {
+        helpEl.textContent = points.length
+          ? `已在地圖標示所選 ${polyCoords.length} 個我的最愛地點，點擊圖示可看地址、導航或編輯。`
+          : '所選我的最愛尚無可顯示座標的地點，請回清單編輯補齊座標。';
+      }
     }
   }
   function buildMapFavPointsForList(listId, locMap) {
@@ -21687,7 +21741,7 @@
     const names = normalizeFavListNames(settings && settings.favListNames);
     bar.querySelectorAll('[data-map-fav-list]').forEach(btn => {
       const lid = normalizeFavListId(btn.getAttribute('data-map-fav-list'));
-      const on = lid === active;
+      const on = !!state.mapFavListMode && lid === active;
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
       btn.title = names[lid - 1];
@@ -21699,35 +21753,26 @@
       if (cEl) cEl.textContent = String(getFavListCount(lid, map));
     });
   }
-  function openFavoritesOnMap(slotIndices) {
-    state.mapFavListMode = false;
+  function openFavoritesOnMap(slotIndices, opts) {
     const locMap = buildLocationIdMap();
-    const idxs = (Array.isArray(slotIndices) ? slotIndices : []).filter(i => Number.isInteger(i) && i >= 0 && i < state.quickNavSlots.length);
+    const idxs = Array.from(new Set((Array.isArray(slotIndices) ? slotIndices : []).filter(i => Number.isInteger(i) && i >= 0 && i < state.quickNavSlots.length)));
     const resolved = idxs.map(favIdx => ({ favIdx, slot: resolveQuickNavSlotItem(state.quickNavSlots[favIdx], locMap) })).filter(x => x.slot);
     if (!resolved.length) {
       showToast('⚠️ 找不到可顯示的我的最愛');
       return false;
     }
     const withCoord = resolved.filter(({ slot }) => hasValidCoords(slot.lat, slot.lng));
-    const isLiveLinkedSlot = s => !!(s && s.id && !s.detached && locMap.has(s.id));
-    const linkedIds = resolved.filter(({ slot }) => isLiveLinkedSlot(slot)).map(({ slot }) => slot.id);
-    const hasStandalone = resolved.some(({ slot }) => !isLiveLinkedSlot(slot));
-    if (!hasStandalone && linkedIds.length > 0) {
-      state.selectedIds = new Set(linkedIds);
-      state.mapFavPoints = [];
-      state.mapForceAllMode = false;
-      state.mapOpenedFromCloud = false;
-      state.mapOpenedFromRoutes = false;
-      state.mapOpenedFromFavorites = true;
-      state.mapDataSource = 'local';
-      switchMainPage('page-map');
-      return true;
-    }
     if (!withCoord.length) {
       showToast('⚠️ 所選最愛尚缺座標，開啟編輯可補齊');
       return false;
     }
+    const skippedCnt = resolved.length - withCoord.length;
+    if (opts && typeof opts.onBeforeSwitch === 'function') {
+      opts.onBeforeSwitch();
+    }
     state.selectedIds.clear();
+    state.mapSearchPreview = null;
+    state.mapFavListMode = false;
     state.mapFavPoints = withCoord.map(({ favIdx, slot }) => {
       const linked = (slot.id && !slot.detached && locMap.has(slot.id)) ? locMap.get(slot.id) : null;
       return {
@@ -21747,7 +21792,11 @@
     state.mapOpenedFromRoutes = false;
     state.mapOpenedFromFavorites = true;
     state.mapDataSource = 'favorites';
+    if (typeof syncMapSourceSwitchUI === 'function') syncMapSourceSwitchUI();
     switchMainPage('page-map');
+    if (skippedCnt > 0) {
+      showToast(`⚠️ 已略過 ${skippedCnt} 筆尚缺座標的最愛，地圖顯示 ${withCoord.length} 筆`);
+    }
     return true;
   }
   function openSavedRouteOnMap(routeId) {
@@ -21873,6 +21922,7 @@
       }
     };
     if (selBanner) {
+      selBanner.classList.remove('is-fav-selection');
       if (hasSelection) {
         selBanner.style.display = 'flex';
         if (useSelectionScope) {
@@ -21985,7 +22035,7 @@
       const capBannerEl = $('mapRenderCapBanner');
       if (capBannerEl) capBannerEl.style.display = 'none';
       const cloudAvailCnt = (typeof getCloudSyncedRecords === 'function') ? getCloudSyncedRecords().length : state.locations.filter(r => r && r.cloudSynced).length;
-      const localAvailCnt = (typeof getFilteredRecords === 'function') ? getFilteredRecords().length : state.locations.filter(r => r && !r.cloudSynced && !r.archived).length;
+      const localAvailCnt = (typeof getFilteredRecords === 'function') ? getFilteredRecords().length : state.locations.filter(r => r && !r.cloudSynced).length;
       const availCnt = mapSrc === 'cloud' ? cloudAvailCnt : (mapSrc === 'all' ? (localAvailCnt + cloudAvailCnt) : localAvailCnt);
       if (selectFirstBanner) {
         selectFirstBanner.classList.add('show');
@@ -22033,7 +22083,7 @@
     if (selectFirstBanner) {
       if (!useSelectionScope && state.mapForceAllMode) {
         const cloudAllCnt = (typeof getCloudSyncedRecords === 'function') ? getCloudSyncedRecords().length : state.locations.filter(r => r && r.cloudSynced).length;
-        const localAllCnt = (typeof getFilteredRecords === 'function') ? getFilteredRecords().length : state.locations.filter(r => r && !r.cloudSynced && !r.archived).length;
+        const localAllCnt = (typeof getFilteredRecords === 'function') ? getFilteredRecords().length : state.locations.filter(r => r && !r.cloudSynced).length;
         const allCnt = mapSrc === 'cloud' ? cloudAllCnt : (mapSrc === 'all' ? (localAllCnt + cloudAllCnt) : localAllCnt);
         selectFirstBanner.classList.add('show', 'is-manual-all');
         if (selectFirstText) selectFirstText.textContent = allCnt > 0 ? `🌐 全部 (${allCnt})` : '🌐 全部';
@@ -22374,21 +22424,16 @@
     const allTags = getAllKnownTags();
     const tagCounts = new Map();
     let activeTotal = 0;
-    let archCount = 0;
     state.locations.forEach(item => {
       if (!item || item.cloudSynced) return;
-      if (item.archived) {
-        archCount++;
-      } else {
-        activeTotal++;
-        const t = item.tag || '行程';
-        tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
-      }
+      activeTotal++;
+      const t = item.tag || '行程';
+      tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
     });
-    if (state.activeTag !== 'ALL' && state.activeTag !== 'ARCHIVED' && !allTags.includes(state.activeTag)) {
+    if (state.activeTag === 'ARCHIVED' || (state.activeTag !== 'ALL' && !allTags.includes(state.activeTag))) {
       state.activeTag = 'ALL';
     }
-    syncSimpleArchivedHeaderBtn(archCount);
+    syncSimpleArchivedHeaderBtn();
     if (selEl) {
       const sortedTags = allTags
         .filter(t => (tagCounts.get(t) || 0) > 0 || state.activeTag === t)
@@ -23242,17 +23287,14 @@
       chipsRowEl.style.display = (showDateChip || showMissingChip || showMissingAddrChip) ? 'flex' : 'none';
     }
     let activeMissingAddrCount = 0;
-    let archivedCount = 0;
     for (let i = 0; i < state.locations.length; i++) {
       const loc = state.locations[i];
       if (!loc || loc.cloudSynced) continue;
-      if (loc.archived) {
-        archivedCount++;
-      } else if (isRecordMissingAddressOnlyCoords(loc)) {
+      if (isRecordMissingAddressOnlyCoords(loc)) {
         activeMissingAddrCount++;
       }
     }
-    if (isSimpleMode) syncSimpleArchivedHeaderBtn(archivedCount);
+    if (isSimpleMode) syncSimpleArchivedHeaderBtn();
     const missingAddrFilterBtn = $('toggleMissingAddrFilterBtn');
     if (missingAddrFilterBtn) {
       missingAddrFilterBtn.classList.toggle('active-toggle', !!state.filterMissingAddr);
@@ -23283,11 +23325,7 @@
             ? '目前沒有「僅座標・無詳細地址」的紀錄 👍'
             : (state.filterDate
               ? `${state.filterDate} 尚無符合條件的紀錄`
-              : (state.activeTag === 'ARCHIVED'
-                ? '目前沒有已隱藏的紀錄，可在上方分類下拉選單切回「全部」查看地點'
-                : ((state.activeTag === 'ALL' && archivedCount > 0 && state.locations.filter(x => x && !x.cloudSynced && !x.archived).length === 0)
-                  ? '目前紀錄皆已隱藏，可在上方分類下拉選單切換「已隱藏」查看或恢復顯示'
-                  : '目前篩選條件下沒有符合的地點'))));
+              : '目前篩選條件下沒有符合的地點'));
         const showResetAct = state.activeTag !== 'ALL' || !!state.filterDate || !!searchInput.value.trim() || state.filterMissingCoords || state.filterMissingAddr || state.radiusMetersFilter > 0;
         emptyHtml = `${emptyHint}${showResetAct ? '<div class="empty-state-acts"><button type="button" class="btn-outline btn-xs" data-empty-act="reset-filters">↺ 顯示全部地點</button></div>' : ''}`;
       }
@@ -24791,7 +24829,8 @@
         simpleMode: !!settings.simpleMode,
         mapTileMode: normalizeMapTileMode(settings.mapTileMode),
         autoFetchGpsOnBoot: settings.autoFetchGpsOnBoot !== false,
-        externalApiUrl: typeof settings.externalApiUrl === 'string' ? settings.externalApiUrl.trim() : ''
+        externalApiUrl: typeof settings.externalApiUrl === 'string' ? settings.externalApiUrl.trim() : '',
+        favListNames: normalizeFavListNames(settings && settings.favListNames)
       },
       items: itemsList
     };
@@ -25611,6 +25650,8 @@
     if (Array.isArray(parsed.savedRoutes) && parsed.savedRoutes.length > 0) {
       parts.push('收藏路線');
     }
+    const hasFavListNames = !!((parsed.preferences && Array.isArray(parsed.preferences.favListNames) && parsed.preferences.favListNames.length) || (Array.isArray(parsed.favListNames) && parsed.favListNames.length));
+    if (hasFavListNames) parts.push('最愛清單名稱');
     if (parsed.preferences && typeof parsed.preferences === 'object' && Object.keys(parsed.preferences).length > 0) {
       parts.push('導航與篩選偏好');
     }
@@ -25724,6 +25765,13 @@
         settings.autoFetchGpsOnBoot = p.autoFetchGpsOnBoot;
         navPrefChanged = true;
       }
+      if (Array.isArray(p.favListNames) && p.favListNames.length) {
+        settings.favListNames = normalizeFavListNames(p.favListNames);
+        navPrefChanged = true;
+        if (typeof syncFavListGroupBarUI === 'function') syncFavListGroupBarUI();
+        if (typeof syncAllFavListNameLabels === 'function') syncAllFavListNameLabels();
+        if (typeof syncMapFavPickerUI === 'function') syncMapFavPickerUI();
+      }
       if (typeof p.externalApiUrl === 'string' && p.externalApiUrl.trim() && /^https?:\/\//i.test(p.externalApiUrl.trim())) {
         const incomingApiUrl = p.externalApiUrl.trim();
         const currentApiUrl = typeof settings.externalApiUrl === 'string' ? settings.externalApiUrl.trim() : '';
@@ -25755,6 +25803,13 @@ ${incomingApiUrl}
         persistSettings();
         syncNavPrefControls();
       }
+    }
+    if (Array.isArray(parsed.favListNames) && parsed.favListNames.length && !(parsed.preferences && Array.isArray(parsed.preferences.favListNames) && parsed.preferences.favListNames.length)) {
+      settings.favListNames = normalizeFavListNames(parsed.favListNames);
+      persistSettings();
+      if (typeof syncFavListGroupBarUI === 'function') syncFavListGroupBarUI();
+      if (typeof syncAllFavListNameLabels === 'function') syncAllFavListNameLabels();
+      if (typeof syncMapFavPickerUI === 'function') syncMapFavPickerUI();
     }
     if (Array.isArray(parsed.searchHistory) && parsed.searchHistory.length) {
       const seenHist = new Set(state.searchHistory.map(x => normalizeTwHomographs(x).toLowerCase()));
@@ -29058,7 +29113,7 @@ ${incomingApiUrl}
   function syncMapSourceSwitchUI() {
     const bar = $('mapSourceSwitchBar');
     if (!bar) return;
-    const localTotalCnt = state.locations.filter(r => r && !r.cloudSynced && !r.archived).length;
+    const localTotalCnt = state.locations.filter(r => r && !r.cloudSynced).length;
     const localFilteredCnt = (typeof getFilteredRecords === 'function') ? getFilteredRecords().length : localTotalCnt;
     const hasFilterDiff = isLocalMapFilterActive() || (localFilteredCnt !== localTotalCnt);
     const cloudCnt = state.locations.filter(r => r && r.cloudSynced).length;
@@ -29095,6 +29150,10 @@ ${incomingApiUrl}
         btn.title = `在地圖總覽預覽收藏路線（共 ${routesCnt} 條）`;
       }
     });
+    const activeTabBtn = bar.querySelector('button[data-map-src].active');
+    if (activeTabBtn && bar.scrollWidth > bar.clientWidth && typeof activeTabBtn.scrollIntoView === 'function') {
+      try { activeTabBtn.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (_) {}
+    }
     if (typeof syncMapFavPickerUI === 'function') syncMapFavPickerUI();
     if (typeof syncMapRoutePickerUI === 'function') syncMapRoutePickerUI();
     const filterBanner = $('mapFilterActiveBanner');
@@ -29186,6 +29245,10 @@ ${incomingApiUrl}
     showFavListOnMap(btn.getAttribute('data-map-fav-list'), { preserveViewport: false });
   });
   $('mapToggleScopeBtn').addEventListener('click', () => {
+    if (state.mapDataSource === 'favorites' && !state.mapFavListMode) {
+      showFavListOnMap(getActiveFavListId(), { preserveViewport: false });
+      return;
+    }
     state.mapForceAllMode = !state.mapForceAllMode;
     updateMapMarkers({ preserveViewport: false });
   });
@@ -30696,7 +30759,7 @@ ${incomingApiUrl}
       if (act === 'reset-filters') {
         resetAllListFilters();
       } else if (act === 'open-archived') {
-        state.activeTag = 'ARCHIVED';
+        state.activeTag = 'ALL';
         syncFilterTagSelect();
         switchMainPage('page-list');
       } else if (act === 'record-here') {
@@ -31186,9 +31249,9 @@ ${incomingApiUrl}
   onEl('favBatchMapBtn', 'click', () => {
     const idxs = Array.from(state.selectedFavIndices).filter(i => i >= 0 && i < state.quickNavSlots.length);
     if (!idxs.length) return;
-    if (openFavoritesOnMap(idxs)) {
-      setFavListSelectMode(false, false);
-    }
+    openFavoritesOnMap(idxs, {
+      onBeforeSwitch: () => setFavListSelectMode(false, false)
+    });
   });
   onEl('favBatchCopyBtn', 'click', () => {
     const idxs = Array.from(state.selectedFavIndices).filter(i => i >= 0 && i < state.quickNavSlots.length);
