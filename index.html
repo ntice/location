@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.92｜更新日期：2026-12-28｜由 v8.91 升級：日期分組右側精簡為「🗺️ 路線」＋「⋯」浮動選單並嚴格鎖定單行、展開篩選或月曆時自動暫停搜尋列黏性以免遮擋清單、移除與工具列排序鈕重複的 activeSortChip｜篩選抽屜大幅瘦身並將排序與距離改為緊湊下拉選單、專業模式工具列外顯排序徽章並支援一鍵循環切換、搜尋列＋快選條支援長清單捲動黏性置頂（動態避開頂部工具列）、簡易模式開放左側固定「📅 今日」、日期分組改為高密度單行標頭與精簡按鈕｜修復「🎛️ 篩選」因缺 search-card-collapsible 導致排序與進階面板打不開、固定「今日／月曆」於左側不隨分類滑走、分類超過 6 個自動顯示「更多 ▾」快選下拉、簡易版新增一鍵排序按鈕、修正最愛／路線分頁重複顯示全選與誤顯示重設鈕、清除舊版無用 CSS 選擇器｜重構已儲存紀錄篩選為整合式單區工具列（搜尋共用三頁籤、單排橫向快選分類／今日／月曆膠囊、點選式排序與距離面板）、抽出 toMapFavPoint 共用轉換函式、保留原時間移回加上非時間排序提示、移除 2 個殘留 DOM 查詢｜修復我的最愛多選後「看地圖」未統一顯示當前所選地標、備份同步 favListNames、最愛移回已儲存紀錄支援「保留原時間／設為今天」、窄螢幕共編 5 欄地圖來源列改為橫向滑動並清理舊版殘留已隱藏分支｜新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.94｜更新日期：2026-12-28｜由 v8.93 升級：1) 英文路名 jinhua 改依縣市脈絡動態辨識（台中／臺中／Taichung → 進化，其他縣市 → 金華）；2)「全部清空」確認對話框新增預設不勾選之「一併清空已儲存路線」核取選項，並支援 8 秒內連同已儲存路線一併復原；3) 確認手機版三條互動路徑（我的最愛多選地圖全覽、POI 模式切回最愛、加油站導航 data-scheme 冒泡）無事件攔截衝突｜修復「我的最愛」多選後地圖全覽未主動聚焦所選位置（自動關閉遮蔽圖層、清除舊保留視角旗標、強制重算容器尺寸並補做穩定後重縮放，且多選時點頂部地圖頁籤亦會自動帶入所選最愛）、日期分組「⋯」選單新增無資料／無座標禁用狀態與提示文案、補齊加油站導航按鈕 data-scheme 攔截、修正搜尋預覽未隱藏多路線比較圖例、新增 fuelMemCache 24 筆容量上限、修正加油站 Google 備援連結與 normalizeTwHomographs 正規化、清理 EN_TW_ROAD_STEM_MAP 重複鍵／已隱藏殘留欄位與邏輯／CSS 過時註解與重複宣告、統一 wx2 時區為 Asia/Taipei、補充全部清空與 API_TOKEN 共用裝置提示｜日期分組右側精簡為「🗺️ 路線」＋「⋯」浮動選單並嚴格鎖定單行、展開篩選或月曆時自動暫停搜尋列黏性以免遮擋清單、移除與工具列排序鈕重複的 activeSortChip｜篩選抽屜大幅瘦身並將排序與距離改為緊湊下拉選單、專業模式工具列外顯排序徽章並支援一鍵循環切換、搜尋列＋快選條支援長清單捲動黏性置頂（動態避開頂部工具列）、簡易模式開放左側固定「📅 今日」、日期分組改為高密度單行標頭與精簡按鈕｜修復「🎛️ 篩選」因缺 search-card-collapsible 導致排序與進階面板打不開、固定「今日／月曆」於左側不隨分類滑走、分類超過 6 個自動顯示「更多 ▾」快選下拉、簡易版新增一鍵排序按鈕、修正最愛／路線分頁重複顯示全選與誤顯示重設鈕、清除舊版無用 CSS 選擇器｜重構已儲存紀錄篩選為整合式單區工具列（搜尋共用三頁籤、單排橫向快選分類／今日／月曆膠囊、點選式排序與距離面板）、抽出 toMapFavPoint 共用轉換函式、保留原時間移回加上非時間排序提示、移除 2 個殘留 DOM 查詢｜修復我的最愛多選後「看地圖」未統一顯示當前所選地標、備份同步 favListNames、最愛移回已儲存紀錄支援「保留原時間／設為今天」、窄螢幕共編 5 欄地圖來源列改為橫向滑動並清理舊版殘留已隱藏分支｜新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.92</title>
+  <title>位置紀錄工作台 v8.94</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.92" />
+  <meta property="og:title" content="位置紀錄工作台 v8.94" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <meta name="theme-color" id="metaThemeColor" content="#1d4ed8">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231d4ed8'/><path d='M32 10c-9.9 0-18 7.8-18 17.5 0 12.6 18 26.5 18 26.5s18-13.9 18-26.5C50 17.8 41.9 10 32 10z' fill='%23ffffff'/><circle cx='32' cy='27' r='6.5' fill='%23ef4444'/></svg>">
@@ -134,7 +134,7 @@
   .count-badge { font-size: 13px; color: #1d4ed8; background: #eff6ff; border: 1px solid #dbeafe; padding: 2px 8px; border-radius: 7px; white-space: nowrap; font-weight: 700; }
   html.ui-simple .count-badge { background: #ffffff; border-color: #cdd8d1; color: #166534; padding: 2px 8px; font-weight: 800; }
   .nav-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; background: #cbd5e1; padding: 4px; border-radius: 12px; margin-bottom: 10px; }
-  /* v8.13：共編資料開關預設關閉時隱藏分頁與所有雲端入口，導覽列自動收為 4 欄 */
+  /* v8.93（原 v8.13 註解更新）：主導覽列目前固定為 5 個分頁（記位置／已儲存／地圖／天氣／工具），共編入口改於關閉時隱藏 */
   html:not(.cloud-enabled) .nav-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   html:not(.cloud-enabled) #cloudTabBtn,
   html:not(.cloud-enabled) #page-cloud,
@@ -1546,8 +1546,7 @@
   html:not(.ui-simple) #editTabForm .edit-inline-flags { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 2px 0 4px; padding: 4px 2px 0; }
   html:not(.ui-simple) #editTabForm .chk-opt { font-size: 0.8rem; }
   .mb-0 { margin-bottom: 0; }
-  .mb-4 { margin-bottom: 4px; }
-  .mb-6 { margin-bottom: 6px; }
+  /* v8.93：已於上方共用微調區塊定義 .mb-4／.mb-6，移除重複宣告 */
   .mt-0 { margin-top: 0; }
   .m-0 { margin: 0; }
   .m-0-8 { margin: 0 0 8px; }
@@ -1732,10 +1731,13 @@
   .day-group-more-menu { display: none; position: fixed; z-index: 992; min-width: 168px; max-width: calc(100vw - 24px); background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 11px; padding: 5px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2); flex-direction: column; gap: 2px; }
   .day-group-more-menu.show { display: flex; }
   .day-group-more-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 6px 10px; border: none; border-radius: 8px; background: transparent; color: #0f172a; font-size: 0.84rem; font-weight: 700; text-align: left; cursor: pointer; white-space: nowrap; }
-  .day-group-more-item:hover, .day-group-more-item:focus-visible { background: #eff6ff; color: #1d4ed8; }
+  .day-group-more-item:hover:not(:disabled), .day-group-more-item:focus-visible:not(:disabled) { background: #eff6ff; color: #1d4ed8; }
+  /* v8.93：日期分組更多選單禁用狀態樣式，避免無資料／無座標時誤按 */
+  .day-group-more-item:disabled { opacity: 0.5; cursor: not-allowed; color: #64748b; }
   html[data-theme="dark"] .day-group-more-menu { background: #1e293b; border-color: #475569; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45); }
   html[data-theme="dark"] .day-group-more-item { color: #f1f5f9; }
-  html[data-theme="dark"] .day-group-more-item:hover, html[data-theme="dark"] .day-group-more-item:focus-visible { background: #334155; color: #93c5fd; }
+  html[data-theme="dark"] .day-group-more-item:hover:not(:disabled), html[data-theme="dark"] .day-group-more-item:focus-visible:not(:disabled) { background: #334155; color: #93c5fd; }
+  html[data-theme="dark"] .day-group-more-item:disabled { color: #94a3b8; }
   .floating-fab-group { position: fixed; right: 12px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 870; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; pointer-events: none; }
   .scroll-top-btn { display: none; align-items: center; justify-content: center; gap: 4px; padding: 9px 13px; min-height: 42px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.24); pointer-events: auto; background: rgba(15, 23, 42, 0.9); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); }
   .scroll-top-btn.show { display: inline-flex; }
@@ -4181,6 +4183,13 @@
     }
   }
   /* v8.56: 確保確認視窗永遠位於天氣／地點資訊彈窗之上 */
+  /* v8.94：確認彈窗額外核取選項（例如「全部清空」一併清空已儲存路線） */
+  .confirm-extra-check-wrap { display: none; align-items: flex-start; gap: 8px; margin: 0 0 12px; padding: 8px 10px; border: 1px solid #fecaca; background: #fef2f2; border-radius: 9px; font-size: 0.82rem; line-height: 1.4; color: #991b1b; cursor: pointer; }
+  .confirm-extra-check-wrap.show { display: flex; }
+  .confirm-extra-check-wrap input[type="checkbox"] { width: 17px; height: 17px; margin: 1px 0 0; flex: 0 0 auto; accent-color: #dc2626; }
+  html.ui-simple .confirm-extra-check-wrap { font-size: 0.94rem; padding: 10px 12px; }
+  html.ui-simple .confirm-extra-check-wrap input[type="checkbox"] { width: 20px; height: 20px; }
+  html[data-theme="dark"] .confirm-extra-check-wrap { background: rgba(127, 29, 29, 0.28); border-color: #7f1d1d; color: #fecaca; }
   #confirmActionModal { z-index: 2150; }
   /* v8.57 優化 1：共編資料卡片緊湊 ℹ️ 資訊按鈕 */
   .cloud-compact-info-btn {
@@ -4649,7 +4658,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.92</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.94</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="切換深淺色外觀" title="外觀模式：跟隨系統（點此切換）">🌓</button>
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
@@ -5685,7 +5694,7 @@
           <input type="text" id="toolsCloudApiUrlInput" placeholder="貼上 https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false">
         </div>
         <div class="field-box mb-4">
-          <label class="field-label" for="toolsCloudApiTokenInput">存取權杖 API_TOKEN（選填，需與 GAS 範本一致以防止他人誤改）</label>
+          <label class="field-label" for="toolsCloudApiTokenInput">存取權杖 API_TOKEN（選填，需與 GAS 範本一致；僅存本機瀏覽器，共用裝置請留意清理）</label>
           <input type="password" id="toolsCloudApiTokenInput" placeholder="未設定則免填；若有啟用請輸入相同權杖" autocomplete="off" spellcheck="false">
         </div>
         <div class="input-row mb-6">
@@ -6403,6 +6412,10 @@
   <div class="modal-card" style="max-width:390px;">
     <div id="confirmActionTitle" class="modal-title" style="color:var(--danger);">⚠️ 確認執行操作</div>
     <div id="confirmActionMsg" class="help-text" style="font-size:0.84rem; color:#1e293b; margin:0 0 12px; line-height:1.48; white-space:pre-line; word-break:break-word;"></div>
+    <label id="confirmActionExtraWrap" class="confirm-extra-check-wrap" for="confirmActionExtraChk">
+      <input type="checkbox" id="confirmActionExtraChk">
+      <span id="confirmActionExtraLabel"></span>
+    </label>
     <div class="input-row row-end mb-0">
       <button id="cancelConfirmActionBtn" class="btn-outline" type="button">取消</button>
       <button id="confirmActionProceedBtn" class="btn-danger-solid" type="button">確認執行</button>
@@ -6583,7 +6596,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.92';
+  const APP_VERSION = 'v8.94'; // v8.94：更新版號並同步備份／匯出檔名規則
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -7117,6 +7130,7 @@
     mapShowUserLoc: true,
     currentRefAccuracy: 0,
     mapPreserveViewportOnce: false,
+    mapAutoFitFavOnce: false, // v8.93：從「我的最愛」開啟地圖時，於容器尺寸穩定後補做一次自動縮放全覽
     editOpenedFromMap: false,
     editModalActiveTab: 'edit',
     routeStops: [], // { uid, kind: 'cur'|'rec'|'slot', refId, slotIdx, note, address, lat, lng }
@@ -7691,8 +7705,8 @@
     if (changed) persistQuickNavSlots();
   }
   function getScopeItemsForCalendar() {
-    const wantArchived = state.activeTag === 'ARCHIVED';
-    return state.locations.filter(item => !!item.archived === wantArchived);
+    // v8.93：隱藏紀錄功能已於 v8.86 移除，月曆直接涵蓋所有有效本機紀錄
+    return state.locations.filter(item => item && !item.cloudSynced);
   }
   function renderMiniCalendar() {
     miniCalWrap.classList.toggle('show', state.calOpen);
@@ -10995,6 +11009,40 @@
     }
     closeQuickTagPopover();
     dayGroupMoreMenuState.dateKey = dateKey;
+    // v8.93：動態依該日期底下資料數與含座標筆數更新選單禁用狀態與提示文字
+    const dayEntries = (state._lastGroupedMap && state._lastGroupedMap.get(dateKey)) || [];
+    const totalCnt = dayEntries.length;
+    const coordCnt = dayEntries.filter(({ item }) => item && hasValidCoords(item.lat, item.lng)).length;
+    const importBtn = menu.querySelector('[data-day-menu-act="import-slots"]');
+    const copyBtn = menu.querySelector('[data-day-menu-act="copy"]');
+    const copyMapBtn = menu.querySelector('[data-day-menu-act="copy-map"]');
+    if (importBtn) {
+      importBtn.disabled = totalCnt === 0;
+      importBtn.textContent = totalCnt === 0 ? '⭐ 加到我的最愛（無資料）' : '⭐ 加到我的最愛';
+      importBtn.title = totalCnt === 0 ? '此日期目前無任何紀錄' : `將此日期 ${totalCnt} 筆紀錄加入我的最愛`;
+    }
+    if (copyBtn) {
+      copyBtn.disabled = totalCnt === 0;
+      copyBtn.textContent = totalCnt === 0 ? '📋 複製本日行程（無資料）' : '📋 複製本日行程';
+      copyBtn.title = totalCnt === 0 ? '此日期目前無任何紀錄' : `複製此日期 ${totalCnt} 筆行程文字`;
+    }
+    if (copyMapBtn) {
+      const noCoord = totalCnt > 0 && coordCnt === 0;
+      copyMapBtn.disabled = totalCnt === 0 || noCoord;
+      if (totalCnt === 0) {
+        copyMapBtn.textContent = '🔗 複製行程（含地圖・無資料）';
+        copyMapBtn.title = '此日期目前無任何紀錄';
+      } else if (noCoord) {
+        copyMapBtn.textContent = '🔗 複製行程（含地圖・尚無座標）';
+        copyMapBtn.title = '此日期底下目前沒有任何含座標的項目，無法附帶座標地圖連結';
+      } else if (coordCnt < totalCnt) {
+        copyMapBtn.textContent = `🔗 複製行程（含地圖 ${coordCnt}/${totalCnt}）`;
+        copyMapBtn.title = `共 ${totalCnt} 筆，其中 ${coordCnt} 筆含有效座標`;
+      } else {
+        copyMapBtn.textContent = '🔗 複製行程（含地圖）';
+        copyMapBtn.title = `複製此日期 ${totalCnt} 筆行程與 Google 地圖連結`;
+      }
+    }
     menu.classList.add('show');
     const vw = window.innerWidth || document.documentElement.clientWidth || 360;
     const vh = window.innerHeight || document.documentElement.clientHeight || 640;
@@ -11097,10 +11145,18 @@
     const msgEl = $('confirmActionMsg');
     const cancelBtn = $('cancelConfirmActionBtn');
     const proceedBtn = $('confirmActionProceedBtn');
+    const extraWrap = $('confirmActionExtraWrap');
+    const extraChk = $('confirmActionExtraChk');
+    const extraLbl = $('confirmActionExtraLabel');
     if (titleEl) titleEl.textContent = (opts && opts.title) || '⚠️ 確認執行操作';
     if (msgEl) msgEl.textContent = (opts && opts.msg) || '確定要執行此操作嗎？';
     if (cancelBtn) cancelBtn.textContent = (opts && opts.cancelLabel) || '取消';
     if (proceedBtn) proceedBtn.textContent = (opts && opts.confirmLabel) || '確認執行';
+    // v8.94：支援選填核取選項（未傳入時自動隱藏並重置）
+    const hasExtra = !!(opts && opts.extraCheckboxLabel);
+    if (extraWrap) extraWrap.classList.toggle('show', hasExtra);
+    if (extraLbl) extraLbl.textContent = hasExtra ? String(opts.extraCheckboxLabel) : '';
+    if (extraChk) extraChk.checked = hasExtra ? !!opts.extraCheckboxChecked : false;
     pendingConfirmCallback = (opts && typeof opts.onConfirm === 'function') ? opts.onConfirm : null;
     pendingConfirmCancelCallback = isEsc => {
       if (opts && typeof opts.onCancel === 'function') opts.onCancel(isEsc);
@@ -11129,21 +11185,20 @@
   function prependRecord(partial, opts) {
     if (guardIdbHydrating('新增紀錄')) return null;
     const track = !!(opts && opts.trackChange);
-    const archivedOldParking = 0;
     const record = normalizeRecords([{ id: newId(), ...partial, archived: false }])[0];
     state.locations.unshift(record);
     if (record && record.tag === '停車' && settings) {
       settings.activeParkingNavId = record.id;
       persistSettings();
     }
-    if (state.activeTag === 'ARCHIVED') state.activeTag = 'ALL';
+    // v8.93：已移除 archivedOldParking 與 ARCHIVED 殘留判斷
     saveData({ trackChange: track });
     try {
       if (record && hasValidCoords(record.lat, record.lng) && window.__nticeWx2 && typeof window.__nticeWx2.offerQuickImport === 'function') {
         window.__nticeWx2.offerQuickImport({ id: record.id, note: record.note, lat: Number(record.lat), lng: Number(record.lng) });
       }
     } catch (e) {}
-    return { record, archivedOldParking };
+    return { record };
   }
   let idSeqCounter = 0;
   function newId() {
@@ -11579,6 +11634,12 @@
         }
         if (Array.isArray(snap.routeStops)) {
           state.routeStops = snap.routeStops;
+        }
+        // v8.94：若快照包含已儲存路線（如清空時勾選一併清空），復原時同步還原並更新徽章
+        if (Array.isArray(snap.savedRoutes)) {
+          state.savedRoutes = snap.savedRoutes;
+          if (typeof persistSavedRoutes === 'function') persistSavedRoutes();
+          if (typeof syncSavedRoutesBtnBadge === 'function') syncSavedRoutesBtnBadge();
         }
         if (typeof snap.activeParkingNavId === 'string' && settings) {
           settings.activeParkingNavId = snap.activeParkingNavId;
@@ -13922,7 +13983,7 @@
   ];
   const EN_TW_ROAD_STEM_MAP = {
     xinyi: '信義', hsinyi: '信義',
-    nanhua: '南華', zhuzihu: '竹子湖', chenggong: '成功', wenhua: '文化', jinhua: '金華',
+    nanhua: '南華', zhuzihu: '竹子湖', chenggong: '成功', wenhua: '文化', // v8.94：jinhua 改於後方統一設定並由 lookupEnTwRoadStem 依縣市脈絡區分
     zhongxiao: '忠孝', chunghsiao: '忠孝', 'chung hsiao': '忠孝',
     renai: '仁愛', "ren'ai": '仁愛', jenai: '仁愛', "jen'ai": '仁愛',
     heping: '和平', hoping: '和平',
@@ -13957,9 +14018,9 @@
     shipai: '石牌', shihpai: '石牌',
     tianmu: '天母', tienmu: '天母',
     zhongcheng: '忠誠', mingde: '明德', zhishan: '至善', yangming: '陽明', dadu: '大度',
-    neihu: '內湖', ruiguang: '瑞光', gangqian: '港墘', chenggong: '成功', kangning: '康寧',
+    neihu: '內湖', ruiguang: '瑞光', gangqian: '港墘', kangning: '康寧', // v8.93：移除重複鍵 chenggong
     tiding: '堤頂', jihu: '基湖', lequn: '樂群', jingye: '敬業',
-    wenhua: '文化', guangming: '光明', gongyuan: '公園', zhanqian: '站前',
+    guangming: '光明', gongyuan: '公園', zhanqian: '站前', // v8.93：移除重複鍵 wenhua
     ziyou: '自由', zizhi: '自治', datong: '大同', sanmin: '三民',
     siwei: '四維', sihwei: '四維',
     wufu: '五福', liuhe: '六合', qixian: '七賢', jiuru: '九如', shiquan: '十全',
@@ -13967,7 +14028,7 @@
     taiwan: '台灣', shizheng: '市政', shifu: '市府',
     wenxin: '文心', gongyi: '公益', fengjia: '逢甲', wuquan: '五權',
     jingcheng: '精誠', dadun: '大墩', liming: '黎明', henan: '河南', qinghai: '青海',
-    chaofu: '朝富', dongxing: '東興', meicun: '美村', xiangshang: '向上', jinhua: '進化',
+    chaofu: '朝富', dongxing: '東興', meicun: '美村', xiangshang: '向上', jinhua: '金華', // v8.94：預設金華；台中脈絡改由 lookupEnTwRoadStem 辨識為進化
     beiping: '北平', chongde: '崇德', changping: '昌平', dongshan: '東山', shuangshi: '雙十',
     meishu: '美術',
     jingguo: '經國', beida: '北大',
@@ -14037,14 +14098,18 @@
     if (!s || !/[A-Za-z]/.test(s)) return false;
     return EN_TW_ROAD_HINT_RE.test(s) || EN_TW_ADMIN_HINT_RE.test(s);
   }
-  function lookupEnTwRoadStem(stemRaw) {
+  function lookupEnTwRoadStem(stemRaw, contextText) {
     const clean = String(stemRaw || '').replace(/’/g, "'").replace(/\s+/g, ' ').trim();
     if (!clean) return '';
     const lower = clean.toLowerCase();
     const compact = lower.replace(/['’\-\s.]+/g, '');
+    // v8.94：依縣市脈絡區分同名英文路名（台中／臺中／Taichung → 進化；其他縣市 → 金華）
+    if (compact === 'jinhua') {
+      return /(?:[台臺]中|taichung)/i.test(String(contextText || '')) ? '進化' : '金華';
+    }
     return EN_TW_ROAD_STEM_MAP[lower] || EN_TW_ROAD_STEM_MAP[compact] || clean;
   }
-  function translateEnTwRoadFragment(raw) {
+  function translateEnTwRoadFragment(raw, contextText) {
     const orig = String(raw || '').trim();
     if (!orig || !/[A-Za-z]/.test(orig)) return orig;
     let rem = orig.replace(/’/g, "'").replace(/\s+/g, ' ').trim();
@@ -14099,7 +14164,7 @@
       }
       const stemRaw = mRoad[1].trim();
       if (/^(?:st\.?|saint)$/i.test(stemRaw)) return orig;
-      const stemZh = lookupEnTwRoadStem(stemRaw);
+      const stemZh = lookupEnTwRoadStem(stemRaw, contextText || orig);
       const dirKey = (mRoad[2] || mRoad[4] || '').replace(/\./g, '').toLowerCase();
       const dirZh = EN_TW_ROAD_DIR_MAP[dirKey] || '';
       const ordMatch = (mRoad[3] || '').match(/^(\d+)/);
@@ -14139,10 +14204,10 @@
       const pieces = splitMixedLeadAdmin(adm);
       if (pieces.length >= 2) {
         const tailRaw = pieces[pieces.length - 1];
-        const tailRoad = translateEnTwRoadFragment(tailRaw);
+        const tailRoad = translateEnTwRoadFragment(tailRaw, orig + ' ' + pieces.slice(0, -1).join(' '));
         if (tailRoad !== tailRaw) return `${pieces.slice(0, -1).join('')}${tailRoad}`;
       }
-      const roadOnly = translateEnTwRoadFragment(adm);
+      const roadOnly = translateEnTwRoadFragment(adm, orig + ' ' + adm);
       return roadOnly !== adm ? roadOnly : adm;
     }
     const rawParts = orig.split(',').map(p => p.trim()).filter(Boolean);
@@ -14197,7 +14262,8 @@
         while (i + 1 < tokens.length && tokens[i + 1].kind === 'road_part') {
           grp.push(tokens[++i].text);
         }
-        roadOutParts.push(translateEnTwRoadFragment(grp.join(', ')));
+        const adminCtx = tokens.filter(t => t.kind === 'admin').map(t => t.text).join(' ');
+        roadOutParts.push(translateEnTwRoadFragment(grp.join(', '), orig + ' ' + adminCtx));
       } else {
         poiParts.push(tk.text);
       }
@@ -18868,7 +18934,7 @@
     const parkSlot = rawParkSlot ? toTraditionalZhTw(rawParkSlot) : '';
     const placeholderNote = normCustom || buildSmartDefaultName({ address: '', shortRoad: '', placeName: '' }, ctx.chosenTag, ctx.prefixLabel);
     const placeholderAddr = '（已儲存座標，查詢地址中...）';
-    const { record, archivedOldParking } = prependRecord({
+    const { record } = prependRecord({ // v8.93：移除未使用的 archivedOldParking
       note: placeholderNote,
       tag: ctx.chosenTag,
       planDate: ctx.pDate,
@@ -18889,16 +18955,15 @@
     isRecordingLocation = false;
     setRecordButtonsDisabled(false);
     clearRecordRescueBar();
-    const archNote = '';
     const shortNow = extractClockTime(record.timestamp).slice(0, 5);
     let bgStatusMsg = '';
     if (isLastKnownFallback) {
       const accLabel = acc > 0 ? ` · ±${acc}m` : '';
-      bgStatusMsg = `⚠️ 已套用${coordPayload.lastKnownAgeText}舊定位儲存「${record.note}」（${accLabel.replace(/^ · /, '') || '未含精度'}），正補查地址...${archNote}`;
+      bgStatusMsg = `⚠️ 已套用${coordPayload.lastKnownAgeText}舊定位儲存「${record.note}」（${accLabel.replace(/^ · /, '') || '未含精度'}），正補查地址...`;
       setRecordStatusMsg(bgStatusMsg, 0);
       showToast(`⚠️ 已使用${coordPayload.lastKnownAgeText}舊位置儲存「${record.note}」${accLabel}`, '🎯 重新定位', () => relocateRecordInPlace(record.id), 6500);
     } else if (isLowAcc) {
-      bgStatusMsg = `⚠️ 已儲存「${record.note}」座標（±${acc}m 精度較低，正背景補查地址...）${archNote}`;
+      bgStatusMsg = `⚠️ 已儲存「${record.note}」座標（±${acc}m 精度較低，正背景補查地址...）`;
       setRecordStatusMsg(bgStatusMsg, 0);
       showToast(
         `⚠️ ${ctx.chosenTag === '停車' ? '停車位' : ''}定位精度僅 ±${acc}m（建議高於 ±${warnThreshold}m）`,
@@ -18908,7 +18973,7 @@
       );
     } else {
       const earlyLockTag = coordPayload.lockedEarly ? ' · 提前鎖定' : '';
-      bgStatusMsg = `✅ 已儲存「${record.note}」座標（${shortNow} · ±${acc}m${earlyLockTag}），正背景補查地址...${archNote}`;
+      bgStatusMsg = `✅ 已儲存「${record.note}」座標（${shortNow} · ±${acc}m${earlyLockTag}），正背景補查地址...`;
       setRecordStatusMsg(bgStatusMsg, 0);
       showToast(`✅ 已記下「${record.note}」（${shortNow}${earlyLockTag}）`);
     }
@@ -21231,7 +21296,15 @@
       }
       mapInitLayoutTimer = setTimeout(() => {
         mapInitLayoutTimer = null;
-        if (leafletMap && isMapTabActive()) refreshMapSizeIfNeeded(false);
+        if (leafletMap && isMapTabActive()) {
+          refreshMapSizeIfNeeded(false);
+          // v8.93：切頁後容器高度若剛完成排版，補做一次無動畫重縮放，確保多選最愛完整落入視野
+          if (state.mapAutoFitFavOnce) {
+            const shouldRefit = !mapUserMovedDuringUpdate && lastMapBounds.length > 0;
+            state.mapAutoFitFavOnce = false;
+            if (shouldRefit) fitMapToLastBounds();
+          }
+        }
       }, 140);
     } catch (e) {
       renderOfflineMapFallback(e && e.message ? e.message : '地圖初始化例外');
@@ -21723,6 +21796,8 @@
     setLastMapBounds(bounds);
     if (!preserveViewport && typeof applyMapViewport === 'function') {
       const anim = !(ctx && ctx.animateViewport === false);
+      // v8.93：縮放前先強制重算 Leaflet 容器尺寸，避免由隱藏頁切回時 fitBounds 基準過期
+      if (typeof refreshMapSizeIfNeeded === 'function') refreshMapSizeIfNeeded(true);
       applyMapViewport(() => {
         if (bounds.length === 1) leafletMap.setView(bounds[0], 16, { animate: anim });
         else if (bounds.length > 1) leafletMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 16, animate: anim });
@@ -21828,17 +21903,31 @@
     if (opts && typeof opts.onBeforeSwitch === 'function') {
       opts.onBeforeSwitch();
     }
+    // v8.93：開啟所選最愛時先關閉可能遮蔽畫面的 POI 查詢與跟隨模式，並清除舊的保留視角旗標
+    if (typeof setToiletEnabled === 'function' && typeof toiletEnabled !== 'undefined' && toiletEnabled) setToiletEnabled(false);
+    if (typeof setParkingEnabled === 'function' && typeof parkingEnabled !== 'undefined' && parkingEnabled) setParkingEnabled(false);
+    if (typeof setFuelEnabled === 'function' && typeof fuelEnabled !== 'undefined' && fuelEnabled) setFuelEnabled(false);
+    if (typeof stopMapFollowMode === 'function' && typeof isMapFollowMode !== 'undefined' && isMapFollowMode) stopMapFollowMode(false);
     state.selectedIds.clear();
     state.mapSearchPreview = null;
+    state.mapCompareRouteIds = [];
     state.mapFavListMode = false;
     state.mapFavPoints = withCoord.map(({ favIdx, slot }) => toMapFavPoint(favIdx, slot, locMap));
     state.mapForceAllMode = false;
+    state.mapPreserveViewportOnce = false;
+    state.mapAutoFitFavOnce = true;
+    mapUserMovedDuringUpdate = false;
     state.mapOpenedFromCloud = false;
     state.mapOpenedFromRoutes = false;
     state.mapOpenedFromFavorites = true;
     state.mapDataSource = 'favorites';
     if (typeof syncMapSourceSwitchUI === 'function') syncMapSourceSwitchUI();
-    switchMainPage('page-map');
+    if (isMapTabActive()) {
+      state.mapSkipNextFitAnimateOnce = true;
+      ensureMapReadyAndRefresh();
+    } else {
+      switchMainPage('page-map');
+    }
     if (skippedCnt > 0) {
       showToast(`⚠️ 已略過 ${skippedCnt} 筆尚缺座標的最愛，地圖顯示 ${withCoord.length} 筆`);
     }
@@ -22012,6 +22101,12 @@
       hideSelectFirstBanner();
       const capBannerEl = $('mapRenderCapBanner');
       if (capBannerEl) capBannerEl.style.display = 'none';
+      // v8.93：從多路線比較切換至搜尋預覽時，主動隱藏比較圖例避免殘留
+      const pvCmpLegendEl = $('mapRouteCompareLegend');
+      if (pvCmpLegendEl) {
+        pvCmpLegendEl.classList.remove('show');
+        pvCmpLegendEl.classList.remove('is-collapsed');
+      }
       if (helpEl) helpEl.textContent = '📍 搜尋結果預覽：「' + pv.displayName + '」（可於圖釘視窗直接導航或存入）';
       if (selBanner) selBanner.style.display = 'none';
       mapLayerGroup.clearLayers();
@@ -22538,9 +22633,8 @@
     return hay;
   }
   function getFilteredRecords() {
-    const isSimple = !!(settings && settings.simpleMode);
+    // v8.93：移除未使用的 isSimple 與 wantArchived（隱藏紀錄已於 v8.86 取消）
     const kw = searchInput.value.trim().toLowerCase();
-    const wantArchived = state.activeTag === 'ARCHIVED';
     const list = [];
     const ref = state.currentRefCoords;
     const maxRad = state.radiusMetersFilter;
@@ -24872,7 +24966,7 @@
       includeCloud,
       isFullExport,
       suffix: activeTag,
-      descLabel: onlyActive ? `${scopeLabel}・僅顯示中（不含已隱藏）` : scopeLabel
+      descLabel: scopeLabel // v8.93：隱藏紀錄功能已移除
     };
   }
   function buildBackupPayloadObject(targetItems, selMeta) {
@@ -24981,7 +25075,7 @@
       state.isExportingBackupJson = false;
     }
   }
-  const CSV_EXPORT_HEADERS = ['名稱', '分類', '行程日期', '已置頂', '車格', '地址', '緯度', '經度', '精準度', '建立時間', '已隱藏', '紀錄ID'];
+  const CSV_EXPORT_HEADERS = ['名稱', '分類', '行程日期', '已置頂', '車格', '地址', '緯度', '經度', '精準度', '建立時間', '紀錄ID']; // v8.93：移除已取消之「已隱藏」匯出欄位（匯入仍相容舊檔）
   function csvFormulaSafe(v) {
     const s = String(v == null ? '' : v);
     return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
@@ -24989,7 +25083,7 @@
   function buildCsvRowString(x, csvEsc) {
     return [
       csvFormulaSafe(x.note), csvFormulaSafe(x.tag), getRecordDateKey(x), x.pinned ? '是' : '否',
-      csvFormulaSafe(x.parkSlot), csvFormulaSafe(x.address), x.lat, x.lng, x.accuracy, x.timestamp, x.archived ? '是' : '否', csvFormulaSafe(x.id || '')
+      csvFormulaSafe(x.parkSlot), csvFormulaSafe(x.address), x.lat, x.lng, x.accuracy, x.timestamp, csvFormulaSafe(x.id || '') // v8.93：對齊移除「已隱藏」後之 CSV 標頭
     ].map(csvEsc).join(',');
   }
   function buildCsvContentFromItems(items, opts) {
@@ -28208,7 +28302,15 @@ ${incomingApiUrl}
     inputEl.addEventListener('input', () => { if (!getComposing()) { syncClear(); if (onAfterInput) onAfterInput(false); } });
   }
   document.querySelectorAll('.tab-btn[data-page]').forEach(btn => {
-    btn.addEventListener('click', () => switchMainPage(btn.getAttribute('data-page')));
+    btn.addEventListener('click', () => {
+      const targetPage = btn.getAttribute('data-page');
+      // v8.93：若目前在「我的最愛」多選模式且已勾選項目，點頂部地圖分頁時自動聚焦所選最愛
+      if (targetPage === 'page-map' && state.listViewMode === 'favorites' && state.favListSelectMode && state.selectedFavIndices && state.selectedFavIndices.size > 0) {
+        const idxs = Array.from(state.selectedFavIndices).filter(i => i >= 0 && i < state.quickNavSlots.length);
+        if (idxs.length && openFavoritesOnMap(idxs, { onBeforeSwitch: () => setFavListSelectMode(false, false) })) return;
+      }
+      switchMainPage(targetPage);
+    });
   });
   if ($('totalBadge')) {
     $('totalBadge').addEventListener('click', () => switchMainPage('page-list'));
@@ -31243,7 +31345,7 @@ ${incomingApiUrl}
   if ($('dayGroupMoreMenu')) {
     $('dayGroupMoreMenu').addEventListener('click', e => {
       const itemBtn = e.target.closest('[data-day-menu-act]');
-      if (!itemBtn) return;
+      if (!itemBtn || itemBtn.disabled) return; // v8.93：禁用狀態直接忽略點擊
       e.stopPropagation();
       const act = itemBtn.getAttribute('data-day-menu-act');
       const dk = dayGroupMoreMenuState.dateKey;
@@ -32523,14 +32625,21 @@ ${incomingApiUrl}
     const cancelCb = pendingConfirmCancelCallback;
     pendingConfirmCallback = null;
     pendingConfirmCancelCallback = null;
+    if ($('confirmActionExtraChk')) $('confirmActionExtraChk').checked = false;
+    if ($('confirmActionExtraWrap')) $('confirmActionExtraWrap').classList.remove('show');
     if (cancelCb) cancelCb(isEsc);
   });
   onEl('confirmActionProceedBtn', 'click', () => {
     const cb = pendingConfirmCallback;
+    const extraChk = $('confirmActionExtraChk');
+    const extraWrap = $('confirmActionExtraWrap');
+    const extraChecked = !!(extraWrap && extraWrap.classList.contains('show') && extraChk && extraChk.checked);
     pendingConfirmCallback = null;
     pendingConfirmCancelCallback = null;
+    if (extraChk) extraChk.checked = false;
+    if (extraWrap) extraWrap.classList.remove('show');
     if ($('confirmActionModal')) $('confirmActionModal').classList.remove('show');
-    if (cb) cb();
+    if (cb) cb(extraChecked);
   });
   onEl('modeBatchTripBtn', 'click', openBatchTextTripInline);
   onEl('batchTripPasteClipBtn', 'click', async () => {
@@ -32966,7 +33075,8 @@ ${incomingApiUrl}
     if (!e.target.closest('.record-item.is-swipe-open')) {
       closeAllRecordSwipes();
     }
-    const link = e.target.closest('a.nav-link, a.map-popup-nav, a.sheet-tile-row[data-scheme], a.toilet-act-btn[data-scheme], a.parking-act-btn[data-scheme], a.map-popup-btn[data-scheme]');
+    // v8.93：補齊加油站導航鈕 a.fuel-act-btn[data-scheme]，確保手機版可啟動原生導航 App
+    const link = e.target.closest('a.nav-link, a.map-popup-nav, a.sheet-tile-row[data-scheme], a.toilet-act-btn[data-scheme], a.parking-act-btn[data-scheme], a.fuel-act-btn[data-scheme], a.map-popup-btn[data-scheme]');
     if (!link) return;
     const href = link.getAttribute('href');
     if (!href || href === '#') return;
@@ -33146,16 +33256,19 @@ ${incomingApiUrl}
     if (guardIdbHydrating('清空資料')) return;
     flushPendingSaveData();
     const localOnlyCount = state.locations.filter(x => x && !x.cloudSynced).length;
-    if (!localOnlyCount && !state.quickNavSlots.some(Boolean)) {
-      showToast('目前沒有本機紀錄或「我的最愛」可清空（共編資料不受影響）');
+    const savedRoutesCount = Array.isArray(state.savedRoutes) ? state.savedRoutes.length : 0;
+    if (!localOnlyCount && !state.quickNavSlots.some(Boolean) && !savedRoutesCount) {
+      showToast('目前沒有本機紀錄、「我的最愛」或已儲存路線可清空（共編資料不受影響）');
       return;
     }
     const cloudKeptCount = state.locations.length - localOnlyCount;
     openConfirmModal({
       title: '⚠️ 確認全部清空',
-      msg: `確定要清空全部 ${localOnlyCount} 筆本機已儲存紀錄與「我的最愛」嗎？${cloudKeptCount > 0 ? `\n（將保留 ${cloudKeptCount} 筆外部共編快取不受影響）` : ''}\n清空前會自動建立還原點，8 秒內亦可按「復原」。`,
+      msg: `確定要清空全部 ${localOnlyCount} 筆本機已儲存紀錄與「我的最愛」嗎？${cloudKeptCount > 0 ? `\n（將保留 ${cloudKeptCount} 筆外部共編快取不受影響）` : ''}\n（回收桶將保留不受影響${savedRoutesCount > 0 ? '；已儲存路線預設保留，可於下方勾選一併清空' : ''}）\n清空前會自動建立還原點，8 秒內亦可按「復原」。`,
       confirmLabel: '確認全部清空',
-      onConfirm: () => {
+      extraCheckboxLabel: savedRoutesCount > 0 ? `一併清空全部 ${savedRoutesCount} 條已儲存路線（8 秒內可復原）` : '',
+      extraCheckboxChecked: false,
+      onConfirm: alsoClearRoutes => {
         if (guardIdbHydrating('清空資料')) return;
         flushPendingSaveData();
         abortBatchRetryMissingCoords();
@@ -33167,6 +33280,15 @@ ${incomingApiUrl}
         state.mapRenderAllMarkers = false;
         const snap = snapshotForUndo();
         snap.preserveLatestCloud = true;
+        // v8.94：僅於使用者主動勾選時才快照並清空已儲存路線
+        if (alsoClearRoutes && Array.isArray(state.savedRoutes) && state.savedRoutes.length > 0) {
+          snap.savedRoutes = cloneSmallObj(state.savedRoutes);
+          state.savedRoutes = [];
+          if (typeof persistSavedRoutes === 'function') persistSavedRoutes();
+          if (typeof syncSavedRoutesBtnBadge === 'function') syncSavedRoutesBtnBadge();
+          state.mapCompareRouteIds = [];
+          state.mapSelectedRouteId = '';
+        }
         state.locations = state.locations.filter(x => x && x.cloudSynced);
         clearAllGeoCache(true);
         state.selectedIds.clear();
@@ -33181,7 +33303,7 @@ ${incomingApiUrl}
         resetListFilterStateOnly();
         saveData({ trackChange: true });
         refreshViews();
-        offerUndo('已全部清空（8 秒內可按復原）', snap);
+        offerUndo(alsoClearRoutes && Array.isArray(snap.savedRoutes) ? '已全部清空（含已儲存路線，8 秒內可按復原）' : '已全部清空（8 秒內可按復原）', snap);
       }
     });
   });
@@ -39282,6 +39404,16 @@ ${incomingApiUrl}
   let fuelAbortCtrl = null;
   let fuelSearchTimer = null;
   let fuelMemCache = new Map(); // key: lat3|lng3|radius -> { at, lat, lng, radiusM, items, source }
+  const FUEL_CACHE_MAX_ENTRIES = 24;
+  // v8.93：限制加油站記憶體快取上限（24 筆 LRU），避免長時間查詢累積記憶體
+  function setFuelMemCache(key, entry) {
+    if (fuelMemCache.has(key)) fuelMemCache.delete(key);
+    else if (fuelMemCache.size >= FUEL_CACHE_MAX_ENTRIES) {
+      const oldestKey = fuelMemCache.keys().next().value;
+      if (oldestKey !== undefined) fuelMemCache.delete(oldestKey);
+    }
+    fuelMemCache.set(key, entry);
+  }
   let fuelSourceLabel = '';
   let fuelLastFetchedAt = 0;
 
@@ -39291,7 +39423,8 @@ ${incomingApiUrl}
   function normalizeFuelZhText(txt) {
     const s = String(txt || '').trim();
     if (!s) return '';
-    return typeof normalizeTwCharForms === 'function' ? normalizeTwCharForms(s) : s.replace(/臺/g, '台');
+    // v8.93：改用專案既有的 normalizeTwHomographs，補齊臺／舘／峯／鷄／双／温／羣／綫／衞正規化
+    return typeof normalizeTwHomographs === 'function' ? normalizeTwHomographs(s) : s.replace(/臺/g, '台');
   }
   function setFuelStatus(msg, isErr) {
     const el = $('mapFuelStatus');
@@ -39307,7 +39440,8 @@ ${incomingApiUrl}
     const link = $('mapFuelGoogleBackupLink');
     if (!link) return;
     if (ref && hasValidCoords(ref.lat, ref.lng)) {
-      link.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('加油站') + '&center=' + ref.lat.toFixed(5) + ',' + ref.lng.toFixed(5);
+      // v8.93：移除官方未支援之 &center=，改將座標併入 query 以確保定位於目前視野
+      link.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ref.lat.toFixed(5) + ',' + ref.lng.toFixed(5) + ' 加油站');
     } else {
       link.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('加油站');
     }
@@ -39689,7 +39823,7 @@ ${incomingApiUrl}
       fuelDataset = items;
       fuelLastFetchedAt = Date.now();
       fuelSourceLabel = source;
-      fuelMemCache.set(cacheKey, { at: fuelLastFetchedAt, lat: fuelRefCoords.lat, lng: fuelRefCoords.lng, radiusM: fuelRadiusM, items, source });
+      setFuelMemCache(cacheKey, { at: fuelLastFetchedAt, lat: fuelRefCoords.lat, lng: fuelRefCoords.lng, radiusM: fuelRadiusM, items, source });
       fuelExpandedIdx = -1;
       fuelSuppressMoveHintUntil = Date.now() + 800;
       renderFuelUI('');
@@ -39702,7 +39836,7 @@ ${incomingApiUrl}
         fuelDataset = arcItems;
         fuelLastFetchedAt = Date.now();
         fuelSourceLabel = 'ArcGIS 備援';
-        fuelMemCache.set(cacheKey, { at: fuelLastFetchedAt, lat: fuelRefCoords.lat, lng: fuelRefCoords.lng, radiusM: fuelRadiusM, items: arcItems, source: 'ArcGIS 備援' });
+        setFuelMemCache(cacheKey, { at: fuelLastFetchedAt, lat: fuelRefCoords.lat, lng: fuelRefCoords.lng, radiusM: fuelRadiusM, items: arcItems, source: 'ArcGIS 備援' });
         fuelExpandedIdx = -1;
         fuelSuppressMoveHintUntil = Date.now() + 800;
         renderFuelUI('');
@@ -40406,8 +40540,12 @@ ${incomingApiUrl}
     }
 
     function fmtClock(ts) {
+      // v8.93：統一以 Asia/Taipei 時區顯示更新時間，與氣象資料整理基準保持一致
       try {
         const d = new Date(ts);
+        if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
+          return new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+        }
         return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       } catch (e) {
         return '--';
