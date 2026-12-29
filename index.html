@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.94｜更新日期：2026-12-28｜由 v8.93 升級：1) 英文路名 jinhua 改依縣市脈絡動態辨識（台中／臺中／Taichung → 進化，其他縣市 → 金華）；2)「全部清空」確認對話框新增預設不勾選之「一併清空已儲存路線」核取選項，並支援 8 秒內連同已儲存路線一併復原；3) 確認手機版三條互動路徑（我的最愛多選地圖全覽、POI 模式切回最愛、加油站導航 data-scheme 冒泡）無事件攔截衝突｜修復「我的最愛」多選後地圖全覽未主動聚焦所選位置（自動關閉遮蔽圖層、清除舊保留視角旗標、強制重算容器尺寸並補做穩定後重縮放，且多選時點頂部地圖頁籤亦會自動帶入所選最愛）、日期分組「⋯」選單新增無資料／無座標禁用狀態與提示文案、補齊加油站導航按鈕 data-scheme 攔截、修正搜尋預覽未隱藏多路線比較圖例、新增 fuelMemCache 24 筆容量上限、修正加油站 Google 備援連結與 normalizeTwHomographs 正規化、清理 EN_TW_ROAD_STEM_MAP 重複鍵／已隱藏殘留欄位與邏輯／CSS 過時註解與重複宣告、統一 wx2 時區為 Asia/Taipei、補充全部清空與 API_TOKEN 共用裝置提示｜日期分組右側精簡為「🗺️ 路線」＋「⋯」浮動選單並嚴格鎖定單行、展開篩選或月曆時自動暫停搜尋列黏性以免遮擋清單、移除與工具列排序鈕重複的 activeSortChip｜篩選抽屜大幅瘦身並將排序與距離改為緊湊下拉選單、專業模式工具列外顯排序徽章並支援一鍵循環切換、搜尋列＋快選條支援長清單捲動黏性置頂（動態避開頂部工具列）、簡易模式開放左側固定「📅 今日」、日期分組改為高密度單行標頭與精簡按鈕｜修復「🎛️ 篩選」因缺 search-card-collapsible 導致排序與進階面板打不開、固定「今日／月曆」於左側不隨分類滑走、分類超過 6 個自動顯示「更多 ▾」快選下拉、簡易版新增一鍵排序按鈕、修正最愛／路線分頁重複顯示全選與誤顯示重設鈕、清除舊版無用 CSS 選擇器｜重構已儲存紀錄篩選為整合式單區工具列（搜尋共用三頁籤、單排橫向快選分類／今日／月曆膠囊、點選式排序與距離面板）、抽出 toMapFavPoint 共用轉換函式、保留原時間移回加上非時間排序提示、移除 2 個殘留 DOM 查詢｜修復我的最愛多選後「看地圖」未統一顯示當前所選地標、備份同步 favListNames、最愛移回已儲存紀錄支援「保留原時間／設為今天」、窄螢幕共編 5 欄地圖來源列改為橫向滑動並清理舊版殘留已隱藏分支｜新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v8.97｜更新日期：2026-12-28｜由 v8.96 升級：於強制更新停車場圖資（↻ 或 🔄 更新圖資）無法下載最新 parking.json 時，新增優先回退顯示裝置上已快取之舊版 parking.json（含 TDX）保底機制，避免離線或暫時連線異常時資料空白；完全無靜態快取時才降級改查即時 OSM｜調整停車場重新查詢流程為「優先強制抓取最新靜態 parking.json（含 TDX），取得失敗或無資料時才降級改查即時 OSM」，並修復「🔄 更新圖資」後狀態列遺失「（含 TDX）」標記及失敗時重複下載 parking.json 之問題｜1) 全面強化停車場名稱解析與補全（補齊 name:zh-TW／official_name／alt_name／loc_name／short_name／old_name／brand／operator／ref 等標籤、跳過泛稱「停車場」自動優先選取全名、無名時智慧退回業者／路段／編號組合並標註「未標全名」、Overpass 補查 relation、35m 座標鄰近合併去重保留全名與完整屬性、修復 forceFresh 被靜態 parking.json 攔截之 Bug、強化靜態備用名稱欄位與查費率關鍵字）；2)「全部清空」確認對話框新增「一併清空回收桶」核取選項（預設不勾選，支援 8 秒復原）；3) 將英文路名縣市脈絡對照抽為 EN_TW_CONTEXT_ROAD_STEMS 設定表｜1) 英文路名 jinhua 改依縣市脈絡動態辨識（台中／臺中／Taichung → 進化，其他縣市 → 金華）；2)「全部清空」確認對話框新增預設不勾選之「一併清空已儲存路線」核取選項，並支援 8 秒內連同已儲存路線一併復原；3) 確認手機版三條互動路徑（我的最愛多選地圖全覽、POI 模式切回最愛、加油站導航 data-scheme 冒泡）無事件攔截衝突｜修復「我的最愛」多選後地圖全覽未主動聚焦所選位置（自動關閉遮蔽圖層、清除舊保留視角旗標、強制重算容器尺寸並補做穩定後重縮放，且多選時點頂部地圖頁籤亦會自動帶入所選最愛）、日期分組「⋯」選單新增無資料／無座標禁用狀態與提示文案、補齊加油站導航按鈕 data-scheme 攔截、修正搜尋預覽未隱藏多路線比較圖例、新增 fuelMemCache 24 筆容量上限、修正加油站 Google 備援連結與 normalizeTwHomographs 正規化、清理 EN_TW_ROAD_STEM_MAP 重複鍵／已隱藏殘留欄位與邏輯／CSS 過時註解與重複宣告、統一 wx2 時區為 Asia/Taipei、補充全部清空與 API_TOKEN 共用裝置提示｜日期分組右側精簡為「🗺️ 路線」＋「⋯」浮動選單並嚴格鎖定單行、展開篩選或月曆時自動暫停搜尋列黏性以免遮擋清單、移除與工具列排序鈕重複的 activeSortChip｜篩選抽屜大幅瘦身並將排序與距離改為緊湊下拉選單、專業模式工具列外顯排序徽章並支援一鍵循環切換、搜尋列＋快選條支援長清單捲動黏性置頂（動態避開頂部工具列）、簡易模式開放左側固定「📅 今日」、日期分組改為高密度單行標頭與精簡按鈕｜修復「🎛️ 篩選」因缺 search-card-collapsible 導致排序與進階面板打不開、固定「今日／月曆」於左側不隨分類滑走、分類超過 6 個自動顯示「更多 ▾」快選下拉、簡易版新增一鍵排序按鈕、修正最愛／路線分頁重複顯示全選與誤顯示重設鈕、清除舊版無用 CSS 選擇器｜重構已儲存紀錄篩選為整合式單區工具列（搜尋共用三頁籤、單排橫向快選分類／今日／月曆膠囊、點選式排序與距離面板）、抽出 toMapFavPoint 共用轉換函式、保留原時間移回加上非時間排序提示、移除 2 個殘留 DOM 查詢｜修復我的最愛多選後「看地圖」未統一顯示當前所選地標、備份同步 favListNames、最愛移回已儲存紀錄支援「保留原時間／設為今天」、窄螢幕共編 5 欄地圖來源列改為橫向滑動並清理舊版殘留已隱藏分支｜新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.94</title>
+  <title>位置紀錄工作台 v8.97</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.94" />
+  <meta property="og:title" content="位置紀錄工作台 v8.97" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <meta name="theme-color" id="metaThemeColor" content="#1d4ed8">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231d4ed8'/><path d='M32 10c-9.9 0-18 7.8-18 17.5 0 12.6 18 26.5 18 26.5s18-13.9 18-26.5C50 17.8 41.9 10 32 10z' fill='%23ffffff'/><circle cx='32' cy='27' r='6.5' fill='%23ef4444'/></svg>">
@@ -4190,6 +4190,9 @@
   html.ui-simple .confirm-extra-check-wrap { font-size: 0.94rem; padding: 10px 12px; }
   html.ui-simple .confirm-extra-check-wrap input[type="checkbox"] { width: 20px; height: 20px; }
   html[data-theme="dark"] .confirm-extra-check-wrap { background: rgba(127, 29, 29, 0.28); border-color: #7f1d1d; color: #fecaca; }
+  /* v8.95：停車場圖資未標註專有名稱之低調提示徽章 */
+  .parking-badge.is-unnamed { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+  html[data-theme="dark"] .parking-badge.is-unnamed { background: #334155; border-color: #475569; color: #cbd5e1; }
   #confirmActionModal { z-index: 2150; }
   /* v8.57 優化 1：共編資料卡片緊湊 ℹ️ 資訊按鈕 */
   .cloud-compact-info-btn {
@@ -4658,7 +4661,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.94</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.97</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="切換深淺色外觀" title="外觀模式：跟隨系統（點此切換）">🌓</button>
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
@@ -5412,7 +5415,7 @@
           <div class="map-parking-meta-acts">
             <button id="mapParkingCenterBtn" class="map-parking-mini-btn" type="button" title="改以目前地圖視野中心重新查詢">🎯 查地圖中心</button>
             <button id="mapParkingReloadDataBtn" class="map-parking-mini-btn" type="button" title="強制更新靜態 parking.json（無靜態檔時改強制即時查詢 OSM）" aria-label="強制更新停車場圖資">🔄 更新圖資</button>
-            <button id="mapParkingRefreshBtn" class="map-toilet-ref-btn" style="border-color:#bfdbfe;color:#1d4ed8;" type="button" title="重新查詢目前位置停車場" aria-label="重新查詢停車場">↻</button>
+            <button id="mapParkingRefreshBtn" class="map-toilet-ref-btn" style="border-color:#bfdbfe;color:#1d4ed8;" type="button" title="優先抓取最新 parking.json（含 TDX），失敗時改查即時 OSM" aria-label="重新查詢停車場">↻</button>
           </div>
         </div>
       </div>
@@ -6416,6 +6419,10 @@
       <input type="checkbox" id="confirmActionExtraChk">
       <span id="confirmActionExtraLabel"></span>
     </label>
+    <label id="confirmActionExtraWrap2" class="confirm-extra-check-wrap" for="confirmActionExtraChk2">
+      <input type="checkbox" id="confirmActionExtraChk2">
+      <span id="confirmActionExtraLabel2"></span>
+    </label>
     <div class="input-row row-end mb-0">
       <button id="cancelConfirmActionBtn" class="btn-outline" type="button">取消</button>
       <button id="confirmActionProceedBtn" class="btn-danger-solid" type="button">確認執行</button>
@@ -6596,7 +6603,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.94'; // v8.94：更新版號並同步備份／匯出檔名規則
+  const APP_VERSION = 'v8.97'; // v8.97：更新版號並同步備份／匯出檔名規則
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -11153,10 +11160,18 @@
     if (cancelBtn) cancelBtn.textContent = (opts && opts.cancelLabel) || '取消';
     if (proceedBtn) proceedBtn.textContent = (opts && opts.confirmLabel) || '確認執行';
     // v8.94：支援選填核取選項（未傳入時自動隱藏並重置）
+    const extraWrap2 = $('confirmActionExtraWrap2');
+    const extraChk2 = $('confirmActionExtraChk2');
+    const extraLbl2 = $('confirmActionExtraLabel2');
     const hasExtra = !!(opts && opts.extraCheckboxLabel);
     if (extraWrap) extraWrap.classList.toggle('show', hasExtra);
     if (extraLbl) extraLbl.textContent = hasExtra ? String(opts.extraCheckboxLabel) : '';
     if (extraChk) extraChk.checked = hasExtra ? !!opts.extraCheckboxChecked : false;
+    // v8.95：支援第二組選填核取選項（例如一併清空回收桶）
+    const hasExtra2 = !!(opts && opts.extraCheckbox2Label);
+    if (extraWrap2) extraWrap2.classList.toggle('show', hasExtra2);
+    if (extraLbl2) extraLbl2.textContent = hasExtra2 ? String(opts.extraCheckbox2Label) : '';
+    if (extraChk2) extraChk2.checked = hasExtra2 ? !!opts.extraCheckbox2Checked : false;
     pendingConfirmCallback = (opts && typeof opts.onConfirm === 'function') ? opts.onConfirm : null;
     pendingConfirmCancelCallback = isEsc => {
       if (opts && typeof opts.onCancel === 'function') opts.onCancel(isEsc);
@@ -11640,6 +11655,13 @@
           state.savedRoutes = snap.savedRoutes;
           if (typeof persistSavedRoutes === 'function') persistSavedRoutes();
           if (typeof syncSavedRoutesBtnBadge === 'function') syncSavedRoutesBtnBadge();
+        }
+        // v8.95：若快照包含回收桶項目（如清空時勾選一併清空回收桶），復原時同步還原並更新徽章
+        if (Array.isArray(snap.trash)) {
+          state.trash = snap.trash;
+          if (typeof persistTrash === 'function') persistTrash();
+          if (typeof syncTrashBtnBadge === 'function') syncTrashBtnBadge();
+          if (typeof isTrashPageActive === 'function' && isTrashPageActive() && typeof renderTrashPage === 'function') renderTrashPage();
         }
         if (typeof snap.activeParkingNavId === 'string' && settings) {
           settings.activeParkingNavId = snap.activeParkingNavId;
@@ -14098,14 +14120,25 @@
     if (!s || !/[A-Za-z]/.test(s)) return false;
     return EN_TW_ROAD_HINT_RE.test(s) || EN_TW_ADMIN_HINT_RE.test(s);
   }
+  // v8.95：同名異地英文路名設定表，後續若需擴充其他縣市脈絡規則只需新增條目
+  const EN_TW_CONTEXT_ROAD_STEMS = {
+    jinhua: {
+      rules: [{ re: /(?:[台臺]中|taichung)/i, zh: '進化' }],
+      fallback: '金華'
+    }
+  };
   function lookupEnTwRoadStem(stemRaw, contextText) {
     const clean = String(stemRaw || '').replace(/’/g, "'").replace(/\s+/g, ' ').trim();
     if (!clean) return '';
     const lower = clean.toLowerCase();
     const compact = lower.replace(/['’\-\s.]+/g, '');
-    // v8.94：依縣市脈絡區分同名英文路名（台中／臺中／Taichung → 進化；其他縣市 → 金華）
-    if (compact === 'jinhua') {
-      return /(?:[台臺]中|taichung)/i.test(String(contextText || '')) ? '進化' : '金華';
+    const ctxRule = EN_TW_CONTEXT_ROAD_STEMS[compact];
+    if (ctxRule) {
+      const ctx = String(contextText || '');
+      for (let i = 0; i < ctxRule.rules.length; i++) {
+        if (ctxRule.rules[i].re.test(ctx)) return ctxRule.rules[i].zh;
+      }
+      return ctxRule.fallback;
     }
     return EN_TW_ROAD_STEM_MAP[lower] || EN_TW_ROAD_STEM_MAP[compact] || clean;
   }
@@ -32627,19 +32660,26 @@ ${incomingApiUrl}
     pendingConfirmCancelCallback = null;
     if ($('confirmActionExtraChk')) $('confirmActionExtraChk').checked = false;
     if ($('confirmActionExtraWrap')) $('confirmActionExtraWrap').classList.remove('show');
+    if ($('confirmActionExtraChk2')) $('confirmActionExtraChk2').checked = false;
+    if ($('confirmActionExtraWrap2')) $('confirmActionExtraWrap2').classList.remove('show');
     if (cancelCb) cancelCb(isEsc);
   });
   onEl('confirmActionProceedBtn', 'click', () => {
     const cb = pendingConfirmCallback;
     const extraChk = $('confirmActionExtraChk');
     const extraWrap = $('confirmActionExtraWrap');
+    const extraChk2 = $('confirmActionExtraChk2');
+    const extraWrap2 = $('confirmActionExtraWrap2');
     const extraChecked = !!(extraWrap && extraWrap.classList.contains('show') && extraChk && extraChk.checked);
+    const extraChecked2 = !!(extraWrap2 && extraWrap2.classList.contains('show') && extraChk2 && extraChk2.checked);
     pendingConfirmCallback = null;
     pendingConfirmCancelCallback = null;
     if (extraChk) extraChk.checked = false;
     if (extraWrap) extraWrap.classList.remove('show');
+    if (extraChk2) extraChk2.checked = false;
+    if (extraWrap2) extraWrap2.classList.remove('show');
     if ($('confirmActionModal')) $('confirmActionModal').classList.remove('show');
-    if (cb) cb(extraChecked);
+    if (cb) cb(extraChecked, extraChecked2);
   });
   onEl('modeBatchTripBtn', 'click', openBatchTextTripInline);
   onEl('batchTripPasteClipBtn', 'click', async () => {
@@ -33257,18 +33297,27 @@ ${incomingApiUrl}
     flushPendingSaveData();
     const localOnlyCount = state.locations.filter(x => x && !x.cloudSynced).length;
     const savedRoutesCount = Array.isArray(state.savedRoutes) ? state.savedRoutes.length : 0;
-    if (!localOnlyCount && !state.quickNavSlots.some(Boolean) && !savedRoutesCount) {
-      showToast('目前沒有本機紀錄、「我的最愛」或已儲存路線可清空（共編資料不受影響）');
+    const trashCount = Array.isArray(state.trash) ? state.trash.length : 0;
+    if (!localOnlyCount && !state.quickNavSlots.some(Boolean) && !savedRoutesCount && !trashCount) {
+      showToast('目前沒有本機紀錄、「我的最愛」、已儲存路線或回收桶可清空（共編資料不受影響）');
       return;
     }
     const cloudKeptCount = state.locations.length - localOnlyCount;
+    const optHints = [];
+    if (savedRoutesCount > 0) optHints.push('已儲存路線');
+    if (trashCount > 0) optHints.push('回收桶');
+    const keepHint = optHints.length
+      ? `（${optHints.join('與')}預設保留，可於下方勾選一併清空）`
+      : '（已儲存路線與回收桶目前皆無資料）';
     openConfirmModal({
       title: '⚠️ 確認全部清空',
-      msg: `確定要清空全部 ${localOnlyCount} 筆本機已儲存紀錄與「我的最愛」嗎？${cloudKeptCount > 0 ? `\n（將保留 ${cloudKeptCount} 筆外部共編快取不受影響）` : ''}\n（回收桶將保留不受影響${savedRoutesCount > 0 ? '；已儲存路線預設保留，可於下方勾選一併清空' : ''}）\n清空前會自動建立還原點，8 秒內亦可按「復原」。`,
+      msg: `確定要清空全部 ${localOnlyCount} 筆本機已儲存紀錄與「我的最愛」嗎？${cloudKeptCount > 0 ? `\n（將保留 ${cloudKeptCount} 筆外部共編快取不受影響）` : ''}\n${keepHint}\n清空前會自動建立還原點，8 秒內亦可按「復原」。`,
       confirmLabel: '確認全部清空',
       extraCheckboxLabel: savedRoutesCount > 0 ? `一併清空全部 ${savedRoutesCount} 條已儲存路線（8 秒內可復原）` : '',
       extraCheckboxChecked: false,
-      onConfirm: alsoClearRoutes => {
+      extraCheckbox2Label: trashCount > 0 ? `一併清空回收桶全部 ${trashCount} 筆項目（8 秒內可復原）` : '',
+      extraCheckbox2Checked: false,
+      onConfirm: (alsoClearRoutes, alsoClearTrash) => {
         if (guardIdbHydrating('清空資料')) return;
         flushPendingSaveData();
         abortBatchRetryMissingCoords();
@@ -33280,6 +33329,7 @@ ${incomingApiUrl}
         state.mapRenderAllMarkers = false;
         const snap = snapshotForUndo();
         snap.preserveLatestCloud = true;
+        const clearedExtras = [];
         // v8.94：僅於使用者主動勾選時才快照並清空已儲存路線
         if (alsoClearRoutes && Array.isArray(state.savedRoutes) && state.savedRoutes.length > 0) {
           snap.savedRoutes = cloneSmallObj(state.savedRoutes);
@@ -33288,6 +33338,15 @@ ${incomingApiUrl}
           if (typeof syncSavedRoutesBtnBadge === 'function') syncSavedRoutesBtnBadge();
           state.mapCompareRouteIds = [];
           state.mapSelectedRouteId = '';
+          clearedExtras.push('已儲存路線');
+        }
+        // v8.95：僅於使用者主動勾選時才快照並清空回收桶
+        if (alsoClearTrash && Array.isArray(state.trash) && state.trash.length > 0) {
+          snap.trash = cloneSmallObj(state.trash);
+          state.trash = [];
+          if (typeof persistTrash === 'function') persistTrash();
+          if (typeof syncTrashBtnBadge === 'function') syncTrashBtnBadge();
+          clearedExtras.push('回收桶');
         }
         state.locations = state.locations.filter(x => x && x.cloudSynced);
         clearAllGeoCache(true);
@@ -33303,7 +33362,8 @@ ${incomingApiUrl}
         resetListFilterStateOnly();
         saveData({ trackChange: true });
         refreshViews();
-        offerUndo(alsoClearRoutes && Array.isArray(snap.savedRoutes) ? '已全部清空（含已儲存路線，8 秒內可按復原）' : '已全部清空（8 秒內可按復原）', snap);
+        const extraMsg = clearedExtras.length ? `（含${clearedExtras.join('與')}，8 秒內可按復原）` : '（8 秒內可按復原）';
+        offerUndo(`已全部清空${extraMsg}`, snap);
       }
     });
   });
@@ -38627,12 +38687,59 @@ ${incomingApiUrl}
     }
     return out.slice(0, 5).join(' / ');
   }
+  // v8.95：判斷是否為無辨識度之停車場泛稱
+  function isGenericParkingName(raw) {
+    const s = String(raw || '').replace(/[\s()（）]+/g, '').toLowerCase();
+    if (!s) return true;
+    return /^(?:公有|公共|收費|免費|露天|室內|戶外|路外|路邊|汽車|機車|小客車|小型車)?(?:平面|地下|立體|頂樓|塔式|機械)?(?:停車場?|停車格|停車區|parking(?:lot|garage|area|space)?|carpark)$/.test(s);
+  }
+  // v8.95：依候補名稱、業者、品牌、地址路段與編號組出最佳顯示名稱，避免整排都只顯示「停車場」
+  function resolveParkingDisplayName(opts) {
+    const pTypeLabel = String((opts && opts.pTypeLabel) || '停車場').trim() || '停車場';
+    const cands = (opts && Array.isArray(opts.candidates)) ? opts.candidates : [];
+    for (let i = 0; i < cands.length; i++) {
+      const c = String(cands[i] || '').replace(/\s+/g, ' ').trim();
+      if (c && !isGenericParkingName(c)) {
+        return { name: c, isUnnamed: false };
+      }
+    }
+    const joinLabel = base => {
+      const b = String(base || '').replace(/\s+/g, ' ').trim();
+      if (!b) return '';
+      return /(?:停車場|停車格|停車場)$/.test(b) ? b : (b + ' ' + pTypeLabel);
+    };
+    const operator = String((opts && opts.operator) || '').trim();
+    if (operator && !isGenericParkingName(operator)) {
+      return { name: joinLabel(operator), isUnnamed: true };
+    }
+    const brand = String((opts && opts.brand) || '').trim();
+    if (brand && !isGenericParkingName(brand)) {
+      return { name: joinLabel(brand), isUnnamed: true };
+    }
+    const street = String((opts && opts.street) || '').trim();
+    const addr = String((opts && opts.addr) || '').trim();
+    const roadHint = street || (addr.match(/[^縣市區鄉鎮]{2,12}[路街道段]/) || [])[0] || '';
+    if (roadHint) {
+      return { name: joinLabel(roadHint), isUnnamed: true };
+    }
+    const refCode = String((opts && opts.ref) || '').trim();
+    if (refCode) {
+      return { name: pTypeLabel + ' #' + refCode, isUnnamed: true };
+    }
+    const fallback = cands.find(c => String(c || '').trim());
+    return { name: String(fallback || pTypeLabel).trim() || pTypeLabel, isUnnamed: true };
+  }
   function buildParkingRateSearchHref(p) {
     const parts = [];
     const nm = String((p && p.name) || '').trim();
     const ad = String((p && p.addr) || '').trim();
-    if (nm) parts.push(nm);
-    if (ad && ad.indexOf(nm) === -1) parts.push(ad);
+    const op = String((p && p.operator) || '').trim();
+    if (nm && !isGenericParkingName(nm)) parts.push(nm);
+    else if (op && !isGenericParkingName(op)) parts.push(op);
+    if (ad && parts.every(x => ad.indexOf(x) === -1)) parts.push(ad);
+    if (p && p.isUnnamed && parts.length === 0 && hasValidCoords(p.lat, p.lng)) {
+      parts.push(Number(p.lat).toFixed(5) + ',' + Number(p.lng).toFixed(5));
+    }
     parts.push('停車費率');
     return 'https://www.google.com/search?q=' + encodeURIComponent(parts.join(' '));
   }
@@ -38652,8 +38759,27 @@ ${incomingApiUrl}
     else if (pTypeRaw === 'multi-storey') pTypeLabel = '立體停車場';
     else if (pTypeRaw === 'rooftop') pTypeLabel = '頂樓停車場';
     else if (pTypeRaw === 'street_side' || pTypeRaw === 'lane') pTypeLabel = '路邊停車格';
-    const rawName = String(tags['name:zh-Hant'] || tags['name:zh'] || tags.name || '').trim();
-    const name = rawName || pTypeLabel;
+    const operator = String(tags['operator:zh-Hant'] || tags['operator:zh'] || tags.operator || '').trim();
+    const brand = String(tags['brand:zh-Hant'] || tags['brand:zh'] || tags.brand || '').trim();
+    const street = String(tags['addr:street'] || '').trim();
+    const addr = String([tags['addr:city'], tags['addr:district'], street, tags['addr:housenumber']].filter(Boolean).join('')).trim();
+    const refCode = String(tags.ref || '').trim();
+    // v8.95：完整掃描所有常見 OSM 名稱標籤，跳過「停車場」等泛稱並優先保留專有全名
+    const nameInfo = resolveParkingDisplayName({
+      pTypeLabel,
+      candidates: [
+        tags['name:zh-Hant'], tags['name:zh-TW'], tags['name:zh'],
+        tags['official_name:zh-Hant'], tags['official_name:zh-TW'], tags['official_name:zh'], tags.official_name,
+        tags.name,
+        tags['alt_name:zh-Hant'], tags['alt_name:zh'], tags.alt_name,
+        tags['loc_name:zh-Hant'], tags['loc_name:zh'], tags.loc_name,
+        tags['short_name:zh-Hant'], tags['short_name:zh'], tags.short_name,
+        tags.old_name, brand, tags.description
+      ],
+      operator, brand, street, addr, ref: refCode
+    });
+    const name = nameInfo.name;
+    const isUnnamed = nameInfo.isUnnamed;
     const fare = String(tags.charge || '').replace(/\s+/g, ' ').trim();
     const maxstay = String(tags.maxstay || '').replace(/\s+/g, ' ').trim();
     const payment = extractOsmParkingPayment(tags);
@@ -38666,12 +38792,10 @@ ${incomingApiUrl}
     const accLabel = accRaw === 'private' ? '私人管制' : (accRaw === 'customers' ? '限顧客' : (accRaw === 'permit' ? '需通行證' : (accRaw === 'employees' ? '限員工' : '')));
     const capNum = Number(tags.capacity);
     const capacity = (Number.isFinite(capNum) && capNum > 0) ? Math.round(capNum) : 0;
-    const operator = String(tags.operator || '').trim();
     const hours = String(tags.opening_hours || '').trim();
-    const addr = String([tags['addr:city'], tags['addr:district'], tags['addr:street'], tags['addr:housenumber']].filter(Boolean).join('')).trim();
     const src = '';
-    const _q = (name + ' ' + pTypeLabel + ' ' + (fee === 'free' ? '免費' : (fee === 'paid' ? '收費' : '')) + ' ' + accLabel + ' ' + operator + ' ' + addr + ' ' + fare + ' ' + payment + ' ' + maxstay).toLowerCase();
-    return { name, lat, lng, pTypeLabel, fee, isRestricted, accLabel, capacity, operator, hours, addr, fare, maxstay, payment, phone, src, _q };
+    const _q = (name + ' ' + pTypeLabel + ' ' + (fee === 'free' ? '免費' : (fee === 'paid' ? '收費' : '')) + ' ' + accLabel + ' ' + operator + ' ' + brand + ' ' + addr + ' ' + fare + ' ' + payment + ' ' + maxstay).toLowerCase();
+    return { name, isUnnamed, lat, lng, pTypeLabel, fee, isRestricted, accLabel, capacity, operator, hours, addr, fare, maxstay, payment, phone, src, _q };
   }
   function normalizeStaticParkingDataset(rawArr) {
     if (!Array.isArray(rawArr)) throw new Error('靜態停車場格式異常');
@@ -38684,9 +38808,18 @@ ${incomingApiUrl}
       const lat = Number(it.lat);
       const lng = Number(it.lng);
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || !hasValidCoords(lat, lng)) continue;
-      const name = String(it.n || it.name || '停車場').trim() || '停車場';
       const pCode = String(it.p || '').toLowerCase();
       const pTypeLabel = String(it.pTypeLabel || pTypeMap[pCode] || '停車場');
+      const operator = String(it.o || it.operator || '').trim();
+      const addr = String(it.a || it.addr || '').trim();
+      // v8.95：支援備用全名欄位，遇到泛稱「停車場」時改以業者／地址路段補辨識度
+      const nameInfo = resolveParkingDisplayName({
+        pTypeLabel,
+        candidates: [it.fn, it.fullName, it.officialName, it.title, it.label, it.n, it.name],
+        operator, addr
+      });
+      const name = nameInfo.name;
+      const isUnnamed = nameInfo.isUnnamed;
       const fare = String(it.fr || it.fare || '').replace(/\s+/g, ' ').trim();
       const maxstay = String(it.ms || it.maxstay || '').replace(/\s+/g, ' ').trim();
       const payment = String(it.py || it.payment || '').replace(/\s+/g, ' ').trim();
@@ -38698,11 +38831,9 @@ ${incomingApiUrl}
       const isRestricted = it.r === 1 || it.isRestricted === true;
       const accLabel = isRestricted ? '私人管制' : '';
       const capacity = Number(it.c != null ? it.c : (it.capacity || 0)) || 0;
-      const operator = String(it.o || it.operator || '').trim();
       const hours = String(it.h || it.hours || '').trim();
-      const addr = String(it.a || it.addr || '').trim();
       const q = (name + ' ' + pTypeLabel + ' ' + (fee === 'free' ? '免費' : (fee === 'paid' ? '收費' : '')) + ' ' + accLabel + ' ' + operator + ' ' + addr + ' ' + fare + ' ' + payment + ' ' + maxstay).toLowerCase();
-      out.push({ name, lat, lng, pTypeLabel, fee, isRestricted, accLabel, capacity, operator, hours, addr, fare, maxstay, payment, phone, src, _q: q });
+      out.push({ name, isUnnamed, lat, lng, pTypeLabel, fee, isRestricted, accLabel, capacity, operator, hours, addr, fare, maxstay, payment, phone, src, _q: q });
     }
     return out;
   }
@@ -38767,6 +38898,34 @@ ${incomingApiUrl}
       if (timer) clearTimeout(timer);
     }
   }
+  // v8.97：抓取最新 parking.json 失敗時，保底讀取裝置已快取之舊版靜態圖資（含 TDX）
+  async function getCachedStaticParkingFallback() {
+    if (Array.isArray(parkingStaticDataset) && parkingStaticDataset.length > 0) {
+      return { items: parkingStaticDataset, cachedAt: parkingStaticCacheAt || 0, fromStatic: true, isStaleFallback: true };
+    }
+    if (typeof caches !== 'undefined') {
+      try {
+        let storedTs = 0;
+        try { storedTs = Number(localStorage.getItem(PARKING_STATIC_TS_KEY) || 0); } catch (e) {}
+        const cacheReadTask = (async () => {
+          const cache = await caches.open(PARKING_CACHE_NAME);
+          const cachedRes = await cache.match(PARKING_STATIC_URL);
+          if (!cachedRes || !cachedRes.ok) return null;
+          const text = await cachedRes.text();
+          const parsed = JSON.parse(text);
+          const norm = normalizeStaticParkingDataset(parsed);
+          return norm.length > 0 ? norm : null;
+        })();
+        const norm = await raceWithTimeout(cacheReadTask, TOILET_CACHE_READ_TIMEOUT_MS, null);
+        if (norm && norm.length > 0) {
+          parkingStaticDataset = norm;
+          if (storedTs > 0) parkingStaticCacheAt = storedTs;
+          return { items: norm, cachedAt: storedTs || 0, fromStatic: true, isStaleFallback: true };
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
   function filterStaticParkingInRadius(allItems, lat, lng, radiusM) {
     const cosLat = Math.cos(lat * Math.PI / 180);
     const padLat = (radiusM / 111000) * 1.12;
@@ -38806,7 +38965,8 @@ ${incomingApiUrl}
     abortParkingFetch();
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     parkingAbortCtrl = ctrl;
-    const query = '[out:json][timeout:12];(node["amenity"="parking"](around:' + radiusM + ',' + lat.toFixed(5) + ',' + lng.toFixed(5) + ');way["amenity"="parking"](around:' + radiusM + ',' + lat.toFixed(5) + ',' + lng.toFixed(5) + '););out center tags 120;';
+    // v8.95：補查 relation["amenity"="parking"]，避免遺漏大型公有／地下／立體停車場全名
+    const query = '[out:json][timeout:12];(node["amenity"="parking"](around:' + radiusM + ',' + lat.toFixed(5) + ',' + lng.toFixed(5) + ');way["amenity"="parking"](around:' + radiusM + ',' + lat.toFixed(5) + ',' + lng.toFixed(5) + ');relation["amenity"="parking"](around:' + radiusM + ',' + lat.toFixed(5) + ',' + lng.toFixed(5) + '););out center tags 150;';
     let lastErr = null;
     const nowMs = Date.now();
     // 優先使用未處於熔斷冷卻中的鏡像，若全部冷卻則仍依序嘗試
@@ -38837,15 +38997,39 @@ ${incomingApiUrl}
           }
           const json = await res.json();
           const els = Array.isArray(json && json.elements) ? json.elements : [];
+          // v8.95：35m 內重複圖徵智慧合併，優先保留專有全名並互補車位數／費率／業者／地址等欄位
           const items = [];
-          const seenCoord = new Set();
           for (let j = 0; j < els.length; j++) {
             const norm = normalizeParkingElement(els[j]);
             if (!norm) continue;
-            const dk = norm.name + '|' + norm.lat.toFixed(4) + '|' + norm.lng.toFixed(4);
-            if (seenCoord.has(dk)) continue;
-            seenCoord.add(dk);
-            items.push(norm);
+            let merged = false;
+            for (let k = 0; k < items.length; k++) {
+              const ex = items[k];
+              const sameName = ex.name === norm.name;
+              const nearM = calcDistanceMeters(ex.lat, ex.lng, norm.lat, norm.lng);
+              const eitherUnnamed = !!ex.isUnnamed || !!norm.isUnnamed;
+              if (nearM <= 35 && (sameName || eitherUnnamed)) {
+                const pickNormName = (ex.isUnnamed && !norm.isUnnamed) || (ex.isUnnamed === norm.isUnnamed && norm.name.length > ex.name.length);
+                if (pickNormName) {
+                  ex.name = norm.name;
+                  ex.isUnnamed = norm.isUnnamed;
+                }
+                if ((!ex.pTypeLabel || ex.pTypeLabel === '停車場') && norm.pTypeLabel && norm.pTypeLabel !== '停車場') ex.pTypeLabel = norm.pTypeLabel;
+                if (!ex.fee && norm.fee) ex.fee = norm.fee;
+                if (!ex.fare && norm.fare) ex.fare = norm.fare;
+                if (!ex.maxstay && norm.maxstay) ex.maxstay = norm.maxstay;
+                if (!ex.payment && norm.payment) ex.payment = norm.payment;
+                if (!ex.phone && norm.phone) ex.phone = norm.phone;
+                if (!ex.operator && norm.operator) ex.operator = norm.operator;
+                if (!ex.hours && norm.hours) ex.hours = norm.hours;
+                if (!ex.addr && norm.addr) ex.addr = norm.addr;
+                if ((!ex.capacity || ex.capacity < norm.capacity) && norm.capacity > 0) ex.capacity = norm.capacity;
+                ex._q = (ex.name + ' ' + ex.pTypeLabel + ' ' + (ex.fee === 'free' ? '免費' : (ex.fee === 'paid' ? '收費' : '')) + ' ' + ex.accLabel + ' ' + ex.operator + ' ' + ex.addr + ' ' + ex.fare + ' ' + ex.payment + ' ' + ex.maxstay).toLowerCase();
+                merged = true;
+                break;
+              }
+            }
+            if (!merged) items.push(norm);
           }
           const now = Date.now();
           if (parkingMemCache.size > 24) {
@@ -38896,6 +39080,7 @@ ${incomingApiUrl}
     if (it.maxstay) h += '<span class="parking-badge is-maxstay">限時 ' + esc(it.maxstay) + '</span>';
     if (it.src === 't' || it.src === 'm') h += '<span class="parking-badge is-tdx" title="含交通部 TDX 路外停車場資料">TDX</span>';
     if (it.isRestricted && it.accLabel) h += '<span class="parking-badge is-private">' + esc(it.accLabel) + '</span>';
+    if (it.isUnnamed) h += '<span class="parking-badge is-unnamed" title="來源圖資未填寫完整場名，建議點「Google 地圖」對照">未標全名</span>';
     return h;
   }
   function renderParkingMapPins(rows) {
@@ -38988,8 +39173,13 @@ ${incomingApiUrl}
     renderParkingMapPins(parkingSortedRows);
     hideParkingMoveCenterHint();
   }
-  async function searchParkingAtCoords(ref, label, geoWarn, forceFresh) {
+  // v8.96：共用靜態圖資來源標籤判定，確保顯示是否含 TDX 資料
+  function formatStaticParkingSourceLabel(items) {
+    return (Array.isArray(items) && items.some(it => it && (it.src === 't' || it.src === 'm'))) ? '靜態圖資（含 TDX）' : '靜態圖資';
+  }
+  async function searchParkingAtCoords(ref, label, geoWarn, forceFresh, opts) {
     if (!parkingEnabled) return;
+    const skipStatic = !!(opts && opts.skipStatic);
     if (!ref || !hasValidCoords(ref.lat, ref.lng)) {
       setParkingStatus('⚠️ 無法取得座標，請直接點上方「Google 搜停車場」。', true);
       syncParkingGoogleBackupHref(null);
@@ -39000,23 +39190,39 @@ ${incomingApiUrl}
     syncParkingGoogleBackupHref(ref);
     hideParkingMoveCenterHint();
     const radiusTxt = parkingRadiusM >= 1000 ? ((parkingRadiusM / 1000) + 'km') : (parkingRadiusM + 'm');
-    setParkingStatus('⏳ 正在搜尋' + parkingRefLabel + '半徑 ' + radiusTxt + ' 內停車場…', false);
+    setParkingStatus(forceFresh && !skipStatic ? '⏳ 正在抓取最新靜態 parking.json（含 TDX）…' : ('⏳ 正在搜尋' + parkingRefLabel + '半徑 ' + radiusTxt + ' 內停車場…'), false);
     try {
-      // 1) 優先嘗試託管靜態 parking.json（毫秒級本機篩選、零限流）
-      if (!forceFresh || Array.isArray(parkingStaticDataset)) {
-        const staticRes = await loadStaticParkingDataset(false);
+      // 1) v8.96：無論一般查詢或強制更新，均優先嘗試靜態 parking.json（forceFresh 時強制下載最新版含 TDX），失敗或無資料再降級查 OSM
+      if (!skipStatic) {
+        if (forceFresh) parkingStaticUnavailableUntil = 0;
+        const staticRes = await loadStaticParkingDataset(!!forceFresh);
         if (!parkingEnabled) return;
         if (staticRes && staticRes.items && staticRes.items.length > 0) {
           parkingDataset = filterStaticParkingInRadius(staticRes.items, ref.lat, ref.lng, parkingRadiusM);
           parkingLastFetchedAt = staticRes.cachedAt || Date.now();
-          parkingSourceLabel = staticRes.items.some(it => it && (it.src === 't' || it.src === 'm')) ? '靜態圖資（含 TDX）' : '靜態圖資';
+          parkingSourceLabel = formatStaticParkingSourceLabel(staticRes.items);
           parkingExpandedIdx = -1;
           parkingSuppressMoveHintUntil = Date.now() + 800;
           renderParkingUI(geoWarn || '');
           return;
         }
+        if (forceFresh) {
+          // v8.97：強制更新失敗時優先回退裝置上已快取的舊版 parking.json（含 TDX）
+          const staleStatic = await getCachedStaticParkingFallback();
+          if (!parkingEnabled) return;
+          if (staleStatic && staleStatic.items && staleStatic.items.length > 0) {
+            parkingDataset = filterStaticParkingInRadius(staleStatic.items, ref.lat, ref.lng, parkingRadiusM);
+            parkingLastFetchedAt = staleStatic.cachedAt || Date.now();
+            parkingSourceLabel = formatStaticParkingSourceLabel(staleStatic.items) + '・舊快取';
+            parkingExpandedIdx = -1;
+            parkingSuppressMoveHintUntil = Date.now() + 800;
+            renderParkingUI(geoWarn || '暫時無法下載最新 parking.json，已改顯示裝置快取之舊版圖資');
+            return;
+          }
+          setParkingStatus('ℹ️ 無法取得最新靜態 parking.json，改以 OSM 三鏡像即時查詢…', false);
+        }
       }
-      // 2) 靜態檔尚無或使用者強制即時查詢 → Overpass 三鏡像熔斷備援
+      // 2) 靜態檔尚無或無法取得 → Overpass 三鏡像熔斷備援
       const res = await fetchParkingFromOverpass(ref.lat, ref.lng, parkingRadiusM, !!forceFresh);
       if (!parkingEnabled) return;
       parkingDataset = res.items || [];
@@ -39040,21 +39246,21 @@ ${incomingApiUrl}
       setParkingStatus('⚠️ OSM 查詢失敗（' + (e && e.message ? e.message : '網路異常') + '），可點 ↻ 重試、上傳靜態 parking.json，或改用「Google 搜停車場」。', true);
     }
   }
-  async function searchParkingByMapCenter(forceFresh) {
+  async function searchParkingByMapCenter(forceFresh, opts) {
     if (!parkingEnabled) return;
     parkingUseMapCenter = true;
     const mc = getMapCenterCoords();
     if (!mc) { setParkingStatus('⚠️ 地圖尚未就緒。', true); return; }
-    await searchParkingAtCoords(mc, '地圖中心', '', !!forceFresh);
+    await searchParkingAtCoords(mc, '地圖中心', '', !!forceFresh, opts);
   }
-  async function openAndLoadParking(forceGps, forceFresh) {
+  async function openAndLoadParking(forceGps, forceFresh, opts) {
     if (!parkingEnabled) return;
     parkingUseMapCenter = false;
     setParkingStatus('📡 正在取得目前位置…', false);
     const gpsRes = await acquireToiletRefCoords(!!forceGps);
     if (!parkingEnabled) return;
     parkingUseMapCenter = gpsRes.label === '地圖中心';
-    await searchParkingAtCoords(gpsRes.coords, gpsRes.label, gpsRes.geoErr, !!forceFresh);
+    await searchParkingAtCoords(gpsRes.coords, gpsRes.label, gpsRes.geoErr, !!forceFresh, opts);
   }
   function applyParkingFilter(mode) {
     parkingFilterMode = (mode === 'public' || mode === 'free') ? mode : 'all';
@@ -39106,15 +39312,31 @@ ${incomingApiUrl}
         parkingRefCoords = ref;
         parkingDataset = filterStaticParkingInRadius(staticRes.items, ref.lat, ref.lng, parkingRadiusM);
         parkingLastFetchedAt = staticRes.cachedAt || Date.now();
-        parkingSourceLabel = '靜態圖資';
+        parkingSourceLabel = formatStaticParkingSourceLabel(staticRes.items);
         parkingExpandedIdx = -1;
         renderParkingUI('');
       }
       return;
     }
+    // v8.97：下載最新 parking.json 失敗時，先回退裝置上已快取之舊版靜態圖資（含 TDX）
+    const staleStatic = await getCachedStaticParkingFallback();
+    if (!parkingEnabled) return;
+    if (staleStatic && staleStatic.items && staleStatic.items.length > 0) {
+      const ref = parkingRefCoords || getMapCenterCoords();
+      if (ref) {
+        parkingRefCoords = ref;
+        parkingDataset = filterStaticParkingInRadius(staleStatic.items, ref.lat, ref.lng, parkingRadiusM);
+        parkingLastFetchedAt = staleStatic.cachedAt || Date.now();
+        parkingSourceLabel = formatStaticParkingSourceLabel(staleStatic.items) + '・舊快取';
+        parkingExpandedIdx = -1;
+        renderParkingUI('無法下載最新 parking.json，已改顯示裝置快取之舊版圖資');
+      }
+      return;
+    }
     setParkingStatus('ℹ️ 尚未偵測到靜態 parking.json，改以 OSM 三鏡像強制即時查詢…', false);
-    if (parkingUseMapCenter) await searchParkingByMapCenter(true);
-    else await openAndLoadParking(false, true);
+    // v8.96：剛剛已嘗試下載最新 parking.json 失敗，降級查 OSM 時帶 skipStatic 避免重複請求
+    if (parkingUseMapCenter) await searchParkingByMapCenter(true, { skipStatic: true });
+    else await openAndLoadParking(false, true, { skipStatic: true });
   }
   onEl('mapParkingReloadDataBtn', 'click', () => reloadLatestParkingDataset());
   onEl('mapParkingRefreshBtn', 'click', () => parkingUseMapCenter ? searchParkingByMapCenter(true) : openAndLoadParking(true, true));
