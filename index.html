@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v8.97｜更新日期：2026-12-28｜由 v8.96 升級：於強制更新停車場圖資（↻ 或 🔄 更新圖資）無法下載最新 parking.json 時，新增優先回退顯示裝置上已快取之舊版 parking.json（含 TDX）保底機制，避免離線或暫時連線異常時資料空白；完全無靜態快取時才降級改查即時 OSM｜調整停車場重新查詢流程為「優先強制抓取最新靜態 parking.json（含 TDX），取得失敗或無資料時才降級改查即時 OSM」，並修復「🔄 更新圖資」後狀態列遺失「（含 TDX）」標記及失敗時重複下載 parking.json 之問題｜1) 全面強化停車場名稱解析與補全（補齊 name:zh-TW／official_name／alt_name／loc_name／short_name／old_name／brand／operator／ref 等標籤、跳過泛稱「停車場」自動優先選取全名、無名時智慧退回業者／路段／編號組合並標註「未標全名」、Overpass 補查 relation、35m 座標鄰近合併去重保留全名與完整屬性、修復 forceFresh 被靜態 parking.json 攔截之 Bug、強化靜態備用名稱欄位與查費率關鍵字）；2)「全部清空」確認對話框新增「一併清空回收桶」核取選項（預設不勾選，支援 8 秒復原）；3) 將英文路名縣市脈絡對照抽為 EN_TW_CONTEXT_ROAD_STEMS 設定表｜1) 英文路名 jinhua 改依縣市脈絡動態辨識（台中／臺中／Taichung → 進化，其他縣市 → 金華）；2)「全部清空」確認對話框新增預設不勾選之「一併清空已儲存路線」核取選項，並支援 8 秒內連同已儲存路線一併復原；3) 確認手機版三條互動路徑（我的最愛多選地圖全覽、POI 模式切回最愛、加油站導航 data-scheme 冒泡）無事件攔截衝突｜修復「我的最愛」多選後地圖全覽未主動聚焦所選位置（自動關閉遮蔽圖層、清除舊保留視角旗標、強制重算容器尺寸並補做穩定後重縮放，且多選時點頂部地圖頁籤亦會自動帶入所選最愛）、日期分組「⋯」選單新增無資料／無座標禁用狀態與提示文案、補齊加油站導航按鈕 data-scheme 攔截、修正搜尋預覽未隱藏多路線比較圖例、新增 fuelMemCache 24 筆容量上限、修正加油站 Google 備援連結與 normalizeTwHomographs 正規化、清理 EN_TW_ROAD_STEM_MAP 重複鍵／已隱藏殘留欄位與邏輯／CSS 過時註解與重複宣告、統一 wx2 時區為 Asia/Taipei、補充全部清空與 API_TOKEN 共用裝置提示｜日期分組右側精簡為「🗺️ 路線」＋「⋯」浮動選單並嚴格鎖定單行、展開篩選或月曆時自動暫停搜尋列黏性以免遮擋清單、移除與工具列排序鈕重複的 activeSortChip｜篩選抽屜大幅瘦身並將排序與距離改為緊湊下拉選單、專業模式工具列外顯排序徽章並支援一鍵循環切換、搜尋列＋快選條支援長清單捲動黏性置頂（動態避開頂部工具列）、簡易模式開放左側固定「📅 今日」、日期分組改為高密度單行標頭與精簡按鈕｜修復「🎛️ 篩選」因缺 search-card-collapsible 導致排序與進階面板打不開、固定「今日／月曆」於左側不隨分類滑走、分類超過 6 個自動顯示「更多 ▾」快選下拉、簡易版新增一鍵排序按鈕、修正最愛／路線分頁重複顯示全選與誤顯示重設鈕、清除舊版無用 CSS 選擇器｜重構已儲存紀錄篩選為整合式單區工具列（搜尋共用三頁籤、單排橫向快選分類／今日／月曆膠囊、點選式排序與距離面板）、抽出 toMapFavPoint 共用轉換函式、保留原時間移回加上非時間排序提示、移除 2 個殘留 DOM 查詢｜修復我的最愛多選後「看地圖」未統一顯示當前所選地標、備份同步 favListNames、最愛移回已儲存紀錄支援「保留原時間／設為今天」、窄螢幕共編 5 欄地圖來源列改為橫向滑動並清理舊版殘留已隱藏分支｜新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v9.02｜更新日期：2026-12-29｜由 v9.01 升級：全數修復體檢 6 項缺點：1) 清理殘留未用 CSS（.wx2-drawer-title、.wx2-drawer-sub、.wx2-day-tabs/.wx2-day-tab/.wx2-day-md/.wx2-day-wk）；2) 移除已隱藏舊版 DOM #wx2DayTabs 與對應 dead JS（dayTabsEl、syncDayTabsUI）；3) #wx2WindyScroll 新增鍵盤無障礙（tabindex="0"、role="region"、aria-label、:focus-visible 外框與 ArrowLeft/ArrowRight/Home/End 橫向捲動）；4) buildWindyMatrixCols() 3 小時模式風向改用風速加權圓周向量平均（sin/cos），修正跨 0°/360° 誤差；5) 新增 getTaipeiDateHourKey() 對齊台北牆鐘，修復跨午夜或分頁閒置時「現在」欄位偏移並於跨日自動失效快取重新整理；6) 天氣快取升級為精簡 tuple 格式 ntice_wx2_cache_v4（自動清除 v3 舊快取、上限 6 筆、省下約 70% localStorage 空間並於配額滿時自動剔除最舊項目）｜由 v9.00 升級：1) 清理 40+ 個已停用舊版氣象 CSS 選擇器（舊逐時長條、舊未來 7 天卡片、舊標題列與舊頁尾等）大幅瘦身；2) 為 Windy 多日橫向矩陣與 7 天摘要條新增桌機滑鼠按住拖曳橫向滑動（含 >5px 拖曳防誤觸點擊與全域事件即時回收）；3) 焦點主卡新增「收合／展開」極簡切換並記憶偏好於 localStorage（收合時保留單行溫度／降雨摘要列，讓 Windy 多日矩陣接近滿版顯示）｜由 v8.99 升級：全面整合與精簡氣象介面（移除重複的地點大標題與三處重複日期切換列、隱藏重複 #wx2DayTabs 並將 7 天列表＋日期跳轉合併為單一橫向 7 天摘要條、焦點主卡與操作列合一並移除重複雨量格、新增橫向滑動 Windy 矩陣時自動反向高亮對應日期、記憶「每小時／每 3 小時」偏好、將圖例與更新時間收進卡片頁尾，並清理已停用之 bucketHourlyTo3h／renderHourlyRainSection 死碼）｜由 v8.98 升級：天氣分頁升級為 Windy.com 風格「多日連續橫向矩陣預報表」（固定左側欄位名稱＋連續 7 天橫向滑動、日期分組表頭含當日累積雨量與一鍵日期跳轉、完整列出時間／天氣／氣溫色階／降雨 mm 強度條／降雨機率 %／風速＋風向箭頭／陣風／濕度 %，並支援「每小時／每 3 小時累積」即時切換與 Open-Meteo 免費風速風向濕度欄位，舊版快取自動升級為 schema 25）｜由 v8.97 升級：天氣分頁新增 Windy 風格逐時降雨量預報（改為完整保留 7 天×24 小時逐時雨量與未來 24 小時序列、新增「每小時／每 3 小時」切換並於 3 小時模式累加雨量而非丟棄中間時段、新增 mm 強度色條與 5 級色階圖例、每小時明確標示 mm 與累積／尖峰摘要、舊版 3 小時快取自動升級為 24 小時）｜由 v8.96 升級：於強制更新停車場圖資（↻ 或 🔄 更新圖資）無法下載最新 parking.json 時，新增優先回退顯示裝置上已快取之舊版 parking.json（含 TDX）保底機制，避免離線或暫時連線異常時資料空白；完全無靜態快取時才降級改查即時 OSM｜調整停車場重新查詢流程為「優先強制抓取最新靜態 parking.json（含 TDX），取得失敗或無資料時才降級改查即時 OSM」，並修復「🔄 更新圖資」後狀態列遺失「（含 TDX）」標記及失敗時重複下載 parking.json 之問題｜1) 全面強化停車場名稱解析與補全（補齊 name:zh-TW／official_name／alt_name／loc_name／short_name／old_name／brand／operator／ref 等標籤、跳過泛稱「停車場」自動優先選取全名、無名時智慧退回業者／路段／編號組合並標註「未標全名」、Overpass 補查 relation、35m 座標鄰近合併去重保留全名與完整屬性、修復 forceFresh 被靜態 parking.json 攔截之 Bug、強化靜態備用名稱欄位與查費率關鍵字）；2)「全部清空」確認對話框新增「一併清空回收桶」核取選項（預設不勾選，支援 8 秒復原）；3) 將英文路名縣市脈絡對照抽為 EN_TW_CONTEXT_ROAD_STEMS 設定表｜1) 英文路名 jinhua 改依縣市脈絡動態辨識（台中／臺中／Taichung → 進化，其他縣市 → 金華）；2)「全部清空」確認對話框新增預設不勾選之「一併清空已儲存路線」核取選項，並支援 8 秒內連同已儲存路線一併復原；3) 確認手機版三條互動路徑（我的最愛多選地圖全覽、POI 模式切回最愛、加油站導航 data-scheme 冒泡）無事件攔截衝突｜修復「我的最愛」多選後地圖全覽未主動聚焦所選位置（自動關閉遮蔽圖層、清除舊保留視角旗標、強制重算容器尺寸並補做穩定後重縮放，且多選時點頂部地圖頁籤亦會自動帶入所選最愛）、日期分組「⋯」選單新增無資料／無座標禁用狀態與提示文案、補齊加油站導航按鈕 data-scheme 攔截、修正搜尋預覽未隱藏多路線比較圖例、新增 fuelMemCache 24 筆容量上限、修正加油站 Google 備援連結與 normalizeTwHomographs 正規化、清理 EN_TW_ROAD_STEM_MAP 重複鍵／已隱藏殘留欄位與邏輯／CSS 過時註解與重複宣告、統一 wx2 時區為 Asia/Taipei、補充全部清空與 API_TOKEN 共用裝置提示｜日期分組右側精簡為「🗺️ 路線」＋「⋯」浮動選單並嚴格鎖定單行、展開篩選或月曆時自動暫停搜尋列黏性以免遮擋清單、移除與工具列排序鈕重複的 activeSortChip｜篩選抽屜大幅瘦身並將排序與距離改為緊湊下拉選單、專業模式工具列外顯排序徽章並支援一鍵循環切換、搜尋列＋快選條支援長清單捲動黏性置頂（動態避開頂部工具列）、簡易模式開放左側固定「📅 今日」、日期分組改為高密度單行標頭與精簡按鈕｜修復「🎛️ 篩選」因缺 search-card-collapsible 導致排序與進階面板打不開、固定「今日／月曆」於左側不隨分類滑走、分類超過 6 個自動顯示「更多 ▾」快選下拉、簡易版新增一鍵排序按鈕、修正最愛／路線分頁重複顯示全選與誤顯示重設鈕、清除舊版無用 CSS 選擇器｜重構已儲存紀錄篩選為整合式單區工具列（搜尋共用三頁籤、單排橫向快選分類／今日／月曆膠囊、點選式排序與距離面板）、抽出 toMapFavPoint 共用轉換函式、保留原時間移回加上非時間排序提示、移除 2 個殘留 DOM 查詢｜修復我的最愛多選後「看地圖」未統一顯示當前所選地標、備份同步 favListNames、最愛移回已儲存紀錄支援「保留原時間／設為今天」、窄螢幕共編 5 欄地圖來源列改為橫向滑動並清理舊版殘留已隱藏分支｜新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v8.97</title>
+  <title>位置紀錄工作台 v9.02</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v8.97" />
+  <meta property="og:title" content="位置紀錄工作台 v9.02" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <meta name="theme-color" id="metaThemeColor" content="#1d4ed8">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231d4ed8'/><path d='M32 10c-9.9 0-18 7.8-18 17.5 0 12.6 18 26.5 18 26.5s18-13.9 18-26.5C50 17.8 41.9 10 32 10z' fill='%23ffffff'/><circle cx='32' cy='27' r='6.5' fill='%23ef4444'/></svg>">
@@ -3286,46 +3286,6 @@
     cursor: pointer;
     padding: 8px 10px;
   }
-  /* v8.54: 固定四段切換列［即時｜今天｜明天｜後天］ */
-  .wx2-day-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
-    background: var(--surface-tint, #eef2f6);
-    border-radius: 10px;
-    padding: 3px;
-    margin-bottom: 7px;
-  }
-  html.ui-simple .wx2-day-tabs {
-    background: #dfe7e2;
-  }
-  .wx2-day-tab {
-    border: 0;
-    background: transparent;
-    color: var(--muted, #334155);
-    border-radius: 8px;
-    min-height: 30px;
-    padding: 4px 6px;
-    font: inherit;
-    font-size: 0.78rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
-    white-space: nowrap;
-  }
-  .wx2-day-tab.is-active {
-    background: #ffffff;
-    color: var(--primary-strong, #1e40af);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
-  }
-  html.ui-simple .wx2-day-tab.is-active {
-    background: #15803d;
-    color: #ffffff;
-  }
-  .wx2-day-tab:focus-visible {
-    outline: 2px solid var(--focus-ring, #1d4ed8);
-    outline-offset: -2px;
-  }
   @media (min-width: 760px) {
     .wx2-grid[data-day-mode="day"] {
       grid-template-columns: 1fr !important;
@@ -3359,11 +3319,6 @@
     border-top: 1px dashed rgba(203, 213, 225, 0.75);
     word-break: break-word;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .wx2-day-tab {
-      transition: none !important;
-    }
-  }
   /* Drawer */
   .wx2-drawer-wrap {
     display: grid;
@@ -3380,25 +3335,6 @@
     margin-top: 8px;
     padding-top: 9px;
     border-top: 1px solid var(--border, #cbd5e1);
-  }
-  .wx2-drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 8px;
-  }
-  .wx2-drawer-title {
-    font-size: 0.92rem;
-    font-weight: 800;
-    color: var(--text, #0f172a);
-  }
-  .wx2-drawer-sub {
-    font-size: 0.75rem;
-    color: var(--text-subtle, #475569);
-    font-weight: 600;
-    margin-top: 1px;
   }
   .wx2-drawer-actions {
     display: flex;
@@ -3489,156 +3425,11 @@
     color: var(--text-subtle, #475569);
     margin: 6px 0 5px;
   }
-  .wx2-hours-scroll {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-  }
-  .wx2-hour-col {
-    flex: 0 0 54px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    background: var(--surface-soft, #f8fafc);
-    border: 1px solid rgba(203, 213, 225, 0.75);
-    border-radius: 9px;
-    padding: 6px 3px;
-  }
-  .wx2-hour-time {
-    font-size: 0.68rem;
-    color: var(--text-subtle, #475569);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .wx2-hour-ico {
-    font-size: 1rem;
-    line-height: 1.15;
-  }
-  .wx2-hour-temp {
-    font-size: 0.8rem;
-    font-weight: 800;
-    color: var(--text, #0f172a);
-    font-variant-numeric: tabular-nums;
-  }
-  .wx2-hour-bar-track {
-    width: 10px;
-    height: 22px;
-    border-radius: 99px;
-    background: #e2e8f0;
-    display: flex;
-    align-items: flex-end;
-    overflow: hidden;
-    margin-top: 2px;
-  }
-  .wx2-hour-bar-fill {
-    width: 100%;
-    border-radius: 99px;
-    background: #38bdf8;
-    min-height: 2px;
-  }
-  .wx2-hour-bar-fill.is-high {
-    background: #2563eb;
-  }
-  .wx2-hour-pct {
-    font-size: 0.67rem;
-    font-weight: 800;
-    color: #0369a1;
-    font-variant-numeric: tabular-nums;
-  }
-  .wx2-hour-mm {
-    font-size: 0.64rem;
-    font-weight: 700;
-    color: #1d4ed8;
-    min-height: 12px;
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
-  }
-  .wx2-days {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-top: 4px;
-  }
-  .wx2-day-card {
-    background: var(--surface-soft, #f8fafc);
-    border: 1px solid rgba(203, 213, 225, 0.75);
-    border-radius: 10px;
-    padding: 7px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .wx2-day-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .wx2-day-left {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-  .wx2-day-ico {
-    font-size: 1.08rem;
-    line-height: 1;
-    flex-shrink: 0;
-  }
-  .wx2-day-lbl {
-    font-size: 0.82rem;
-    font-weight: 800;
-    color: var(--text, #0f172a);
-    white-space: nowrap;
-  }
-  .wx2-day-desc {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--text-subtle, #475569);
-    white-space: nowrap;
-  }
-  .wx2-day-right {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    flex-shrink: 0;
-  }
-  .wx2-day-temp {
-    font-size: 0.84rem;
-    font-weight: 800;
-    color: var(--text, #0f172a);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .wx2-day-rain {
-    font-size: 0.73rem;
-    font-weight: 700;
-    color: #0369a1;
-    background: #e0f2fe;
-    border-radius: 6px;
-    padding: 1px 6px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .wx2-day-rain.is-high {
-    color: #1e40af;
-    background: #bfdbfe;
-  }
   /* v8.66：天氣面板視覺層級與分區優化（獨立卡片、焦點大卡、主次工具列與相對溫差色條） */
   .wx2-slot-num { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.66rem; font-weight: 800; color: #1e40af; background: #dbeafe; border-radius: 5px; padding: 1px 5px; line-height: 1.3; letter-spacing: 0.02em; }
   html.ui-simple .wx2-slot-num { color: #166534; background: #dcfce7; }
   .wx2-drawer-body { margin-top: 8px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 12px; background: #f1f5f9; }
   html.ui-simple .wx2-drawer-body { border-color: #bbf7d0; background: #f0fdf4; }
-  .wx2-drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: nowrap; margin-bottom: 6px; }
-  .wx2-drawer-head-info { min-width: 0; flex: 1 1 auto; }
-  .wx2-drawer-head-acts { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-  .wx2-drawer-subacts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.35); }
-  .wx2-drawer-subacts .wx2-btn { min-height: 26px; padding: 2px 8px; font-size: 0.72rem; background: rgba(255, 255, 255, 0.9); }
   .wx2-section-card { background: #ffffff; border: 1px solid rgba(203, 213, 225, 0.9); border-radius: 11px; padding: 9px 10px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
   html.ui-simple .wx2-section-card { border-color: rgba(134, 239, 172, 0.8); }
   .wx2-section-card:last-of-type { margin-bottom: 6px; }
@@ -3662,41 +3453,116 @@
   .wx2-hero-card .wx2-stats { margin-bottom: 0; } .wx2-hero-card .wx2-stats.is-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   .wx2-hero-card .wx2-stat { background: #ffffff; border-color: rgba(203, 213, 225, 0.85); padding: 6px 4px; }
   .wx2-stat-lbl { display: flex; align-items: center; justify-content: center; gap: 2px; }
-  .wx2-hour-col { background: #f8fafc; border-color: #e2e8f0; }
-  .wx2-hour-col.is-now { background: #eff6ff; border-color: #60a5fa; box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35); }
-  html.ui-simple .wx2-hour-col.is-now { background: #ecfdf5; border-color: #4ade80; box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.35); }
-  .wx2-hour-col.is-now .wx2-hour-time { color: #1d4ed8; font-weight: 900; }
-  html.ui-simple .wx2-hour-col.is-now .wx2-hour-time { color: #15803d; }
-  .wx2-day-card { background: #f8fafc; border: 1px solid #e2e8f0; }
-  .wx2-day-card.is-selected { background: #eff6ff; border-color: #3b82f6; box-shadow: 0 0 0 1.5px rgba(59, 130, 246, 0.2); }
-  html.ui-simple .wx2-day-card.is-selected { background: #ecfdf5; border-color: #16a34a; box-shadow: 0 0 0 1.5px rgba(22, 163, 74, 0.2); }
-  .wx2-temp-range-wrap { display: inline-flex; align-items: center; gap: 5px; }
-  .wx2-temp-num { font-size: 0.78rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .wx2-temp-num.is-min { color: #0369a1; }
-  .wx2-temp-num.is-max { color: #c2410c; }
-  .wx2-temp-range-track { position: relative; width: 42px; height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; flex-shrink: 0; }
-  .wx2-temp-range-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #f59e0b, #ef4444); }
-  .wx2-drawer-import-hint { margin-top: 6px; font-size: 0.72rem; }
-  .wx2-drawer-foot { margin-top: 6px; font-size: 0.7rem; }
-  @media (max-width: 400px) { .wx2-temp-range-track { width: 28px; } }
-  .wx2-day-tip {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--muted, #334155);
-    line-height: 1.4;
-    padding-top: 3px;
-    border-top: 1px dashed rgba(203, 213, 225, 0.7);
+  /* v9.01：保留目前使用中的時間間隔切換鈕與雨量色階圖例樣式 */
+  .wx2-hour-step-toggle { display: inline-flex; align-items: center; gap: 2px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px; flex-shrink: 0; }
+  .wx2-hour-step-btn { border: 0; background: transparent; color: #475569; font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; cursor: pointer; line-height: 1.3; white-space: nowrap; }
+  .wx2-hour-step-btn.is-active { background: #1d4ed8; color: #ffffff; }
+  html.ui-simple .wx2-hour-step-btn.is-active { background: #15803d; }
+  .wx2-rain-legend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 5px; font-size: 0.62rem; font-weight: 700; color: #64748b; }
+  .wx2-rain-legend-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .wx2-rain-swatch { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  /* v8.99：Windy.com 風格多日連續橫向預報矩陣（左側欄位固定、右側 7 天連續滑動） */
+  .wx2-windy-scroll { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #cbd5e1; border-radius: 9px; background: #ffffff; scrollbar-width: thin; }
+  .wx2-windy-scroll:focus-visible { outline: 2px solid var(--focus-ring, #1d4ed8); outline-offset: 2px; }
+  html.ui-simple .wx2-windy-scroll:focus-visible { outline-color: #15803d; }
+  .wx2-windy-table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-variant-numeric: tabular-nums; }
+  .wx2-windy-table th, .wx2-windy-table td { box-sizing: border-box; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; padding: 3px 2px; text-align: center; vertical-align: middle; white-space: nowrap; }
+  .wx2-windy-table tr:last-child th, .wx2-windy-table tr:last-child td { border-bottom: 0; }
+  .wx2-windy-table th.wx2-w-sticky, .wx2-windy-table td.wx2-w-sticky { position: sticky; left: 0; z-index: 3; width: 48px; min-width: 48px; max-width: 48px; background: #f8fafc; color: #334155; font-size: 0.63rem; font-weight: 800; text-align: left; padding: 3px 5px; border-right: 2px solid #cbd5e1; line-height: 1.15; }
+  .wx2-windy-table tr.wx2-w-row-date th.wx2-w-sticky { z-index: 4; background: #e2e8f0; color: #0f172a; }
+  .wx2-windy-table th.wx2-w-date-cell { background: #f1f5f9; color: #0f172a; font-size: 0.67rem; font-weight: 800; text-align: left; padding: 4px 6px; border-left: 2px solid #94a3b8; }
+  .wx2-windy-table th.wx2-w-date-cell.is-focus-day { background: #dbeafe; color: #1e3a8a; }
+  html.ui-simple .wx2-windy-table th.wx2-w-date-cell.is-focus-day { background: #dcfce7; color: #166534; }
+  .wx2-w-date-inner { position: sticky; left: 50px; display: inline-flex; align-items: center; gap: 5px; }
+  .wx2-w-date-mm { font-size: 0.61rem; font-weight: 700; color: #1d4ed8; }
+  .wx2-w-date-mm.is-dry { color: #64748b; }
+  .wx2-w-col { width: 42px; min-width: 42px; }
+  .wx2-windy-table.is-3h .wx2-w-col { width: 46px; min-width: 46px; }
+  .wx2-windy-table .is-day-start { border-left: 2px solid #94a3b8; }
+  .wx2-windy-table .is-now-col { box-shadow: inset 0 2px 0 #2563eb; }
+  html.ui-simple .wx2-windy-table .is-now-col { box-shadow: inset 0 2px 0 #16a34a; }
+  .wx2-w-row-hour td { font-size: 0.66rem; font-weight: 800; color: #334155; background: #f8fafc; padding: 3px 2px; }
+  .wx2-w-row-hour td.is-now-col { color: #1d4ed8; background: #eff6ff; }
+  html.ui-simple .wx2-w-row-hour td.is-now-col { color: #15803d; background: #ecfdf5; }
+  .wx2-w-row-ico td { font-size: 0.95rem; line-height: 1.1; padding: 3px 1px; background: #ffffff; }
+  .wx2-w-row-temp td { font-size: 0.72rem; font-weight: 800; color: #0f172a; padding: 4px 2px; }
+  .wx2-w-row-rain td.wx2-w-rain-cell { position: relative; height: 42px; vertical-align: bottom; padding: 0 2px 3px; background: #ffffff; overflow: hidden; }
+  .wx2-w-rain-bar { position: absolute; left: 3px; right: 3px; bottom: 0; border-radius: 3px 3px 0 0; pointer-events: none; }
+  .wx2-w-rain-bar.is-dry { display: none; }
+  .wx2-w-rain-bar.is-lvl-1 { background: rgba(125, 211, 252, 0.75); }
+  .wx2-w-rain-bar.is-lvl-2 { background: rgba(56, 189, 248, 0.85); }
+  .wx2-w-rain-bar.is-lvl-3 { background: rgba(37, 99, 235, 0.85); }
+  .wx2-w-rain-bar.is-lvl-4 { background: rgba(124, 58, 237, 0.85); }
+  .wx2-w-rain-bar.is-lvl-5 { background: rgba(219, 39, 119, 0.88); }
+  .wx2-w-rain-val { position: relative; z-index: 1; display: inline-block; font-size: 0.64rem; font-weight: 800; line-height: 1; padding: 1px 2px; border-radius: 3px; }
+  .wx2-w-rain-val.is-dry { color: #94a3b8; font-weight: 600; }
+  .wx2-w-rain-val.is-lvl-1 { color: #0369a1; }
+  .wx2-w-rain-val.is-lvl-2 { color: #0c4a6e; background: rgba(255, 255, 255, 0.65); }
+  .wx2-w-rain-val.is-lvl-3, .wx2-w-rain-val.is-lvl-4, .wx2-w-rain-val.is-lvl-5 { color: #0f172a; background: rgba(255, 255, 255, 0.78); }
+  .wx2-w-row-pop td { font-size: 0.64rem; font-weight: 700; color: #64748b; padding: 3px 2px; background: #ffffff; }
+  .wx2-w-row-pop td.is-high { color: #1d4ed8; font-weight: 800; background: #eff6ff; }
+  .wx2-w-row-wind td, .wx2-w-row-gust td { font-size: 0.66rem; font-weight: 700; color: #334155; padding: 3px 2px; }
+  .wx2-w-wind-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1; }
+  .wx2-w-arrow { display: inline-block; font-size: 0.66rem; color: #0f766e; line-height: 1; font-weight: 900; }
+  .wx2-w-row-rh td { font-size: 0.64rem; font-weight: 700; color: #475569; padding: 3px 2px; background: #ffffff; }
+  .wx2-w-row-rh td.is-humid { background: #ecfeff; color: #0e7490; }
+  /* v9.00：氣象介面整合精簡（合併重複標題與三處重複日期列，保留手機 RWD 與簡易模式配色） */
+  .wx2-hero-card.is-unified { padding: 9px 10px; margin-bottom: 8px; }
+  .wx2-hero-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+  .wx2-hero-meta-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
+  .wx2-hero-src { font-size: 0.68rem; font-weight: 700; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wx2-hero-meta-acts { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .wx2-hero-mini-btn { border: 1px solid rgba(148, 163, 184, 0.55); background: rgba(255, 255, 255, 0.9); color: #334155; font: inherit; font-size: 0.68rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; cursor: pointer; white-space: nowrap; line-height: 1.35; }
+  .wx2-hero-mini-btn.is-active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+  html.ui-simple .wx2-hero-mini-btn.is-active { background: #15803d; border-color: #15803d; }
+  .wx2-hero-card.is-unified .wx2-manage-bar { margin: 0 0 7px; padding: 6px; border-radius: 9px; background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(148, 163, 184, 0.35); }
+  .wx2-hero-card.is-unified .wx2-hero-top { margin-bottom: 6px; }
+  .wx2-hero-card.is-unified .wx2-hero-ico { font-size: 1.95rem; }
+  .wx2-hero-card.is-unified .wx2-hero-temp { font-size: 1.42rem; }
+  .wx2-hero-card.is-unified .wx2-hero-temp.is-range { font-size: 1.18rem; }
+  .wx2-hero-card.is-unified .wx2-tip { margin-bottom: 6px; font-size: 0.74rem; padding: 5px 8px; }
+  .wx2-hero-stats-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .wx2-hero-stats-row.is-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wx2-hero-stats-row .wx2-stat { padding: 4px 2px; border-radius: 7px; }
+  .wx2-hero-stats-row .wx2-stat-lbl { font-size: 0.62rem; white-space: nowrap; }
+  .wx2-hero-stats-row .wx2-stat-val { font-size: 0.71rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 420px) {
+    .wx2-hero-stats-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .wx2-hero-stats-row .wx2-stat:nth-child(5) { grid-column: span 2; }
   }
-  .wx2-drawer-foot {
-    margin-top: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    font-size: 0.72rem;
-    color: var(--text-subtle, #475569);
-  }
+  .wx2-day-strip { display: flex; gap: 5px; overflow-x: auto; padding: 1px 0 6px; margin-bottom: 5px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .wx2-day-strip::-webkit-scrollbar { display: none; }
+  .wx2-day-tile { flex: 0 0 68px; display: flex; flex-direction: column; align-items: center; gap: 1px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 9px; padding: 5px 3px; cursor: pointer; color: #334155; font: inherit; font-variant-numeric: tabular-nums; transition: border-color 0.12s, background 0.12s; }
+  .wx2-day-tile.is-inview { border-color: #93c5fd; background: #f0f9ff; }
+  .wx2-day-tile.is-selected { border-color: #2563eb; background: #dbeafe; color: #1e3a8a; box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.25); }
+  html.ui-simple .wx2-day-tile.is-inview { border-color: #86efac; background: #f0fdf4; }
+  html.ui-simple .wx2-day-tile.is-selected { border-color: #16a34a; background: #dcfce7; color: #166534; box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.25); }
+  .wx2-day-tile-lbl { font-size: 0.63rem; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+  .wx2-day-tile-ico { font-size: 0.96rem; line-height: 1.15; }
+  .wx2-day-tile-temp { font-size: 0.64rem; font-weight: 800; color: #0f172a; line-height: 1.15; white-space: nowrap; }
+  .wx2-day-tile-rain { font-size: 0.6rem; font-weight: 700; color: #64748b; line-height: 1.15; white-space: nowrap; }
+  .wx2-day-tile-rain.is-high { color: #1d4ed8; font-weight: 800; }
+  .wx2-windy-head-meta { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+  .wx2-windy-head-sum { font-size: 0.65rem; font-weight: 700; color: #64748b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .wx2-windy-head-sum.is-wet { color: #1d4ed8; }
+  html.ui-simple .wx2-windy-head-sum.is-wet { color: #15803d; }
+  .wx2-windy-card { padding: 8px 9px; margin-bottom: 4px; }
+  .wx2-windy-card .wx2-section-head { margin-bottom: 5px; }
+  .wx2-windy-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 6px; padding-top: 5px; border-top: 1px solid #e2e8f0; font-size: 0.62rem; font-weight: 600; color: #64748b; }
+  .wx2-windy-card-foot .wx2-cwa-link { font-size: 0.65rem; }
+  /* v9.01：焦點主卡收合單行摘要列＋桌機滑鼠按住拖曳橫向滑動回饋 */
+  .wx2-hero-card.is-unified.is-collapsed { padding: 6px 9px; margin-bottom: 6px; }
+  .wx2-hero-card.is-unified.is-collapsed .wx2-hero-meta-row { margin-bottom: 0; }
+  .wx2-hero-card.is-unified.is-collapsed .wx2-manage-bar { margin: 6px 0 0; }
+  .wx2-hero-compact-sum { display: inline-flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 auto; overflow: hidden; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wx2-hero-compact-ico { font-size: 1.05rem; line-height: 1; flex-shrink: 0; }
+  .wx2-hero-compact-temp { font-size: 0.88rem; font-weight: 900; color: #0f172a; }
+  .wx2-hero-compact-desc { font-size: 0.71rem; font-weight: 700; color: #475569; overflow: hidden; text-overflow: ellipsis; }
+  .wx2-hero-compact-rain { font-size: 0.69rem; font-weight: 800; color: #0369a1; background: #e0f2fe; border-radius: 6px; padding: 1px 6px; flex-shrink: 0; }
+  .wx2-hero-compact-rain.is-high { color: #1e3a8a; background: #bfdbfe; }
+  .wx2-drag-scroll { cursor: grab; }
+  .wx2-drag-scroll.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+  .wx2-drag-scroll.is-dragging * { cursor: grabbing !important; }
   .wx2-cwa-link {
     color: var(--primary, #1d4ed8);
     font-weight: 700;
@@ -3918,7 +3784,6 @@
     .wx2-gps-quick-btn { width: 36px; padding: 0; }
     .wx2-gps-lbl { display: none; }
   }
-  .wx2-hero-tag-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .wx2-hero-back-btn { border: 1px solid rgba(29, 78, 216, 0.3); background: rgba(255, 255, 255, 0.85); color: #1d4ed8; border-radius: 999px; font: inherit; font-size: 0.72rem; font-weight: 800; padding: 2px 9px; cursor: pointer; white-space: nowrap; }
   html.ui-simple .wx2-hero-back-btn { border-color: rgba(21, 128, 61, 0.35); color: #15803d; }
   /* v8.73：放大地圖縮放鈕並移至左下拇指區，避免誤觸與上方膠囊重疊 */
@@ -3931,31 +3796,9 @@
   .map-canvas-wrap .leaflet-control-zoom a.leaflet-disabled { opacity: 0.42; color: #64748b !important; }
   .map-canvas-wrap .leaflet-control-scale { margin-bottom: 0 !important; }
   #page-map.is-map-fullscreen .leaflet-bottom.leaflet-left { padding-left: calc(10px + env(safe-area-inset-left, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-  .wx2-day-card-btn.is-compact { padding: 8px 10px; }
-  .wx2-day-card-btn { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease; }
-  .wx2-day-card-btn:hover { border-color: #93c5fd; background: #f0f7ff; }
-  .wx2-day-card-btn:active { transform: scale(0.992); }
-  .wx2-day-card-btn:focus-visible { outline: 2px solid var(--focus-ring, #1d4ed8); outline-offset: -2px; }
-  .wx2-hours-grid-8 { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; overflow-x: auto; padding-bottom: 2px; }
-  @media (max-width: 390px) {
-    .wx2-hours-grid-8 { display: flex; gap: 5px; }
-    .wx2-hours-grid-8 .wx2-hour-col { flex: 0 0 46px; }
-  }
   .wx2-gps-quick-btn:hover { background: #e0f2fe; }
   .wx2-gps-quick-btn:active { transform: scale(0.97); }
   .wx2-gps-quick-btn:disabled { opacity: 0.6; cursor: wait; }
-  .wx2-day-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.18; min-height: 40px; padding: 4px 4px; }
-  .wx2-day-md { font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .wx2-day-wk { font-size: 0.67rem; font-weight: 700; opacity: 0.78; margin-top: 1px; }
-  .wx2-day-tab.is-active .wx2-day-wk { opacity: 0.92; }
-  .wx2-focus-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-  .wx2-focus-head-info { min-width: 0; flex: 1 1 auto; }
-  .wx2-focus-head-title { font-size: 1.02rem; font-weight: 800; color: var(--text, #0f172a); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .wx2-focus-head-sub { font-size: 0.74rem; color: var(--text-subtle, #475569); font-weight: 600; margin-top: 1px; }
-  .wx2-focus-head-acts { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
-  .wx2-icon-pill { min-height: 32px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border, #cbd5e1); background: var(--card, #ffffff); color: var(--muted, #334155); font: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
-  .wx2-icon-pill:hover { background: #f1f5f9; border-color: #94a3b8; }
-  .wx2-icon-pill.is-active { background: #eff6ff; border-color: #60a5fa; color: #1d4ed8; }
   .wx2-manage-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 7px 9px; margin-bottom: 8px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--border, #cbd5e1); }
   #page-weather #wx2DrawerBody { margin-top: 6px; padding: 10px 0 0; border: 0; border-top: 1px solid rgba(203, 213, 225, 0.75); border-radius: 0; background: transparent; }
   html.ui-simple #page-weather #wx2DrawerBody { background: transparent; border-top-color: #bbf7d0; }
@@ -4084,17 +3927,6 @@
     background: #ecfdf5;
     border-color: #86efac;
     color: #14532d;
-  }
-  .wx2-drawer-import-hint {
-    margin-top: 7px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--text-subtle, #475569);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
   }
   .wx2-link-btn {
     border: 0;
@@ -4661,7 +4493,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v8.97</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v9.02</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="切換深淺色外觀" title="外觀模式：跟隨系統（點此切換）">🌓</button>
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
@@ -5463,12 +5295,6 @@
       <div class="wx2-top-toolbar">
         <div id="wx2SlotGrid" class="wx2-chip-bar" role="tablist" aria-label="切換已設定的天氣地點"></div>
         <button type="button" id="wx2GpsQuickBtn" class="wx2-gps-quick-btn" title="使用目前 GPS 位置直接查看天氣（免先儲存紀錄）" aria-label="定位查看目前位置天氣"><span class="wx2-gps-ico" aria-hidden="true">📍</span><span class="wx2-gps-lbl">定位</span></button>
-      </div>
-      <div id="wx2DayTabs" class="wx2-day-tabs" role="tablist" aria-label="切換天氣顯示日期" style="display:none;">
-        <button type="button" class="wx2-day-tab is-active" data-wx2-day="now" role="tab" aria-selected="true"><span class="wx2-day-md">即時</span></button>
-        <button type="button" class="wx2-day-tab" data-wx2-day="0" role="tab" aria-selected="false"><span class="wx2-day-md">--/--</span><span class="wx2-day-wk">-</span></button>
-        <button type="button" class="wx2-day-tab" data-wx2-day="1" role="tab" aria-selected="false"><span class="wx2-day-md">--/--</span><span class="wx2-day-wk">-</span></button>
-        <button type="button" class="wx2-day-tab" data-wx2-day="2" role="tab" aria-selected="false"><span class="wx2-day-md">--/--</span><span class="wx2-day-wk">-</span></button>
       </div>
       <div id="wx2DrawerWrap" class="wx2-drawer-wrap" aria-hidden="true">
         <div class="wx2-drawer-inner">
@@ -6603,7 +6429,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v8.97'; // v8.97：更新版號並同步備份／匯出檔名規則
+  const APP_VERSION = 'v9.02'; // v9.02：全修氣象模組 6 項體檢缺點（清理殘留 CSS/DOM、鍵盤無障礙、3h 向量風向、跨午夜牆鐘對齊、精簡 v4 快取）
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -40350,13 +40176,15 @@ ${incomingApiUrl}
   'use strict';
   try {
     const SLOTS_KEY = 'ntice_wx2_slots_v1';
-    const CACHE_KEY = 'ntice_wx2_cache_v3';
+    const CACHE_KEY = 'ntice_wx2_cache_v4';
+    const LEGACY_CACHE_KEYS = ['ntice_wx2_cache_v3'];
     const SAVED_KEY = 'saved_locations_v2';
     const MAX_SLOTS = 3;
     const CACHE_TTL_MS = 20 * 60 * 1000;
     // v8.58.1：天氣快取最長保留期限改為與 TTL 相同的 20 分鐘，超過即自動清理
     const CACHE_MAX_AGE_MS = CACHE_TTL_MS;
-    const CACHE_MAX_ENTRIES = 30;
+    // v9.02：最多僅 3 個天氣槽位＋偶發定位，上限收斂為 6 筆避免佔用 localStorage 配額
+    const CACHE_MAX_ENTRIES = 6;
     const FETCH_TIMEOUT_MS = 7000;
     const CWA_WARN_URL = 'https://www.cwa.gov.tw/V8/C/P/Warning/FIFOWS.html';
 
@@ -40393,7 +40221,6 @@ ${incomingApiUrl}
     ];
 
     const panel = document.getElementById('recordWeatherPanel');
-    const dayTabsEl = document.getElementById('wx2DayTabs');
     const slotGrid = document.getElementById('wx2SlotGrid');
     const drawerWrap = document.getElementById('wx2DrawerWrap');
     const drawerBody = document.getElementById('wx2DrawerBody');
@@ -40437,6 +40264,24 @@ ${incomingApiUrl}
     let cache = loadCache();
     let slotStates = [emptyState(), emptyState(), emptyState()];
     let selectedDay = 'now'; // 每次開啟預設為即時，避免誤看未來日期
+    const HOUR_STEP_KEY = 'ntice_wx2_hour_step_v1';
+    function loadHourStep() {
+      try { return localStorage.getItem(HOUR_STEP_KEY) === '3h' ? '3h' : '1h'; } catch (e) { return '1h'; }
+    }
+    function saveHourStep(v) {
+      try { localStorage.setItem(HOUR_STEP_KEY, v === '3h' ? '3h' : '1h'); } catch (e) {}
+    }
+    let wx2HourStep = loadHourStep(); // v9.00：Windy 風格時間間隔偏好（記憶於 localStorage）
+    const HERO_COLLAPSE_KEY = 'ntice_wx2_hero_collapsed_v1';
+    function loadHeroCollapsed() {
+      try { return localStorage.getItem(HERO_COLLAPSE_KEY) === '1'; } catch (e) { return false; }
+    }
+    function saveHeroCollapsed(v) {
+      try { localStorage.setItem(HERO_COLLAPSE_KEY, v ? '1' : '0'); } catch (e) {}
+    }
+    let wx2HeroCollapsed = loadHeroCollapsed(); // v9.01：記憶焦點主卡收合狀態
+    let wx2WindyScrollRaf = 0;
+    let wx2LastInViewDate = '';
     let activeDrawerSlot = -1;
     let wx2ManageMenuOpen = false;
     let editingSlot = 0;
@@ -40575,22 +40420,181 @@ ${incomingApiUrl}
       return !!(slot.enabled || validCoord(slot.lat, slot.lng) || String(slot.label || '').trim() || String(slot.savedId || '').trim());
     }
 
+    // v9.02：統一台北時區 YYYY-MM-DD 與小時鍵（跨午夜與「現在」欄位對齊基準）
+    function getTaipeiDateHourKey(tsMs) {
+      const ms = (tsMs != null && Number.isFinite(Number(tsMs))) ? Number(tsMs) : Date.now();
+      try {
+        if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Taipei',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            hour12: false
+          }).formatToParts(new Date(ms));
+          let y = '', m = '', d = '', h = '00';
+          for (let i = 0; i < parts.length; i++) {
+            const p = parts[i];
+            if (p.type === 'year') y = p.value;
+            else if (p.type === 'month') m = p.value;
+            else if (p.type === 'day') d = p.value;
+            else if (p.type === 'hour') h = p.value === '24' ? '00' : p.value;
+          }
+          if (y && m && d) {
+            const dKey = y + '-' + m + '-' + d;
+            const hNum = Math.max(0, Math.min(23, Number(h) || 0));
+            return { dKey, hNum, key: dKey + '|' + String(hNum).padStart(2, '0') };
+          }
+        }
+      } catch (e) {}
+      const d = new Date(ms + (8 * 60 + new Date(ms).getTimezoneOffset()) * 60000);
+      const dKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const hNum = d.getHours();
+      return { dKey, hNum, key: dKey + '|' + String(hNum).padStart(2, '0') };
+    }
+
+    // v9.02：精簡 tuple 快取編碼（省下約 70% localStorage 空間，讀取時還原完整欄位結構）
+    function packWeatherCacheData(d) {
+      if (!d || typeof d !== 'object') return null;
+      const hCompact = {};
+      const src = d.hourlyByDate && typeof d.hourlyByDate === 'object' ? d.hourlyByDate : {};
+      const dKeys = Object.keys(src).sort();
+      for (let i = 0; i < dKeys.length; i++) {
+        const dk = dKeys[i];
+        const rows = src[dk];
+        if (!Array.isArray(rows)) continue;
+        hCompact[dk] = rows.map(r => [
+          Number(r.hNum) || 0,
+          Math.round(Number(r.temp) || 0),
+          Math.max(0, Math.min(100, Math.round(Number(r.pop) || 0))),
+          Number((Math.max(0, Number(r.precip) || 0)).toFixed(1)),
+          Number(r.code) || 0,
+          r.isDay ? 1 : 0,
+          r.wind != null && Number.isFinite(Number(r.wind)) ? Math.round(Number(r.wind)) : null,
+          r.gust != null && Number.isFinite(Number(r.gust)) ? Math.round(Number(r.gust)) : null,
+          r.wdir != null && Number.isFinite(Number(r.wdir)) ? Math.round(Number(r.wdir)) : null,
+          r.rh != null && Number.isFinite(Number(r.rh)) ? Math.max(0, Math.min(100, Math.round(Number(r.rh)))) : null
+        ]);
+      }
+      const startKey = (Array.isArray(d.next24) && d.next24[0])
+        ? ((d.next24[0].dKey || '') + '|' + String(d.next24[0].hNum || 0).padStart(2, '0'))
+        : '';
+      return {
+        v: 4,
+        f: Number(d.fetchedAt) || 0,
+        c: [d.temp, d.feelsLike, d.humidity, d.precip, d.isDay ? 1 : 0, d.code, d.wind, d.gusts, d.uv, d.uvMax, d.sunrise || '--', d.sunset || '--', d.pop],
+        s: d.hourlySchema || 25,
+        a: startKey,
+        h: hCompact,
+        d: Array.isArray(d.days) ? d.days.map(day => [
+          day.date || '', day.label || '', Number(day.code) || 0,
+          Math.round(Number(day.tMax) || 0), Math.round(Number(day.tMin) || 0),
+          Math.max(0, Math.min(100, Math.round(Number(day.pop) || 0))),
+          Number((Math.max(0, Number(day.precipSum) || 0)).toFixed(1)),
+          Math.round(Number(day.uvMax) || 0), Math.round(Number(day.gustMax) || 0)
+        ]) : []
+      };
+    }
+
+    function unpackWeatherCacheData(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      if (raw.v !== 4) {
+        return raw.fetchedAt ? raw : null;
+      }
+      const c = Array.isArray(raw.c) ? raw.c : [];
+      const hCompact = raw.h && typeof raw.h === 'object' ? raw.h : {};
+      const hourlyByDate = {};
+      const timeline = [];
+      const dKeys = Object.keys(hCompact).sort();
+      for (let i = 0; i < dKeys.length; i++) {
+        const dk = dKeys[i];
+        const rows = hCompact[dk];
+        if (!Array.isArray(rows)) continue;
+        const unpacked = [];
+        for (let j = 0; j < rows.length; j++) {
+          const t = rows[j];
+          if (!Array.isArray(t)) continue;
+          const hNum = Number(t[0]) || 0;
+          const obj = {
+            dKey: dk,
+            hNum,
+            hour: String(hNum).padStart(2, '0') + '時',
+            temp: Number(t[1]) || 0,
+            pop: Number(t[2]) || 0,
+            precip: Number(t[3]) || 0,
+            code: Number(t[4]) || 0,
+            isDay: t[5] ? 1 : 0,
+            wind: t[6] != null ? Number(t[6]) : null,
+            gust: t[7] != null ? Number(t[7]) : null,
+            wdir: t[8] != null ? Number(t[8]) : null,
+            rh: t[9] != null ? Number(t[9]) : null
+          };
+          unpacked.push(obj);
+          timeline.push(obj);
+        }
+        hourlyByDate[dk] = unpacked;
+      }
+      let startIdx = 0;
+      if (raw.a && timeline.length) {
+        const found = timeline.findIndex(r => ((r.dKey || '') + '|' + String(r.hNum || 0).padStart(2, '0')) >= raw.a);
+        if (found >= 0) startIdx = found;
+      }
+      const next24 = timeline.slice(startIdx, startIdx + 24);
+      const days = Array.isArray(raw.d) ? raw.d.map((arr, idx) => ({
+        date: String(arr[0] || ''),
+        label: String(arr[1] || dayLabel(arr[0], idx)),
+        code: Number(arr[2]) || 0,
+        tMax: Number(arr[3]) || 0,
+        tMin: Number(arr[4]) || 0,
+        pop: Number(arr[5]) || 0,
+        precipSum: Number(arr[6]) || 0,
+        uvMax: Number(arr[7]) || 0,
+        gustMax: Number(arr[8]) || 0
+      })) : [];
+      return {
+        fetchedAt: Number(raw.f) || 0,
+        temp: Number(c[0]) || 0,
+        feelsLike: Number(c[1]) || 0,
+        humidity: Number(c[2]) || 0,
+        precip: Number(c[3]) || 0,
+        isDay: c[4] ? 1 : 0,
+        code: Number(c[5]) || 0,
+        wind: Number(c[6]) || 0,
+        gusts: Number(c[7]) || 0,
+        uv: Number(c[8]) || 0,
+        uvMax: Number(c[9]) || 0,
+        sunrise: String(c[10] || '--'),
+        sunset: String(c[11] || '--'),
+        pop: Number(c[12]) || 0,
+        hourlySchema: Number(raw.s) || 25,
+        next12: next24.slice(0, 12),
+        next24,
+        hourlyByDate,
+        days
+      };
+    }
+
     function pruneWeatherCache(rawObj) {
       const src = rawObj && typeof rawObj === 'object' ? rawObj : {};
       const now = Date.now();
+      const todayKey = getTaipeiDateHourKey(now).dKey;
       const validEntries = [];
       let changed = false;
       const keys = Object.keys(src);
       for (let i = 0; i < keys.length; i++) {
         const k = keys[i];
-        const ent = src[k];
-        const fetchedAt = ent && ent.data ? Number(ent.data.fetchedAt) : NaN;
-        // v8.59：補上未來時間差防呆（> 5 分鐘視為異常時鐘快取並剔除）
-        if (!ent || !ent.data || !Number.isFinite(fetchedAt) || (now - fetchedAt >= CACHE_MAX_AGE_MS) || (fetchedAt > now + 5 * 60 * 1000)) {
+        const rawEnt = src[k];
+        const rawData = rawEnt && rawEnt.data ? rawEnt.data : (rawEnt && rawEnt.v === 4 ? rawEnt : null);
+        const data = rawData ? unpackWeatherCacheData(rawData) : null;
+        const fetchedAt = data ? Number(data.fetchedAt) : NaN;
+        const cachedDayKey = (data && Array.isArray(data.days) && data.days[0] && data.days[0].date) ? String(data.days[0].date).slice(0, 10) : '';
+        // v8.59＋v9.02：剔除逾期、異常未來時鐘，以及已跨午夜的前一日快取
+        if (!data || !Number.isFinite(fetchedAt) || (now - fetchedAt >= CACHE_MAX_AGE_MS) || (fetchedAt > now + 5 * 60 * 1000) || (cachedDayKey && cachedDayKey < todayKey)) {
           changed = true;
           continue;
         }
-        validEntries.push({ key: k, ent, fetchedAt });
+        validEntries.push({ key: k, ent: { data }, fetchedAt });
       }
       if (validEntries.length > CACHE_MAX_ENTRIES) {
         validEntries.sort((a, b) => b.fetchedAt - a.fetchedAt);
@@ -40612,12 +40616,36 @@ ${incomingApiUrl}
       writeJsonStorage(SLOTS_KEY, slots);
     }
 
+    function writePackedCacheEntries(entriesMap) {
+      const entries = Object.keys(entriesMap).map(k => ({ key: k, data: entriesMap[k].data, fetchedAt: Number(entriesMap[k].data && entriesMap[k].data.fetchedAt) || 0 }));
+      entries.sort((a, b) => b.fetchedAt - a.fetchedAt);
+      for (let limit = entries.length; limit >= 1; limit--) {
+        const packed = {};
+        for (let i = 0; i < limit; i++) {
+          const p = packWeatherCacheData(entries[i].data);
+          if (p) packed[entries[i].key] = p;
+        }
+        try {
+          window.localStorage.setItem(CACHE_KEY, JSON.stringify(packed));
+          return true;
+        } catch (e) {
+          // 配額緊張時自動剔除最舊快取再試
+        }
+      }
+      notifyWxStorageFailure('天氣快取');
+      return false;
+    }
+
     function loadCache() {
+      // 自動清理舊版 v3 未壓縮快取，釋放 localStorage 空間
+      for (let i = 0; i < LEGACY_CACHE_KEYS.length; i++) {
+        try { window.localStorage.removeItem(LEGACY_CACHE_KEYS[i]); } catch (e) {}
+      }
       const raw = readJsonStorage(CACHE_KEY, {});
       const res = pruneWeatherCache(raw);
       if (res.changed) {
         if (Object.keys(res.cache).length === 0) removeStorageKey(CACHE_KEY);
-        else writeJsonStorage(CACHE_KEY, res.cache);
+        else writePackedCacheEntries(res.cache);
       }
       return res.cache;
     }
@@ -40629,7 +40657,7 @@ ${incomingApiUrl}
         removeStorageKey(CACHE_KEY);
         return;
       }
-      writeJsonStorage(CACHE_KEY, cache);
+      writePackedCacheEntries(cache);
     }
 
     function coordCacheKey(lat, lng) {
@@ -40761,7 +40789,484 @@ ${incomingApiUrl}
       return n < 10 ? n.toFixed(1).replace(/\.0$/, '') : String(Math.round(n));
     }
 
-    function fmtClock(ts) {
+    // v8.98：Windy 風格雨量強度色階（3 小時模式會先除以 3 換算成等值 mm/時 強度再上色）
+    function rainLevelInfo(mm, stepHours) {
+      const v = Math.max(0, Number(mm) || 0);
+      if (v < 0.05) return { lvl: 0, cls: 'is-dry' };
+      const rate = stepHours > 1 ? (v / stepHours) : v;
+      if (rate >= 15) return { lvl: 5, cls: 'is-lvl-5' };
+      if (rate >= 7) return { lvl: 4, cls: 'is-lvl-4' };
+      if (rate >= 3) return { lvl: 3, cls: 'is-lvl-3' };
+      if (rate >= 1) return { lvl: 2, cls: 'is-lvl-2' };
+      return { lvl: 1, cls: 'is-lvl-1' };
+    }
+
+
+    // v8.99：Windy 風格氣溫底色（藍→綠→黃→橘紅），提升多日橫向掃描辨識度
+    function tempCellBg(t) {
+      const v = Number(t);
+      if (!Number.isFinite(v)) return '#ffffff';
+      if (v <= 10) return '#dbeafe';
+      if (v <= 15) return '#e0f2fe';
+      if (v <= 20) return '#dcfce7';
+      if (v <= 25) return '#fef9c3';
+      if (v <= 30) return '#ffedd5';
+      return '#fee2e2';
+    }
+
+    // v8.99：風速／陣風底色提示（單位 km/h）
+    function windCellBg(spd, isGust) {
+      const v = Number(spd) || 0;
+      if (isGust) {
+        if (v >= 50) return '#fecaca';
+        if (v >= 35) return '#fed7aa';
+        if (v >= 25) return '#fef3c7';
+        return '#ffffff';
+      }
+      if (v >= 35) return '#fed7aa';
+      if (v >= 22) return '#fef3c7';
+      if (v >= 12) return '#ecfeff';
+      return '#ffffff';
+    }
+
+    // v8.99＋v9.02：依台北牆鐘對齊目前小時（若離線舊資料已過整段預報窗則退回抓取起點避免清空）
+    function buildFullHourlyTimeline(data, nowMs) {
+      const byDate = (data && data.hourlyByDate) ? data.hourlyByDate : {};
+      const dateKeys = Object.keys(byDate).sort();
+      const out = [];
+      for (let di = 0; di < dateKeys.length; di++) {
+        const rows = byDate[dateKeys[di]];
+        if (!Array.isArray(rows)) continue;
+        for (let hi = 0; hi < rows.length; hi++) out.push(rows[hi]);
+      }
+      if (!out.length) return (Array.isArray(data && data.next24) && data.next24.length) ? data.next24 : ((data && data.next12) || []);
+      const rowKey = r => ((r.dKey || '') + '|' + String(r.hNum || 0).padStart(2, '0'));
+      const firstKey = rowKey(out[0]);
+      const lastKey = rowKey(out[out.length - 1]);
+      const liveKey = getTaipeiDateHourKey(nowMs).key;
+      const fetchedKey = (Array.isArray(data.next24) && data.next24[0]) ? rowKey(data.next24[0]) : '';
+      let curKey = fetchedKey;
+      if (liveKey >= firstKey && liveKey <= lastKey && (!fetchedKey || liveKey >= fetchedKey)) {
+        curKey = liveKey;
+      }
+      if (!curKey) return out;
+      const idx = out.findIndex(r => rowKey(r) >= curKey);
+      return idx >= 0 ? out.slice(idx) : out;
+    }
+
+    // v8.99＋v9.02：依模式彙整多日橫向欄位（3 小時模式風向採風速加權圓周向量平均 sin/cos）
+    function buildWindyMatrixCols(rawTimeline, step) {
+      if (!Array.isArray(rawTimeline) || !rawTimeline.length) return [];
+      if (step !== '3h') {
+        return rawTimeline.map(h => Object.assign({}, h, { hoursSpan: 1, titleExtra: h.hour }));
+      }
+      const byDay = [];
+      const dayMap = Object.create(null);
+      for (let i = 0; i < rawTimeline.length; i++) {
+        const h = rawTimeline[i];
+        const dk = h.dKey || 'day';
+        if (!dayMap[dk]) {
+          dayMap[dk] = [];
+          byDay.push(dk);
+        }
+        dayMap[dk].push(h);
+      }
+      const out = [];
+      for (let d = 0; d < byDay.length; d++) {
+        const dk = byDay[d];
+        const rows = dayMap[dk];
+        // 以標準 00/03/06/09/12/15/18/21 時段分組，確保跨日視覺整齊對齊
+        const buckets = Object.create(null);
+        const order = [];
+        for (let r = 0; r < rows.length; r++) {
+          const bStart = Math.floor((Number(rows[r].hNum) || 0) / 3) * 3;
+          if (!buckets[bStart]) {
+            buckets[bStart] = [];
+            order.push(bStart);
+          }
+          buckets[bStart].push(rows[r]);
+        }
+        order.sort((a, b) => a - b);
+        for (let k = 0; k < order.length; k++) {
+          const chunk = buckets[order[k]];
+          const head = chunk[0];
+          let sumMm = 0, maxPop = 0, sumWind = 0, maxGust = 0, sumRh = 0, windCnt = 0, hasGust = false, rhCnt = 0;
+          let sumSin = 0, sumCos = 0, hasWdir = false;
+          for (let j = 0; j < chunk.length; j++) {
+            const it = chunk[j];
+            sumMm += Math.max(0, Number(it.precip) || 0);
+            const p = Math.max(0, Math.min(100, Number(it.pop) || 0));
+            if (p > maxPop) maxPop = p;
+            const wNum = (it.wind != null && Number.isFinite(Number(it.wind))) ? Number(it.wind) : null;
+            if (wNum != null) { sumWind += wNum; windCnt++; }
+            if (it.gust != null && Number.isFinite(Number(it.gust))) { maxGust = Math.max(maxGust, Number(it.gust)); hasGust = true; }
+            if (it.wdir != null && Number.isFinite(Number(it.wdir))) {
+              const wt = (wNum != null && wNum > 0) ? wNum : 1;
+              const rad = (Number(it.wdir) * Math.PI) / 180;
+              sumSin += Math.sin(rad) * wt;
+              sumCos += Math.cos(rad) * wt;
+              hasWdir = true;
+            }
+            if (it.rh != null && Number.isFinite(Number(it.rh))) { sumRh += Number(it.rh); rhCnt++; }
+          }
+          let meanWdir = null;
+          if (hasWdir && Math.hypot(sumSin, sumCos) > 1e-6) {
+            meanWdir = (Math.round((Math.atan2(sumSin, sumCos) * 180) / Math.PI) + 360) % 360;
+          } else if (head.wdir != null && Number.isFinite(Number(head.wdir))) {
+            meanWdir = ((Math.round(Number(head.wdir)) % 360) + 360) % 360;
+          }
+          const hh = String(order[k]).padStart(2, '0');
+          const endHh = String(order[k] + 3).padStart(2, '0');
+          out.push({
+            dKey: dk,
+            hNum: order[k],
+            hour: hh + '時',
+            titleExtra: hh + '～' + endHh + '時',
+            temp: head.temp,
+            pop: maxPop,
+            precip: Number(sumMm.toFixed(1)),
+            code: head.code,
+            isDay: head.isDay,
+            wind: windCnt > 0 ? Math.round(sumWind / windCnt) : null,
+            gust: hasGust ? Math.round(maxGust) : null,
+            wdir: meanWdir,
+            rh: rhCnt > 0 ? Math.round(sumRh / rhCnt) : null,
+            hoursSpan: chunk.length
+          });
+        }
+      }
+      return out;
+    }
+
+    function renderWindyMeteogramSection(data, focusDateKey, selectedDayIdx, footLeftTxt) {
+      const timeline = buildFullHourlyTimeline(data);
+      if (!timeline.length) return '';
+      const is3h = wx2HourStep === '3h';
+      const cols = buildWindyMatrixCols(timeline, is3h ? '3h' : '1h');
+      if (!cols.length) return '';
+      const unitTxt = is3h ? 'mm/3時' : 'mm/時';
+      const daysArr = Array.isArray(data.days) ? data.days : [];
+      const dayMetaMap = Object.create(null);
+      for (let i = 0; i < daysArr.length; i++) dayMetaMap[daysArr[i].date] = { day: daysArr[i], idx: i };
+
+      // 依日期分組表頭（含該日於目前預報區間的總雨量）
+      const groups = [];
+      let peakMm = 0, totalMm = 0, peakHint = '';
+      for (let i = 0; i < cols.length; i++) {
+        const c = cols[i];
+        const mm = Math.max(0, Number(c.precip) || 0);
+        totalMm += mm;
+        if (mm > peakMm) {
+          peakMm = mm;
+          const dp = parseIsoDateParts(c.dKey, 0);
+          peakHint = dp.md + ' ' + c.hour;
+        }
+        if (!groups.length || groups[groups.length - 1].dKey !== c.dKey) {
+          groups.push({ dKey: c.dKey, count: 1, sumMm: mm });
+        } else {
+          groups[groups.length - 1].count++;
+          groups[groups.length - 1].sumMm += mm;
+        }
+      }
+      const scaleMax = Math.max(is3h ? 10 : 5, peakMm);
+      const sumShort = totalMm >= 0.1
+        ? ('累積 ' + fmtMm(totalMm) + 'mm · 峰 ' + fmtMm(peakMm) + ' ' + unitTxt)
+        : '無明顯降雨';
+
+      const hasWindRow = cols.some(c => c.wind != null);
+      const hasGustRow = cols.some(c => c.gust != null);
+      const hasRhRow = cols.some(c => c.rh != null);
+
+      let out =
+        '<div class="wx2-section-card wx2-windy-card">' +
+        '<div class="wx2-section-head">' +
+        '<div class="wx2-windy-head-meta">' +
+        '<div class="wx2-sec-label">📊 ' + (daysArr.length || groups.length) + ' 天預報</div>' +
+        '<span class="wx2-windy-head-sum' + (totalMm >= 0.1 ? ' is-wet' : '') + '" title="' + esc(peakHint ? ('尖峰：' + peakHint) : '') + '">' + esc(sumShort) + '</span>' +
+        '</div>' +
+        '<div class="wx2-hour-step-toggle" role="group" aria-label="預報時間間隔">' +
+        '<button type="button" class="wx2-hour-step-btn' + (!is3h ? ' is-active' : '') + '" data-wx2-hour-step="1h" aria-pressed="' + (!is3h ? 'true' : 'false') + '">每小時</button>' +
+        '<button type="button" class="wx2-hour-step-btn' + (is3h ? ' is-active' : '') + '" data-wx2-hour-step="3h" aria-pressed="' + (is3h ? 'true' : 'false') + '">每 3 小時</button>' +
+        '</div></div>';
+
+      // v9.00：單一整合式 7 天橫向摘要條（取代舊版 #wx2DayTabs、日期膠囊與底部 7 天列表）
+      const activeDayKey = focusDateKey || (groups[0] ? groups[0].dKey : '');
+      out += '<div class="wx2-day-strip" id="wx2DayStrip" role="tablist" aria-label="切換日期並跳轉橫向預報表">';
+      for (let di = 0; di < daysArr.length; di++) {
+        const day = daysArr[di];
+        const dInfo = wmoInfo(day.code, 1);
+        const isSel = selectedDayIdx >= 0 && di === selectedDayIdx;
+        const isInView = !isSel && day.date === activeDayKey;
+        const shortLbl = di === 0 ? '今天' : (parseIsoDateParts(day.date, di).md + '(' + parseIsoDateParts(day.date, di).wk + ')');
+        const tileCls = 'wx2-day-tile' + (isSel ? ' is-selected' : (isInView ? ' is-inview' : ''));
+        out +=
+          '<button type="button" class="' + tileCls + '" data-wx2-pick-day="' + di + '" data-wx2-tile-date="' + esc(day.date) + '" role="tab" aria-selected="' + (isSel ? 'true' : 'false') + '" title="' + esc(day.label + '｜' + dInfo.text + '｜降雨 ' + day.pop + '% · ' + fmtMm(day.precipSum) + 'mm') + '">' +
+          '<span class="wx2-day-tile-lbl">' + esc(shortLbl) + '</span>' +
+          '<span class="wx2-day-tile-ico" aria-hidden="true">' + dInfo.icon + '</span>' +
+          '<span class="wx2-day-tile-temp">' + day.tMin + '°/' + day.tMax + '°</span>' +
+          '<span class="wx2-day-tile-rain' + (day.pop >= 50 ? ' is-high' : '') + '">☔' + day.pop + '%</span>' +
+          '</button>';
+      }
+      out += '</div>';
+
+      out += '<div class="wx2-windy-scroll" id="wx2WindyScroll" tabindex="0" role="region" aria-label="多日連續預報表，可使用左右方向鍵或拖曳橫向捲動"><table class="wx2-windy-table' + (is3h ? ' is-3h' : '') + '"><tbody>';
+
+      // 第 1 列：日期分組表頭（橫向滑動時日期標籤固定於左側欄位旁）
+      out += '<tr class="wx2-w-row-date"><th class="wx2-w-sticky">日期</th>';
+      for (let g = 0; g < groups.length; g++) {
+        const gr = groups[g];
+        const meta = dayMetaMap[gr.dKey] ? dayMetaMap[gr.dKey].day : null;
+        const lbl = meta ? meta.label : dayLabel(gr.dKey, g);
+        const isFoc = focusDateKey ? (gr.dKey === focusDateKey) : (g === 0);
+        const mmVal = meta ? meta.precipSum : gr.sumMm;
+        const mmTxt = mmVal >= 0.1 ? (fmtMm(mmVal) + 'mm') : '0mm';
+        out += '<th colspan="' + gr.count + '" class="wx2-w-date-cell' + (isFoc ? ' is-focus-day' : '') + '" data-wx2-date-anchor="' + esc(gr.dKey) + '">' +
+          '<span class="wx2-w-date-inner">' + esc(lbl) + ' <span class="wx2-w-date-mm' + (mmVal >= 0.1 ? '' : ' is-dry') + '">' + mmTxt + '</span></span></th>';
+      }
+      out += '</tr>';
+
+      // 第 2 列：時間（依台北牆鐘比對「現在」欄位，避免跨午夜或舊快取標示失真）
+      const liveHourInfo = getTaipeiDateHourKey(Date.now());
+      const liveHourKey = liveHourInfo.key;
+      const firstColKey = cols[0] ? ((cols[0].dKey || '') + '|' + String(cols[0].hNum || 0).padStart(2, '0')) : '';
+      const lastColKey = cols.length ? ((cols[cols.length - 1].dKey || '') + '|' + String(cols[cols.length - 1].hNum || 0).padStart(2, '0')) : '';
+      const isLiveInWindow = !!(firstColKey && lastColKey && liveHourKey >= firstColKey && liveHourKey <= lastColKey);
+      out += '<tr class="wx2-w-row-hour"><th class="wx2-w-sticky">時間</th>';
+      for (let i = 0; i < cols.length; i++) {
+        const c = cols[i];
+        const cKey = (c.dKey || '') + '|' + String(c.hNum || 0).padStart(2, '0');
+        const isNowCol = is3h ? (i === 0 && !isLiveInWindow ? false : (isLiveInWindow ? (cKey <= liveHourKey && (i === cols.length - 1 || ((cols[i + 1].dKey || '') + '|' + String(cols[i + 1].hNum || 0).padStart(2, '0')) > liveHourKey)) : (i === 0))) : (isLiveInWindow ? (cKey === liveHourKey) : (i === 0));
+        const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
+        const cls = 'wx2-w-col' + (isDayStart ? ' is-day-start' : '') + (isNowCol ? ' is-now-col' : '');
+        const tTxt = (isNowCol && !is3h) ? '現在' : String(c.hNum).padStart(2, '0');
+        out += '<td class="' + cls + '" title="' + esc((c.dKey || '') + ' ' + (c.titleExtra || c.hour)) + '">' + esc(tTxt) + '</td>';
+      }
+      out += '</tr>';
+
+      // 第 3 列：天氣圖示
+      out += '<tr class="wx2-w-row-ico"><th class="wx2-w-sticky">天氣</th>';
+      for (let i = 0; i < cols.length; i++) {
+        const c = cols[i];
+        const info = wmoInfo(c.code, c.isDay);
+        const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
+        out += '<td class="wx2-w-col' + (isDayStart ? ' is-day-start' : '') + '" title="' + esc(info.text) + '">' + info.icon + '</td>';
+      }
+      out += '</tr>';
+
+      // 第 4 列：氣溫（Windy 風格溫度色階）
+      out += '<tr class="wx2-w-row-temp"><th class="wx2-w-sticky">氣溫<br>°C</th>';
+      for (let i = 0; i < cols.length; i++) {
+        const c = cols[i];
+        const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
+        out += '<td class="wx2-w-col' + (isDayStart ? ' is-day-start' : '') + '" style="background:' + tempCellBg(c.temp) + ';">' + c.temp + '°</td>';
+      }
+      out += '</tr>';
+
+      // 第 5 列：降雨量 mm（垂直雨量條＋5 級強度色階＋每格數值）
+      out += '<tr class="wx2-w-row-rain"><th class="wx2-w-sticky">降雨<br>mm</th>';
+      for (let i = 0; i < cols.length; i++) {
+        const c = cols[i];
+        const mm = Math.max(0, Number(c.precip) || 0);
+        const span = Math.max(1, Number(c.hoursSpan) || 1);
+        const lvl = rainLevelInfo(mm, span);
+        const fillH = mm >= 0.05 ? Math.max(12, Math.min(100, Math.round((mm / scaleMax) * 100))) : 0;
+        const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
+        out += '<td class="wx2-w-col wx2-w-rain-cell' + (isDayStart ? ' is-day-start' : '') + '" title="' + esc((c.dKey || '') + ' ' + (c.titleExtra || c.hour) + '｜雨量 ' + fmtMm(mm) + 'mm｜機率 ' + c.pop + '%') + '">' +
+          '<span class="wx2-w-rain-bar ' + lvl.cls + '" style="height:' + fillH + '%;"></span>' +
+          '<span class="wx2-w-rain-val ' + lvl.cls + '">' + (mm >= 0.05 ? fmtMm(mm) : '·') + '</span></td>';
+      }
+      out += '</tr>';
+
+      // 第 6 列：降雨機率 %
+      out += '<tr class="wx2-w-row-pop"><th class="wx2-w-sticky">機率<br>%</th>';
+      for (let i = 0; i < cols.length; i++) {
+        const c = cols[i];
+        const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
+        out += '<td class="wx2-w-col' + (isDayStart ? ' is-day-start' : '') + (c.pop >= 50 ? ' is-high' : '') + '">' + c.pop + '</td>';
+      }
+      out += '</tr>';
+
+      // 第 7 列：風速 + 風向箭頭
+      if (hasWindRow) {
+        out += '<tr class="wx2-w-row-wind"><th class="wx2-w-sticky">風速<br>km/h</th>';
+        for (let i = 0; i < cols.length; i++) {
+          const c = cols[i];
+          const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
+          const wVal = c.wind != null ? Math.round(c.wind) : '--';
+          const deg = c.wdir != null && Number.isFinite(Number(c.wdir)) ? ((Number(c.wdir) + 180) % 360) : null;
+          const arrow = deg != null ? ('<span class="wx2-w-arrow" style="transform:rotate(' + deg + 'deg);" aria-hidden="true">↑</span>') : '';
+          out += '<td class="wx2-w-col' + (isDayStart ? ' is-day-start' : '') + '" style="background:' + windCellBg(c.wind, false) + ';"><span class="wx2-w-wind-wrap">' + arrow + '<span>' + wVal + '</span></span></td>';
+        }
+        out += '</tr>';
+      }
+
+      // 第 8 列：陣風 km/h
+      if (hasGustRow) {
+        out += '<tr class="wx2-w-row-gust"><th class="wx2-w-sticky">陣風<br>km/h</th>';
+        for (let i = 0; i < cols.length; i++) {
+          const c = cols[i];
+          const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
+          const gVal = c.gust != null ? Math.round(c.gust) : '--';
+          out += '<td class="wx2-w-col' + (isDayStart ? ' is-day-start' : '') + '" style="background:' + windCellBg(c.gust, true) + ';">' + gVal + '</td>';
+        }
+        out += '</tr>';
+      }
+
+      // 第 9 列：濕度 %
+      if (hasRhRow) {
+        out += '<tr class="wx2-w-row-rh"><th class="wx2-w-sticky">濕度<br>%</th>';
+        for (let i = 0; i < cols.length; i++) {
+          const c = cols[i];
+          const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
+          const rhVal = c.rh != null ? Math.round(c.rh) : '--';
+          out += '<td class="wx2-w-col' + (isDayStart ? ' is-day-start' : '') + (c.rh != null && c.rh >= 85 ? ' is-humid' : '') + '">' + rhVal + '</td>';
+        }
+        out += '</tr>';
+      }
+
+      out += '</tbody></table></div>';
+      out +=
+        '<div class="wx2-rain-legend" aria-label="每小時雨量色階">' +
+        '<span>雨勢(mm/時)：</span>' +
+        '<span class="wx2-rain-legend-item"><span class="wx2-rain-swatch" style="background:#7dd3fc;"></span>&lt;1</span>' +
+        '<span class="wx2-rain-legend-item"><span class="wx2-rain-swatch" style="background:#38bdf8;"></span>1-3</span>' +
+        '<span class="wx2-rain-legend-item"><span class="wx2-rain-swatch" style="background:#2563eb;"></span>3-7</span>' +
+        '<span class="wx2-rain-legend-item"><span class="wx2-rain-swatch" style="background:#7c3aed;"></span>7-15</span>' +
+        '<span class="wx2-rain-legend-item"><span class="wx2-rain-swatch" style="background:#db2777;"></span>≥15</span>' +
+        '</div>' +
+        '<div class="wx2-windy-card-foot">' +
+        '<span>' + esc(footLeftTxt || 'Open-Meteo 即時預報') + '</span>' +
+        '<a class="wx2-cwa-link" href="' + CWA_WARN_URL + '" target="_blank" rel="noopener noreferrer">中央氣象署警特報 ↗</a>' +
+        '</div></div>';
+      return out;
+    }
+
+    function setDayStripInView(dateKey) {
+      if (!dateKey || dateKey === wx2LastInViewDate) return;
+      wx2LastInViewDate = dateKey;
+      const strip = document.getElementById('wx2DayStrip');
+      if (!strip) return;
+      strip.querySelectorAll('.wx2-day-tile').forEach(tile => {
+        const match = tile.getAttribute('data-wx2-tile-date') === dateKey;
+        if (!tile.classList.contains('is-selected')) {
+          tile.classList.toggle('is-inview', match);
+        }
+        if (match) {
+          const left = tile.offsetLeft - Math.max(0, (strip.clientWidth - tile.offsetWidth) / 2);
+          try { strip.scrollTo({ left, behavior: 'smooth' }); } catch (e) { strip.scrollLeft = left; }
+        }
+      });
+    }
+
+    // v9.01：為橫向捲動容器加入桌機滑鼠按住拖曳滑動（區分拖曳與點擊，避免誤切換日期）
+    function bindDragScroll(el) {
+      if (!el || el.dataset.wx2DragBound === '1') return;
+      el.dataset.wx2DragBound = '1';
+      el.classList.add('wx2-drag-scroll');
+      let dragging = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+      let moved = false;
+
+      const onMove = ev => {
+        if (!dragging) return;
+        const dx = ev.clientX - startX;
+        if (Math.abs(dx) > 5) moved = true;
+        if (moved) {
+          el.classList.add('is-dragging');
+          el.scrollLeft = startScrollLeft - dx;
+          ev.preventDefault();
+        }
+      };
+
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        el.classList.remove('is-dragging');
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        window.removeEventListener('blur', onUp);
+        if (moved) {
+          const swallowClick = ce => {
+            ce.preventDefault();
+            ce.stopPropagation();
+          };
+          el.addEventListener('click', swallowClick, { capture: true, once: true });
+          setTimeout(() => { try { el.removeEventListener('click', swallowClick, true); } catch (e) {} }, 80);
+        }
+      };
+
+      el.addEventListener('mousedown', ev => {
+        if (ev.button !== 0) return;
+        if (ev.target && ev.target.closest && ev.target.closest('a, input, select, textarea')) return;
+        dragging = true;
+        moved = false;
+        startX = ev.clientX;
+        startScrollLeft = el.scrollLeft;
+        window.addEventListener('mousemove', onMove, { passive: false });
+        window.addEventListener('mouseup', onUp);
+        window.addEventListener('blur', onUp);
+      });
+    }
+
+    function bindWindyScrollSync() {
+      const strip = document.getElementById('wx2DayStrip');
+      if (strip) bindDragScroll(strip);
+      const wrap = document.getElementById('wx2WindyScroll');
+      if (!wrap) return;
+      bindDragScroll(wrap);
+      if (wrap.dataset.wx2Bound === '1') return;
+      wrap.dataset.wx2Bound = '1';
+      wrap.addEventListener('keydown', ev => {
+        if (!ev || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        const step = ev.shiftKey ? 280 : 120;
+        let nextLeft = null;
+        if (ev.key === 'ArrowRight') nextLeft = wrap.scrollLeft + step;
+        else if (ev.key === 'ArrowLeft') nextLeft = Math.max(0, wrap.scrollLeft - step);
+        else if (ev.key === 'Home') nextLeft = 0;
+        else if (ev.key === 'End') nextLeft = Math.max(0, (wrap.scrollWidth || 0) - (wrap.clientWidth || 0));
+        if (nextLeft == null) return;
+        ev.preventDefault();
+        try { wrap.scrollTo({ left: nextLeft, behavior: 'smooth' }); } catch (e) { wrap.scrollLeft = nextLeft; }
+      });
+      wrap.addEventListener('scroll', () => {
+        if (wx2WindyScrollRaf) return;
+        wx2WindyScrollRaf = (typeof requestAnimationFrame === 'function')
+          ? requestAnimationFrame(() => {
+            wx2WindyScrollRaf = 0;
+            const anchors = wrap.querySelectorAll('[data-wx2-date-anchor]');
+            const pivot = wrap.scrollLeft + 52;
+            let curDk = '';
+            for (let i = 0; i < anchors.length; i++) {
+              if (anchors[i].offsetLeft <= pivot + 6) {
+                curDk = anchors[i].getAttribute('data-wx2-date-anchor') || '';
+              } else {
+                break;
+              }
+            }
+            if (curDk) setDayStripInView(curDk);
+          })
+          : 0;
+      }, { passive: true });
+    }
+
+    function scrollWindyMatrixToDate(dateKey, smooth) {
+      if (!dateKey) return;
+      const wrap = document.getElementById('wx2WindyScroll');
+      if (!wrap) return;
+      const target = wrap.querySelector('[data-wx2-date-anchor="' + String(dateKey).replace(/"/g, '') + '"]');
+      if (!target) return;
+      const stickyW = 48;
+      const leftPos = Math.max(0, target.offsetLeft - stickyW);
+      try {
+        wrap.scrollTo({ left: leftPos, behavior: smooth ? 'smooth' : 'auto' });
+      } catch (e) {
+        wrap.scrollLeft = leftPos;
+      }
+      setDayStripInView(dateKey);
+    }
+
+        function fmtClock(ts) {
       // v8.93：統一以 Asia/Taipei 時區顯示更新時間，與氣象資料整理基準保持一致
       try {
         const d = new Date(ts);
@@ -40919,43 +41424,65 @@ ${incomingApiUrl}
       const hCodes = Array.isArray(hourly.weather_code) ? hourly.weather_code : [];
       const hDay = Array.isArray(hourly.is_day) ? hourly.is_day : [];
       const hUv = Array.isArray(hourly.uv_index) ? hourly.uv_index : [];
+      const hWind = Array.isArray(hourly.wind_speed_10m) ? hourly.wind_speed_10m : [];
+      const hGust = Array.isArray(hourly.wind_gusts_10m) ? hourly.wind_gusts_10m : [];
+      const hWdir = Array.isArray(hourly.wind_direction_10m) ? hourly.wind_direction_10m : [];
+      const hRh = Array.isArray(hourly.relative_humidity_2m) ? hourly.relative_humidity_2m : [];
 
       const curTime = String(cur.time || '').slice(0, 13);
       let startIdx = hTimes.findIndex(t => String(t || '').slice(0, 13) >= curTime);
       if (startIdx < 0) startIdx = 0;
 
-      const next12 = [];
-      for (let i = startIdx; i < Math.min(hTimes.length, startIdx + 12); i++) {
-        const hh = String(hTimes[i] || '').slice(11, 13);
+      // v8.98：建立未來連續 24 小時（含每小時降雨量），並保留 next12 供智慧提示相容使用
+      const next24 = [];
+      for (let i = startIdx; i < Math.min(hTimes.length, startIdx + 24); i++) {
+        const ts = String(hTimes[i] || '');
+        const dKey = ts.slice(0, 10);
+        const hh = ts.slice(11, 13);
+        const hhNum = Number(hh);
         const pct = Math.max(0, Math.min(100, Math.round(Number(hProbs[i]) || 0)));
         const mm = Math.max(0, Number(hPrecip[i]) || 0);
-        next12.push({
+        next24.push({
+          dKey,
+          hNum: Number.isFinite(hhNum) ? hhNum : 0,
           hour: hh ? hh + '時' : '--',
           temp: Math.round(Number(hTemp[i] != null ? hTemp[i] : cur.temperature_2m) || 0),
           pop: pct,
           precip: Number(mm.toFixed(1)),
           code: Number(hCodes[i] != null ? hCodes[i] : cur.weather_code) || 0,
-          isDay: hDay[i] != null ? Number(hDay[i]) : (cur.is_day != null ? Number(cur.is_day) : 1)
+          isDay: hDay[i] != null ? Number(hDay[i]) : (cur.is_day != null ? Number(cur.is_day) : 1),
+          wind: hWind[i] != null ? Math.round(Number(hWind[i]) || 0) : null,
+          gust: hGust[i] != null ? Math.round(Number(hGust[i]) || 0) : null,
+          wdir: hWdir[i] != null ? Math.round(Number(hWdir[i]) || 0) : null,
+          rh: hRh[i] != null ? Math.max(0, Math.min(100, Math.round(Number(hRh[i]) || 0))) : null
         });
       }
+      const next12 = next24.slice(0, 12);
 
+      // v8.98：完整保留每日 24 小時（00～23 時）降雨量預報，不再丟棄非 3 的倍數時段
       const hourlyByDate = {};
       for (let i = 0; i < hTimes.length; i++) {
         const ts = String(hTimes[i] || '');
         const hhNum = Number(ts.slice(11, 13));
-        if (!Number.isFinite(hhNum) || hhNum % 3 !== 0) continue;
+        if (!Number.isFinite(hhNum)) continue;
         const dKey = ts.slice(0, 10);
         if (!dKey) continue;
         if (!hourlyByDate[dKey]) hourlyByDate[dKey] = [];
         const pct = Math.max(0, Math.min(100, Math.round(Number(hProbs[i]) || 0)));
         const mm = Math.max(0, Number(hPrecip[i]) || 0);
         hourlyByDate[dKey].push({
+          dKey,
+          hNum: hhNum,
           hour: String(hhNum).padStart(2, '0') + '時',
           temp: Math.round(Number(hTemp[i] != null ? hTemp[i] : cur.temperature_2m) || 0),
           pop: pct,
           precip: Number(mm.toFixed(1)),
           code: Number(hCodes[i] != null ? hCodes[i] : cur.weather_code) || 0,
-          isDay: hDay[i] != null ? Number(hDay[i]) : 1
+          isDay: hDay[i] != null ? Number(hDay[i]) : 1,
+          wind: hWind[i] != null ? Math.round(Number(hWind[i]) || 0) : null,
+          gust: hGust[i] != null ? Math.round(Number(hGust[i]) || 0) : null,
+          wdir: hWdir[i] != null ? Math.round(Number(hWdir[i]) || 0) : null,
+          rh: hRh[i] != null ? Math.max(0, Math.min(100, Math.round(Number(hRh[i]) || 0))) : null
         });
       }
 
@@ -41004,7 +41531,9 @@ ${incomingApiUrl}
         sunrise: dSunrise.length ? fmtIsoTime(dSunrise[0]) : '--',
         sunset: dSunset.length ? fmtIsoTime(dSunset[0]) : '--',
         pop: curPop,
+        hourlySchema: 25,
         next12,
+        next24,
         hourlyByDate,
         days
       };
@@ -41031,8 +41560,10 @@ ${incomingApiUrl}
     async function fetchWeatherByCoords(lat, lng, force, slotIdx) {
       const ck = coordCacheKey(lat, lng);
       const cached = cache[ck];
-      const hasFull7Cache = !!(cached && cached.data && Array.isArray(cached.data.days) && cached.data.days.length >= 7 && cached.data.hourlyByDate);
-      if (!force && hasFull7Cache && (Date.now() - Number(cached.data.fetchedAt || 0) < CACHE_TTL_MS)) {
+      const hasFull7Cache = !!(cached && cached.data && Array.isArray(cached.data.days) && cached.data.days.length >= 7 && cached.data.hourlyByDate && cached.data.hourlySchema === 25);
+      const cachedDayKey = (hasFull7Cache && cached.data.days[0] && cached.data.days[0].date) ? String(cached.data.days[0].date).slice(0, 10) : '';
+      const isSameTaipeiDay = !cachedDayKey || cachedDayKey === getTaipeiDateHourKey(Date.now()).dKey;
+      if (!force && hasFull7Cache && isSameTaipeiDay && (Date.now() - Number(cached.data.fetchedAt || 0) < CACHE_TTL_MS)) {
         return { data: cached.data, stale: false };
       }
 
@@ -41040,7 +41571,7 @@ ${incomingApiUrl}
         'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(lat.toFixed(4)) +
         '&longitude=' + encodeURIComponent(lng.toFixed(4)) +
         '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_gusts_10m' +
-        '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,uv_index,is_day' +
+        '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,uv_index,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m' +
         '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset,uv_index_max,wind_gusts_10m_max' +
         '&timezone=Asia%2FTaipei&forecast_days=7';
 
@@ -41131,37 +41662,6 @@ ${incomingApiUrl}
       return -1;
     }
 
-    function syncDayTabsUI(hasActive) {
-      if (!dayTabsEl) return;
-      dayTabsEl.style.display = hasActive ? 'grid' : 'none';
-      const refIdx = (activeDrawerSlot >= 0 && slotStates[activeDrawerSlot] && slotStates[activeDrawerSlot].data)
-        ? activeDrawerSlot
-        : slotStates.findIndex((st, idx) => slots[idx] && slots[idx].enabled && st && st.data && Array.isArray(st.data.days) && st.data.days.length);
-      const refDays = (refIdx >= 0 && slotStates[refIdx] && slotStates[refIdx].data && Array.isArray(slotStates[refIdx].data.days))
-        ? slotStates[refIdx].data.days
-        : [];
-      dayTabsEl.querySelectorAll('[data-wx2-day]').forEach(btn => {
-        const val = btn.getAttribute('data-wx2-day');
-        const isAct = val === String(selectedDay);
-        btn.classList.toggle('is-active', isAct);
-        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
-        if (val !== 'now') {
-          const dIdx = Math.max(0, Math.min(2, Number(val) || 0));
-          const rawDate = (refDays[dIdx] && refDays[dIdx].date) ? refDays[dIdx].date : '';
-          const p = parseIsoDateParts(rawDate, dIdx);
-          const mdEl = btn.querySelector('.wx2-day-md');
-          const wkEl = btn.querySelector('.wx2-day-wk');
-          if (mdEl && wkEl) {
-            mdEl.textContent = p.md;
-            wkEl.textContent = '週' + p.wk;
-          } else {
-            btn.textContent = p.md + ' ' + p.wk;
-          }
-          btn.setAttribute('aria-label', p.md + ' 週' + p.wk + ' 天氣');
-        }
-      });
-    }
-
     function renderSlots() {
       const activeIndices = [];
       for (let i = 0; i < MAX_SLOTS; i++) {
@@ -41171,7 +41671,6 @@ ${incomingApiUrl}
       if (!activeIndices.length) {
         activeDrawerSlot = -1;
         wx2ManageMenuOpen = false;
-        syncDayTabsUI(false);
         slotGrid.classList.add('is-empty');
         slotGrid.setAttribute('data-count', '0');
         slotGrid.setAttribute('data-day-mode', 'now');
@@ -41188,7 +41687,6 @@ ${incomingApiUrl}
         wx2ManageMenuOpen = false;
       }
 
-      syncDayTabsUI(true);
       slotGrid.classList.remove('is-empty');
       const isDayMode = selectedDay !== 'now';
       const dayIdx = isDayMode ? Math.max(0, Math.min(6, Number(selectedDay) || 0)) : -1;
@@ -41247,55 +41745,92 @@ ${incomingApiUrl}
       }
       const slot = slots[idx];
       const st = slotStates[idx];
-      const name = getSlotDisplayName(slot, idx);
       const srcLabel = getSlotSourceLabel(slot);
       const unusedIdx = findFirstUnusedSlot();
       const isDayMode = selectedDay !== 'now';
       const selDayIdx = isDayMode ? Math.max(0, Math.min(6, Number(selectedDay) || 0)) : -1;
+      const footLeftTxt = st.data
+        ? ('更新於 ' + fmtClock(st.data.fetchedAt) + (st.error ? ('（' + st.error + '）') : ' · Open-Meteo'))
+        : 'Open-Meteo 即時預報';
 
-      // v8.70 W1：單一聚焦主畫面標題列，次要管理收進「⋯ 管理」折疊條，畫面更俐落
-      let body =
-        '<div class="wx2-focus-head">' +
-        '<div class="wx2-focus-head-info">' +
-        '<div class="wx2-focus-head-title">' + esc(name) + '</div>' +
-        '<div class="wx2-focus-head-sub">' + esc(srcLabel) + '</div>' +
-        '</div>' +
-        '<div class="wx2-focus-head-acts">' +
-        '<button type="button" class="wx2-icon-pill" data-wx2-refresh="' + idx + '" title="更新目前地點天氣">↻ 更新</button>' +
-        '<button type="button" class="wx2-icon-pill' + (wx2ManageMenuOpen ? ' is-active' : '') + '" data-wx2-toggle-manage="1" aria-expanded="' + (wx2ManageMenuOpen ? 'true' : 'false') + '" title="管理此天氣地點">⋯ 管理</button>' +
-        '</div></div>' +
-        (wx2ManageMenuOpen
-          ? ('<div class="wx2-manage-bar">' +
-            '<button type="button" class="wx2-btn" data-wx2-info="' + idx + '" title="查看此地點維基百科簡介與評價">ℹ️ 地點資訊</button>' +
-            '<button type="button" class="wx2-btn" data-wx2-open-edit="' + idx + '">⚙️ 換位置</button>' +
-            (unusedIdx >= 0 ? '<button type="button" class="wx2-btn" data-wx2-go-list="1" title="前往已儲存紀錄導入天氣地點">＋ 導入地點</button>' : '') +
-            '<button type="button" class="wx2-btn wx2-btn-danger-ghost" data-wx2-clear-slot="' + idx + '" title="移除此地點與未被共用的快取">🧹 移除</button>' +
-            '</div>')
-          : '');
+      const metaActsHtml =
+        '<div class="wx2-hero-meta-acts">' +
+        (st.data ? '<button type="button" class="wx2-hero-mini-btn" data-wx2-toggle-hero="1" aria-expanded="' + (wx2HeroCollapsed ? 'false' : 'true') + '" title="' + (wx2HeroCollapsed ? '展開詳細資訊' : '收合詳細資訊（讓多日預報表更大）') + '">' + (wx2HeroCollapsed ? '▾' : '▴') + '</button>' : '') +
+        '<button type="button" class="wx2-hero-mini-btn" data-wx2-refresh="' + idx + '" title="更新目前地點天氣">↻</button>' +
+        '<button type="button" class="wx2-hero-mini-btn' + (wx2ManageMenuOpen ? ' is-active' : '') + '" data-wx2-toggle-manage="1" aria-expanded="' + (wx2ManageMenuOpen ? 'true' : 'false') + '" title="管理此天氣地點">⋯</button>' +
+        '</div>';
 
+      const manageBarHtml = wx2ManageMenuOpen
+        ? ('<div class="wx2-manage-bar">' +
+          '<button type="button" class="wx2-btn" data-wx2-info="' + idx + '" title="查看此地點維基百科簡介與評價">ℹ️ 地點資訊</button>' +
+          '<button type="button" class="wx2-btn" data-wx2-open-edit="' + idx + '">⚙️ 換位置</button>' +
+          (unusedIdx >= 0 ? '<button type="button" class="wx2-btn" data-wx2-go-list="1" title="前往已儲存紀錄導入天氣地點">＋ 導入地點</button>' : '') +
+          '<button type="button" class="wx2-btn wx2-btn-danger-ghost" data-wx2-clear-slot="' + idx + '" title="移除此地點與未被共用的快取">🧹 移除</button>' +
+          '</div>')
+        : '';
+
+      let body = '';
       if (st.error && !st.data) {
         body +=
-          '<div class="wx2-msg-box">' +
-          '<span>⚠️ ' + esc(st.error) + '</span>' +
-          '<button type="button" class="wx2-btn" data-wx2-refresh="' + idx + '">重新嘗試</button>' +
+          '<div class="wx2-hero-card is-unified">' +
+          '<div class="wx2-hero-meta-row"><div class="wx2-hero-meta-left"><span class="wx2-hero-src">' + esc(srcLabel) + '</span></div>' + metaActsHtml + '</div>' +
+          manageBarHtml +
+          '<div class="wx2-msg-box"><span>⚠️ ' + esc(st.error) + '</span><button type="button" class="wx2-btn" data-wx2-refresh="' + idx + '">重新嘗試</button></div>' +
           '</div>';
-      } else if (st.data) {
+      } else if (!st.data) {
+        body +=
+          '<div class="wx2-hero-card is-unified">' +
+          '<div class="wx2-hero-meta-row"><div class="wx2-hero-meta-left"><span class="wx2-hero-src">' + esc(srcLabel) + '</span></div>' + metaActsHtml + '</div>' +
+          manageBarHtml +
+          '<div class="wx2-msg-box"><span>' + (st.loading ? '載入天氣預報中…' : '尚無天氣資料') + '</span></div>' +
+          '</div>';
+      } else {
         const d = st.data;
         const daysArr = Array.isArray(d.days) ? d.days : [];
         const focusDay = (isDayMode && daysArr[selDayIdx]) ? daysArr[selDayIdx] : null;
 
-        // 區段 1：焦點主卡（依上方「即時／今天／明天／後天」自動切換對應內容）
-        if (focusDay) {
+        // 區段 1（v9.01）：合併精簡焦點主卡（支援收合為單行摘要列，讓多日 Windy 矩陣幾乎滿版）
+        if (wx2HeroCollapsed) {
+          if (focusDay) {
+            const fInfoC = wmoInfo(focusDay.code, 1);
+            const fRainClsC = focusDay.pop >= 50 ? 'wx2-hero-compact-rain is-high' : 'wx2-hero-compact-rain';
+            body +=
+              '<div class="wx2-hero-card is-unified is-collapsed">' +
+              '<div class="wx2-hero-meta-row">' +
+              '<div class="wx2-hero-compact-sum">' +
+              '<span class="wx2-hero-tag" style="margin:0;flex-shrink:0;">' + esc(focusDay.label) + '</span>' +
+              '<span class="wx2-hero-compact-ico" aria-hidden="true">' + fInfoC.icon + '</span>' +
+              '<span class="wx2-hero-compact-temp">' + focusDay.tMin + '°/' + focusDay.tMax + '°</span>' +
+              '<span class="' + fRainClsC + '">☔' + focusDay.pop + '%</span>' +
+              '<button type="button" class="wx2-hero-back-btn" data-wx2-pick-day="now" style="flex-shrink:0;">↩</button>' +
+              '</div>' + metaActsHtml + '</div>' +
+              manageBarHtml + '</div>';
+          } else {
+            const curInfoC = wmoInfo(d.code, d.isDay);
+            const curRainClsC = d.pop >= 50 ? 'wx2-hero-compact-rain is-high' : 'wx2-hero-compact-rain';
+            const rainShortC = d.precip >= 0.1 ? ('☔' + d.pop + '%·' + fmtMm(d.precip) + 'mm') : ('☔' + d.pop + '%');
+            body +=
+              '<div class="wx2-hero-card is-unified is-collapsed">' +
+              '<div class="wx2-hero-meta-row">' +
+              '<div class="wx2-hero-compact-sum">' +
+              '<span class="wx2-hero-compact-ico" aria-hidden="true">' + curInfoC.icon + '</span>' +
+              '<span class="wx2-hero-compact-temp">' + d.temp + '°C</span>' +
+              '<span class="wx2-hero-compact-desc">' + esc(curInfoC.text) + '</span>' +
+              '<span class="' + curRainClsC + '">' + rainShortC + '</span>' +
+              '</div>' + metaActsHtml + '</div>' +
+              manageBarHtml + '</div>';
+          }
+        } else if (focusDay) {
           const fInfo = wmoInfo(focusDay.code, 1);
           const fRainCls = focusDay.pop >= 50 ? 'wx2-hero-rain-pill is-high' : 'wx2-hero-rain-pill';
           body +=
-            '<div class="wx2-hero-card">' +
-            (selDayIdx >= 3
-              ? ('<div class="wx2-hero-tag-row">' +
-                '<div class="wx2-hero-tag">📅 ' + esc(focusDay.label) + '</div>' +
-                '<button type="button" class="wx2-hero-back-btn" data-wx2-pick-day="now">↩ 回即時</button>' +
-                '</div>')
-              : '') +
+            '<div class="wx2-hero-card is-unified">' +
+            '<div class="wx2-hero-meta-row">' +
+            '<div class="wx2-hero-meta-left">' +
+            '<span class="wx2-hero-tag" style="margin:0;">📅 ' + esc(focusDay.label) + '</span>' +
+            '<button type="button" class="wx2-hero-back-btn" data-wx2-pick-day="now">↩ 回即時</button>' +
+            '</div>' + metaActsHtml + '</div>' +
+            manageBarHtml +
             '<div class="wx2-hero-top">' +
             '<div class="wx2-hero-main">' +
             '<span class="wx2-hero-ico" aria-hidden="true">' + fInfo.icon + '</span>' +
@@ -41303,11 +41838,11 @@ ${incomingApiUrl}
             '<div class="wx2-hero-temp is-range">' + focusDay.tMin + '° / ' + focusDay.tMax + '°C</div>' +
             '<div class="wx2-hero-desc">' + esc(fInfo.text) + '</div>' +
             '</div></div>' +
-            '<div class="' + fRainCls + '">☔ ' + focusDay.pop + '%</div>' +
+            '<div class="' + fRainCls + '">☔ ' + focusDay.pop + '% · ' + fmtMm(focusDay.precipSum) + 'mm</div>' +
             '</div>' +
             '<div class="wx2-tip">💡 ' + esc(buildDayTip(focusDay)) + '</div>' +
-            '<div class="wx2-stats is-cols-3">' +
-            '<div class="wx2-stat"><div class="wx2-stat-lbl">🌧️ 預估雨量</div><div class="wx2-stat-val">' + fmtMm(focusDay.precipSum) + ' mm</div></div>' +
+            '<div class="wx2-hero-stats-row is-cols-3">' +
+            '<div class="wx2-stat"><div class="wx2-stat-lbl">🌧️ 累積雨量</div><div class="wx2-stat-val">' + fmtMm(focusDay.precipSum) + ' mm</div></div>' +
             '<div class="wx2-stat"><div class="wx2-stat-lbl">💨 最大陣風</div><div class="wx2-stat-val">' + (Number(focusDay.gustMax) || 0) + ' km/h</div></div>' +
             '<div class="wx2-stat"><div class="wx2-stat-lbl">☀️ 最高UV</div><div class="wx2-stat-val">' + (Number(focusDay.uvMax) || 0) + ' (' + uvLevel(focusDay.uvMax) + ')</div></div>' +
             '</div></div>';
@@ -41315,8 +41850,13 @@ ${incomingApiUrl}
           const curInfo = wmoInfo(d.code, d.isDay);
           const curRainCls = d.pop >= 50 ? 'wx2-hero-rain-pill is-high' : 'wx2-hero-rain-pill';
           const windText = d.gusts > d.wind + 3 ? (d.wind + '/' + d.gusts) : String(d.wind);
+          const rainPillTxt = d.precip >= 0.1 ? ('☔ ' + d.pop + '% · ' + fmtMm(d.precip) + 'mm') : ('☔ ' + d.pop + '%');
           body +=
-            '<div class="wx2-hero-card">' +
+            '<div class="wx2-hero-card is-unified">' +
+            '<div class="wx2-hero-meta-row">' +
+            '<div class="wx2-hero-meta-left"><span class="wx2-hero-src">' + esc(srcLabel) + '</span></div>' +
+            metaActsHtml + '</div>' +
+            manageBarHtml +
             '<div class="wx2-hero-top">' +
             '<div class="wx2-hero-main">' +
             '<span class="wx2-hero-ico" aria-hidden="true">' + curInfo.icon + '</span>' +
@@ -41324,105 +41864,31 @@ ${incomingApiUrl}
             '<div class="wx2-hero-temp">' + d.temp + '°C</div>' +
             '<div class="wx2-hero-desc">' + esc(curInfo.text) + '</div>' +
             '</div></div>' +
-            '<div class="' + curRainCls + '">☔ ' + d.pop + '%</div>' +
+            '<div class="' + curRainCls + '">' + rainPillTxt + '</div>' +
             '</div>' +
             '<div class="wx2-tip">💡 ' + esc(buildSmartTip(d)) + '</div>' +
-            '<div class="wx2-stats">' +
+            '<div class="wx2-hero-stats-row">' +
             '<div class="wx2-stat"><div class="wx2-stat-lbl">🌡️ 體感</div><div class="wx2-stat-val">' + d.feelsLike + '°C</div></div>' +
             '<div class="wx2-stat"><div class="wx2-stat-lbl">💧 濕度</div><div class="wx2-stat-val">' + d.humidity + '%</div></div>' +
-            '<div class="wx2-stat"><div class="wx2-stat-lbl">🌧️ 雨量</div><div class="wx2-stat-val">' + fmtMm(d.precip) + ' mm</div></div>' +
-            '<div class="wx2-stat"><div class="wx2-stat-lbl">💨 風速</div><div class="wx2-stat-val">' + windText + ' km/h</div></div>' +
-            '<div class="wx2-stat"><div class="wx2-stat-lbl">☀️ UV</div><div class="wx2-stat-val">' + d.uv + ' (' + uvLevel(d.uv) + ')</div></div>' +
+            '<div class="wx2-stat"><div class="wx2-stat-lbl">💨 風速</div><div class="wx2-stat-val">' + windText + '</div></div>' +
+            '<div class="wx2-stat"><div class="wx2-stat-lbl">☀️ UV</div><div class="wx2-stat-val">' + d.uv + ' ' + uvLevel(d.uv) + '</div></div>' +
             '<div class="wx2-stat"><div class="wx2-stat-lbl">🌅 日出落</div><div class="wx2-stat-val">' + esc(d.sunrise) + '/' + esc(d.sunset) + '</div></div>' +
             '</div></div>';
         }
 
-        // 區段 2：依所選時段顯示對應逐時預報（即時 → 未來 12 小時；特定日期 → 該日每 3 小時趨勢）
-        if (!focusDay) {
-          body += '<div class="wx2-section-card"><div class="wx2-section-head"><div class="wx2-sec-label">⏱️ 未來 12 小時</div><span class="wx2-section-hint">左右滑動 ›</span></div><div class="wx2-hours-scroll">';
-          (d.next12 || []).forEach((h, hIdx) => {
-            const hInfo = wmoInfo(h.code, h.isDay);
-            const fillH = Math.max(6, h.pop);
-            const colCls = hIdx === 0 ? 'wx2-hour-col is-now' : 'wx2-hour-col';
-            body +=
-              '<div class="' + colCls + '">' +
-              '<span class="wx2-hour-time">' + (hIdx === 0 ? '現在' : esc(h.hour)) + '</span>' +
-              '<span class="wx2-hour-ico" aria-hidden="true" title="' + esc(hInfo.text) + '">' + hInfo.icon + '</span>' +
-              '<span class="wx2-hour-temp">' + h.temp + '°</span>' +
-              '<div class="wx2-hour-bar-track"><div class="wx2-hour-bar-fill' + (h.pop >= 50 ? ' is-high' : '') + '" style="height:' + fillH + '%;"></div></div>' +
-              '<span class="wx2-hour-pct">' + h.pop + '%</span>' +
-              '<span class="wx2-hour-mm">' + (h.precip >= 0.1 ? (fmtMm(h.precip) + 'mm') : '') + '</span>' +
-              '</div>';
-          });
-          body += '</div></div>';
-        } else {
-          const dayHourly = (d.hourlyByDate && focusDay.date && Array.isArray(d.hourlyByDate[focusDay.date]))
-            ? d.hourlyByDate[focusDay.date]
-            : [];
-          if (dayHourly.length) {
-            body += '<div class="wx2-section-card"><div class="wx2-section-head"><div class="wx2-sec-label">⏱️ ' + esc(focusDay.label) + ' 趨勢</div><span class="wx2-section-hint">每 3 小時</span></div><div class="wx2-hours-grid-8">';
-            dayHourly.forEach(h => {
-              const hInfo = wmoInfo(h.code, h.isDay);
-              const fillH = Math.max(6, h.pop);
-              body +=
-                '<div class="wx2-hour-col">' +
-                '<span class="wx2-hour-time">' + esc(h.hour) + '</span>' +
-                '<span class="wx2-hour-ico" aria-hidden="true" title="' + esc(hInfo.text) + '">' + hInfo.icon + '</span>' +
-                '<span class="wx2-hour-temp">' + h.temp + '°</span>' +
-                '<div class="wx2-hour-bar-track"><div class="wx2-hour-bar-fill' + (h.pop >= 50 ? ' is-high' : '') + '" style="height:' + fillH + '%;"></div></div>' +
-                '<span class="wx2-hour-pct">' + h.pop + '%</span>' +
-                '<span class="wx2-hour-mm">' + (h.precip >= 0.1 ? (fmtMm(h.precip) + 'mm') : '') + '</span>' +
-                '</div>';
-            });
-            body += '</div></div>';
-          }
-        }
-
-        // 區段 3：未來 7 天可點選列表（含相對高低溫色條，點擊可直接切換上方焦點主卡與逐時趨勢）
-        let minAll = Infinity, maxAll = -Infinity;
-        for (let di = 0; di < daysArr.length; di++) {
-          if (daysArr[di].tMin < minAll) minAll = daysArr[di].tMin;
-          if (daysArr[di].tMax > maxAll) maxAll = daysArr[di].tMax;
-        }
-        const spanAll = Math.max(1, maxAll - minAll);
-        const daysTitle = daysArr.length > 3 ? ('📅 未來 ' + daysArr.length + ' 天') : '📅 未來 3 天';
-        body += '<div class="wx2-section-card"><div class="wx2-section-head"><div class="wx2-sec-label">' + daysTitle + '</div><span class="wx2-section-hint">點日期切換詳情</span></div><div class="wx2-days">';
-        daysArr.forEach((day, di) => {
-          const info = wmoInfo(day.code, 1);
-          const rainCls = day.pop >= 50 ? 'wx2-day-rain is-high' : 'wx2-day-rain';
-          const leftPct = Number.isFinite(minAll) ? Math.max(0, Math.min(92, ((day.tMin - minAll) / spanAll) * 100)) : 0;
-          const widthPct = Number.isFinite(minAll) ? Math.max(12, Math.min(100 - leftPct, ((day.tMax - day.tMin) / spanAll) * 100)) : 100;
-          const isSel = isDayMode && di === selDayIdx;
-          const cardCls = isSel ? 'wx2-day-card wx2-day-card-btn is-selected is-compact' : 'wx2-day-card wx2-day-card-btn is-compact';
-          body +=
-            '<button type="button" class="' + cardCls + '" data-wx2-pick-day="' + di + '" aria-pressed="' + (isSel ? 'true' : 'false') + '" title="' + esc(info.text) + '">' +
-            '<div class="wx2-day-top">' +
-            '<div class="wx2-day-left">' +
-            '<span class="wx2-day-ico" aria-hidden="true">' + info.icon + '</span>' +
-            '<span class="wx2-day-lbl">' + esc(day.label) + '</span>' +
-            '</div>' +
-            '<div class="wx2-day-right">' +
-            '<span class="wx2-temp-range-wrap">' +
-            '<span class="wx2-temp-num is-min">' + day.tMin + '°</span>' +
-            '<span class="wx2-temp-range-track" aria-hidden="true"><span class="wx2-temp-range-fill" style="left:' + leftPct.toFixed(1) + '%;width:' + widthPct.toFixed(1) + '%;"></span></span>' +
-            '<span class="wx2-temp-num is-max">' + day.tMax + '°</span>' +
-            '</span>' +
-            '<span class="' + rainCls + '">☔' + day.pop + '%</span>' +
-            '</div></div>' +
-            '</button>';
-        });
-        body += '</div></div>';
+        // 區段 2（v9.00）：唯一核心「整合式 7 天日期條＋Windy 橫向矩陣預報表＋頁尾」
+        body += renderWindyMeteogramSection(d, focusDay ? focusDay.date : '', isDayMode ? selDayIdx : -1, footLeftTxt);
       }
 
-      body +=
-        '<div class="wx2-drawer-foot">' +
-        '<span>' + (st.data ? ('更新於 ' + esc(fmtClock(st.data.fetchedAt)) + (st.error ? ('（' + esc(st.error) + '）') : ' · Open-Meteo')) : 'Open-Meteo 即時預報') + '</span>' +
-        '<a class="wx2-cwa-link" href="' + CWA_WARN_URL + '" target="_blank" rel="noopener noreferrer">中央氣象署警特報 ↗</a>' +
-        '</div>';
-
+      wx2LastInViewDate = '';
       drawerBody.innerHTML = body;
       drawerWrap.classList.add('is-open');
       drawerWrap.setAttribute('aria-hidden', 'false');
+      bindWindyScrollSync();
+      if (isDayMode && st.data && Array.isArray(st.data.days) && st.data.days[selDayIdx]) {
+        const targetDk = st.data.days[selDayIdx].date;
+        if (targetDk) setTimeout(() => scrollWindyMatrixToDate(targetDk, false), 0);
+      }
     }
 
     function render() {
@@ -41586,17 +42052,6 @@ ${incomingApiUrl}
       modal.classList.remove('is-open');
     }
 
-    if (dayTabsEl) {
-      dayTabsEl.addEventListener('click', e => {
-        const btn = e.target.closest('[data-wx2-day]');
-        if (!btn) return;
-        const val = btn.getAttribute('data-wx2-day');
-        selectedDay = val === 'now' ? 'now' : String(Math.max(0, Math.min(6, Number(val) || 0)));
-        renderSlots();
-        if (activeDrawerSlot >= 0) renderDrawer();
-      });
-    }
-
     slotGrid.addEventListener('click', e => {
       const editBtn = e.target.closest('[data-wx2-open-edit]');
       if (editBtn) {
@@ -41624,13 +42079,43 @@ ${incomingApiUrl}
     });
 
     drawerBody.addEventListener('click', e => {
+      const jumpBtn = e.target.closest('[data-wx2-jump-date]');
+      if (jumpBtn) {
+        const dk = jumpBtn.getAttribute('data-wx2-jump-date');
+        scrollWindyMatrixToDate(dk, true);
+        return;
+      }
+      const stepBtn = e.target.closest('[data-wx2-hour-step]');
+      if (stepBtn) {
+        const nextStep = stepBtn.getAttribute('data-wx2-hour-step') === '3h' ? '3h' : '1h';
+        if (wx2HourStep !== nextStep) {
+          const keepDate = wx2LastInViewDate;
+          wx2HourStep = nextStep;
+          saveHourStep(nextStep);
+          renderDrawer();
+          if (keepDate && selectedDay === 'now') {
+            setTimeout(() => scrollWindyMatrixToDate(keepDate, false), 0);
+          }
+        }
+        return;
+      }
       const pickDayBtn = e.target.closest('[data-wx2-pick-day]');
       if (pickDayBtn) {
         const pv = pickDayBtn.getAttribute('data-wx2-pick-day');
-        selectedDay = pv === 'now' ? 'now' : String(Math.max(0, Math.min(6, Number(pv) || 0)));
+        if (pv === 'now') {
+          selectedDay = 'now';
+        } else {
+          const nextIdx = String(Math.max(0, Math.min(6, Number(pv) || 0)));
+          selectedDay = (selectedDay === nextIdx) ? 'now' : nextIdx;
+        }
         renderSlots();
         renderDrawer();
-        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) {}
+        return;
+      }
+      if (e.target.closest('[data-wx2-toggle-hero]')) {
+        wx2HeroCollapsed = !wx2HeroCollapsed;
+        saveHeroCollapsed(wx2HeroCollapsed);
+        renderDrawer();
         return;
       }
       if (e.target.closest('[data-wx2-toggle-manage]')) {
