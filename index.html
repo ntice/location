@@ -1,12 +1,12 @@
-<!-- 位置紀錄工作台 v9.02｜更新日期：2026-12-29｜由 v9.01 升級：全數修復體檢 6 項缺點：1) 清理殘留未用 CSS（.wx2-drawer-title、.wx2-drawer-sub、.wx2-day-tabs/.wx2-day-tab/.wx2-day-md/.wx2-day-wk）；2) 移除已隱藏舊版 DOM #wx2DayTabs 與對應 dead JS（dayTabsEl、syncDayTabsUI）；3) #wx2WindyScroll 新增鍵盤無障礙（tabindex="0"、role="region"、aria-label、:focus-visible 外框與 ArrowLeft/ArrowRight/Home/End 橫向捲動）；4) buildWindyMatrixCols() 3 小時模式風向改用風速加權圓周向量平均（sin/cos），修正跨 0°/360° 誤差；5) 新增 getTaipeiDateHourKey() 對齊台北牆鐘，修復跨午夜或分頁閒置時「現在」欄位偏移並於跨日自動失效快取重新整理；6) 天氣快取升級為精簡 tuple 格式 ntice_wx2_cache_v4（自動清除 v3 舊快取、上限 6 筆、省下約 70% localStorage 空間並於配額滿時自動剔除最舊項目）｜由 v9.00 升級：1) 清理 40+ 個已停用舊版氣象 CSS 選擇器（舊逐時長條、舊未來 7 天卡片、舊標題列與舊頁尾等）大幅瘦身；2) 為 Windy 多日橫向矩陣與 7 天摘要條新增桌機滑鼠按住拖曳橫向滑動（含 >5px 拖曳防誤觸點擊與全域事件即時回收）；3) 焦點主卡新增「收合／展開」極簡切換並記憶偏好於 localStorage（收合時保留單行溫度／降雨摘要列，讓 Windy 多日矩陣接近滿版顯示）｜由 v8.99 升級：全面整合與精簡氣象介面（移除重複的地點大標題與三處重複日期切換列、隱藏重複 #wx2DayTabs 並將 7 天列表＋日期跳轉合併為單一橫向 7 天摘要條、焦點主卡與操作列合一並移除重複雨量格、新增橫向滑動 Windy 矩陣時自動反向高亮對應日期、記憶「每小時／每 3 小時」偏好、將圖例與更新時間收進卡片頁尾，並清理已停用之 bucketHourlyTo3h／renderHourlyRainSection 死碼）｜由 v8.98 升級：天氣分頁升級為 Windy.com 風格「多日連續橫向矩陣預報表」（固定左側欄位名稱＋連續 7 天橫向滑動、日期分組表頭含當日累積雨量與一鍵日期跳轉、完整列出時間／天氣／氣溫色階／降雨 mm 強度條／降雨機率 %／風速＋風向箭頭／陣風／濕度 %，並支援「每小時／每 3 小時累積」即時切換與 Open-Meteo 免費風速風向濕度欄位，舊版快取自動升級為 schema 25）｜由 v8.97 升級：天氣分頁新增 Windy 風格逐時降雨量預報（改為完整保留 7 天×24 小時逐時雨量與未來 24 小時序列、新增「每小時／每 3 小時」切換並於 3 小時模式累加雨量而非丟棄中間時段、新增 mm 強度色條與 5 級色階圖例、每小時明確標示 mm 與累積／尖峰摘要、舊版 3 小時快取自動升級為 24 小時）｜由 v8.96 升級：於強制更新停車場圖資（↻ 或 🔄 更新圖資）無法下載最新 parking.json 時，新增優先回退顯示裝置上已快取之舊版 parking.json（含 TDX）保底機制，避免離線或暫時連線異常時資料空白；完全無靜態快取時才降級改查即時 OSM｜調整停車場重新查詢流程為「優先強制抓取最新靜態 parking.json（含 TDX），取得失敗或無資料時才降級改查即時 OSM」，並修復「🔄 更新圖資」後狀態列遺失「（含 TDX）」標記及失敗時重複下載 parking.json 之問題｜1) 全面強化停車場名稱解析與補全（補齊 name:zh-TW／official_name／alt_name／loc_name／short_name／old_name／brand／operator／ref 等標籤、跳過泛稱「停車場」自動優先選取全名、無名時智慧退回業者／路段／編號組合並標註「未標全名」、Overpass 補查 relation、35m 座標鄰近合併去重保留全名與完整屬性、修復 forceFresh 被靜態 parking.json 攔截之 Bug、強化靜態備用名稱欄位與查費率關鍵字）；2)「全部清空」確認對話框新增「一併清空回收桶」核取選項（預設不勾選，支援 8 秒復原）；3) 將英文路名縣市脈絡對照抽為 EN_TW_CONTEXT_ROAD_STEMS 設定表｜1) 英文路名 jinhua 改依縣市脈絡動態辨識（台中／臺中／Taichung → 進化，其他縣市 → 金華）；2)「全部清空」確認對話框新增預設不勾選之「一併清空已儲存路線」核取選項，並支援 8 秒內連同已儲存路線一併復原；3) 確認手機版三條互動路徑（我的最愛多選地圖全覽、POI 模式切回最愛、加油站導航 data-scheme 冒泡）無事件攔截衝突｜修復「我的最愛」多選後地圖全覽未主動聚焦所選位置（自動關閉遮蔽圖層、清除舊保留視角旗標、強制重算容器尺寸並補做穩定後重縮放，且多選時點頂部地圖頁籤亦會自動帶入所選最愛）、日期分組「⋯」選單新增無資料／無座標禁用狀態與提示文案、補齊加油站導航按鈕 data-scheme 攔截、修正搜尋預覽未隱藏多路線比較圖例、新增 fuelMemCache 24 筆容量上限、修正加油站 Google 備援連結與 normalizeTwHomographs 正規化、清理 EN_TW_ROAD_STEM_MAP 重複鍵／已隱藏殘留欄位與邏輯／CSS 過時註解與重複宣告、統一 wx2 時區為 Asia/Taipei、補充全部清空與 API_TOKEN 共用裝置提示｜日期分組右側精簡為「🗺️ 路線」＋「⋯」浮動選單並嚴格鎖定單行、展開篩選或月曆時自動暫停搜尋列黏性以免遮擋清單、移除與工具列排序鈕重複的 activeSortChip｜篩選抽屜大幅瘦身並將排序與距離改為緊湊下拉選單、專業模式工具列外顯排序徽章並支援一鍵循環切換、搜尋列＋快選條支援長清單捲動黏性置頂（動態避開頂部工具列）、簡易模式開放左側固定「📅 今日」、日期分組改為高密度單行標頭與精簡按鈕｜修復「🎛️ 篩選」因缺 search-card-collapsible 導致排序與進階面板打不開、固定「今日／月曆」於左側不隨分類滑走、分類超過 6 個自動顯示「更多 ▾」快選下拉、簡易版新增一鍵排序按鈕、修正最愛／路線分頁重複顯示全選與誤顯示重設鈕、清除舊版無用 CSS 選擇器｜重構已儲存紀錄篩選為整合式單區工具列（搜尋共用三頁籤、單排橫向快選分類／今日／月曆膠囊、點選式排序與距離面板）、抽出 toMapFavPoint 共用轉換函式、保留原時間移回加上非時間排序提示、移除 2 個殘留 DOM 查詢｜修復我的最愛多選後「看地圖」未統一顯示當前所選地標、備份同步 favListNames、最愛移回已儲存紀錄支援「保留原時間／設為今天」、窄螢幕共編 5 欄地圖來源列改為橫向滑動並清理舊版殘留已隱藏分支｜新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
+<!-- 位置紀錄工作台 v9.03｜更新日期：2026-12-30｜由 v9.02 升級：新增氣象科普數值教學（方案 C：A＋B 雙軌合併）：1) 多日預報卡雨量圖例旁新增「? 數值說明」完整對照表彈窗（雨量與機率／風速陣風與風向／氣溫體感／濕度／UV）；2) 主卡數據格、降雨膠囊與矩陣左側欄名皆可點擊開啟對應分頁，並自動高亮顯示「目前地點當下數值」落在哪一級；3) 風力分頁內建蒲福風級（幾級風）與 m/s 換算對照表＋風向箭頭判讀教學；4) 彈窗頂部內建「簡短實戰／深入科普」雙語氣即時切換並記憶於 localStorage（ntice_wx2_guide_tone_v1），方便比較兩種說明風格並隨時切換｜由 v9.01 升級：全數修復體檢 6 項缺點：1) 清理殘留未用 CSS（.wx2-drawer-title、.wx2-drawer-sub、.wx2-day-tabs/.wx2-day-tab/.wx2-day-md/.wx2-day-wk）；2) 移除已隱藏舊版 DOM #wx2DayTabs 與對應 dead JS（dayTabsEl、syncDayTabsUI）；3) #wx2WindyScroll 新增鍵盤無障礙（tabindex="0"、role="region"、aria-label、:focus-visible 外框與 ArrowLeft/ArrowRight/Home/End 橫向捲動）；4) buildWindyMatrixCols() 3 小時模式風向改用風速加權圓周向量平均（sin/cos），修正跨 0°/360° 誤差；5) 新增 getTaipeiDateHourKey() 對齊台北牆鐘，修復跨午夜或分頁閒置時「現在」欄位偏移並於跨日自動失效快取重新整理；6) 天氣快取升級為精簡 tuple 格式 ntice_wx2_cache_v4（自動清除 v3 舊快取、上限 6 筆、省下約 70% localStorage 空間並於配額滿時自動剔除最舊項目）｜由 v9.00 升級：1) 清理 40+ 個已停用舊版氣象 CSS 選擇器（舊逐時長條、舊未來 7 天卡片、舊標題列與舊頁尾等）大幅瘦身；2) 為 Windy 多日橫向矩陣與 7 天摘要條新增桌機滑鼠按住拖曳橫向滑動（含 >5px 拖曳防誤觸點擊與全域事件即時回收）；3) 焦點主卡新增「收合／展開」極簡切換並記憶偏好於 localStorage（收合時保留單行溫度／降雨摘要列，讓 Windy 多日矩陣接近滿版顯示）｜由 v8.99 升級：全面整合與精簡氣象介面（移除重複的地點大標題與三處重複日期切換列、隱藏重複 #wx2DayTabs 並將 7 天列表＋日期跳轉合併為單一橫向 7 天摘要條、焦點主卡與操作列合一並移除重複雨量格、新增橫向滑動 Windy 矩陣時自動反向高亮對應日期、記憶「每小時／每 3 小時」偏好、將圖例與更新時間收進卡片頁尾，並清理已停用之 bucketHourlyTo3h／renderHourlyRainSection 死碼）｜由 v8.98 升級：天氣分頁升級為 Windy.com 風格「多日連續橫向矩陣預報表」（固定左側欄位名稱＋連續 7 天橫向滑動、日期分組表頭含當日累積雨量與一鍵日期跳轉、完整列出時間／天氣／氣溫色階／降雨 mm 強度條／降雨機率 %／風速＋風向箭頭／陣風／濕度 %，並支援「每小時／每 3 小時累積」即時切換與 Open-Meteo 免費風速風向濕度欄位，舊版快取自動升級為 schema 25）｜由 v8.97 升級：天氣分頁新增 Windy 風格逐時降雨量預報（改為完整保留 7 天×24 小時逐時雨量與未來 24 小時序列、新增「每小時／每 3 小時」切換並於 3 小時模式累加雨量而非丟棄中間時段、新增 mm 強度色條與 5 級色階圖例、每小時明確標示 mm 與累積／尖峰摘要、舊版 3 小時快取自動升級為 24 小時）｜由 v8.96 升級：於強制更新停車場圖資（↻ 或 🔄 更新圖資）無法下載最新 parking.json 時，新增優先回退顯示裝置上已快取之舊版 parking.json（含 TDX）保底機制，避免離線或暫時連線異常時資料空白；完全無靜態快取時才降級改查即時 OSM｜調整停車場重新查詢流程為「優先強制抓取最新靜態 parking.json（含 TDX），取得失敗或無資料時才降級改查即時 OSM」，並修復「🔄 更新圖資」後狀態列遺失「（含 TDX）」標記及失敗時重複下載 parking.json 之問題｜1) 全面強化停車場名稱解析與補全（補齊 name:zh-TW／official_name／alt_name／loc_name／short_name／old_name／brand／operator／ref 等標籤、跳過泛稱「停車場」自動優先選取全名、無名時智慧退回業者／路段／編號組合並標註「未標全名」、Overpass 補查 relation、35m 座標鄰近合併去重保留全名與完整屬性、修復 forceFresh 被靜態 parking.json 攔截之 Bug、強化靜態備用名稱欄位與查費率關鍵字）；2)「全部清空」確認對話框新增「一併清空回收桶」核取選項（預設不勾選，支援 8 秒復原）；3) 將英文路名縣市脈絡對照抽為 EN_TW_CONTEXT_ROAD_STEMS 設定表｜1) 英文路名 jinhua 改依縣市脈絡動態辨識（台中／臺中／Taichung → 進化，其他縣市 → 金華）；2)「全部清空」確認對話框新增預設不勾選之「一併清空已儲存路線」核取選項，並支援 8 秒內連同已儲存路線一併復原；3) 確認手機版三條互動路徑（我的最愛多選地圖全覽、POI 模式切回最愛、加油站導航 data-scheme 冒泡）無事件攔截衝突｜修復「我的最愛」多選後地圖全覽未主動聚焦所選位置（自動關閉遮蔽圖層、清除舊保留視角旗標、強制重算容器尺寸並補做穩定後重縮放，且多選時點頂部地圖頁籤亦會自動帶入所選最愛）、日期分組「⋯」選單新增無資料／無座標禁用狀態與提示文案、補齊加油站導航按鈕 data-scheme 攔截、修正搜尋預覽未隱藏多路線比較圖例、新增 fuelMemCache 24 筆容量上限、修正加油站 Google 備援連結與 normalizeTwHomographs 正規化、清理 EN_TW_ROAD_STEM_MAP 重複鍵／已隱藏殘留欄位與邏輯／CSS 過時註解與重複宣告、統一 wx2 時區為 Asia/Taipei、補充全部清空與 API_TOKEN 共用裝置提示｜日期分組右側精簡為「🗺️ 路線」＋「⋯」浮動選單並嚴格鎖定單行、展開篩選或月曆時自動暫停搜尋列黏性以免遮擋清單、移除與工具列排序鈕重複的 activeSortChip｜篩選抽屜大幅瘦身並將排序與距離改為緊湊下拉選單、專業模式工具列外顯排序徽章並支援一鍵循環切換、搜尋列＋快選條支援長清單捲動黏性置頂（動態避開頂部工具列）、簡易模式開放左側固定「📅 今日」、日期分組改為高密度單行標頭與精簡按鈕｜修復「🎛️ 篩選」因缺 search-card-collapsible 導致排序與進階面板打不開、固定「今日／月曆」於左側不隨分類滑走、分類超過 6 個自動顯示「更多 ▾」快選下拉、簡易版新增一鍵排序按鈕、修正最愛／路線分頁重複顯示全選與誤顯示重設鈕、清除舊版無用 CSS 選擇器｜重構已儲存紀錄篩選為整合式單區工具列（搜尋共用三頁籤、單排橫向快選分類／今日／月曆膠囊、點選式排序與距離面板）、抽出 toMapFavPoint 共用轉換函式、保留原時間移回加上非時間排序提示、移除 2 個殘留 DOM 查詢｜修復我的最愛多選後「看地圖」未統一顯示當前所選地標、備份同步 favListNames、最愛移回已儲存紀錄支援「保留原時間／設為今天」、窄螢幕共編 5 欄地圖來源列改為橫向滑動並清理舊版殘留已隱藏分支｜新增免金鑰「🅿️ 找停車場」功能（與附近公廁互斥切換，保留既有地圖優先／全幅滿版／全螢幕沉浸／中心十字準星體驗）：1) 串接 OpenStreetMap Overpass API（雙鏡像自動備援 overpass-api.de → overpass.private.coffee，10 分鐘記憶體區域快取），支援 500m／1.5km／3km 搜尋半徑切換；2) 支援「全部／公開／免費」篩選、關鍵字搜尋、車位數／收費／業者／營業時間徽章與雙向圖釘↔清單聯動；3) 內建浮動「🎯 搜此區停車場」、全螢幕迷你篩選條與一鍵「🗺️ Google 搜停車場」備援；4) 統一納入 data-scheme 導航攔截與完整切背景／離頁中止請求清理 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>位置紀錄工作台 v9.02</title>
+  <title>位置紀錄工作台 v9.03</title>
   <meta name="description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
-  <meta property="og:title" content="位置紀錄工作台 v9.02" />
+  <meta property="og:title" content="位置紀錄工作台 v9.03" />
   <meta property="og:description" content="純單頁式位置紀錄、門牌地址查詢與行程導航工作台" />
   <meta name="theme-color" id="metaThemeColor" content="#1d4ed8">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231d4ed8'/><path d='M32 10c-9.9 0-18 7.8-18 17.5 0 12.6 18 26.5 18 26.5s18-13.9 18-26.5C50 17.8 41.9 10 32 10z' fill='%23ffffff'/><circle cx='32' cy='27' r='6.5' fill='%23ef4444'/></svg>">
@@ -3563,6 +3563,58 @@
   .wx2-drag-scroll { cursor: grab; }
   .wx2-drag-scroll.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
   .wx2-drag-scroll.is-dragging * { cursor: grabbing !important; }
+  /* v9.03：氣象科普教學（? 數值說明＋可點擊主卡／左欄＋雙語氣切換彈窗） */
+  .wx2-legend-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+  .wx2-legend-row .wx2-rain-legend { margin-top: 0; }
+  .wx2-guide-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #1e40af; font: inherit; font-size: 0.65rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; cursor: pointer; white-space: nowrap; line-height: 1.35; }
+  .wx2-guide-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+  html.ui-simple .wx2-guide-btn { color: #15803d; }
+  html.ui-simple .wx2-guide-btn:hover { background: #f0fdf4; border-color: #86efac; }
+  .wx2-stat.is-guide-tap { cursor: pointer; transition: border-color 0.12s ease, background-color 0.12s ease; }
+  .wx2-stat.is-guide-tap:hover { border-color: #93c5fd; background: #f0f9ff; }
+  .wx2-stat.is-guide-tap:focus-visible { outline: 2px solid var(--focus-ring, #1d4ed8); outline-offset: -1px; }
+  html.ui-simple .wx2-stat.is-guide-tap:hover { border-color: #86efac; background: #f0fdf4; }
+  .wx2-hero-rain-pill.is-guide-tap { cursor: pointer; }
+  .wx2-hero-rain-pill.is-guide-tap:hover { filter: brightness(0.96); }
+  .wx2-windy-table th.wx2-w-sticky.is-guide-tap { cursor: pointer; text-decoration: underline dotted rgba(100, 116, 139, 0.55); text-underline-offset: 2px; }
+  .wx2-windy-table th.wx2-w-sticky.is-guide-tap:hover { background: #e2e8f0; color: #0f172a; }
+  .wx2-windy-table th.wx2-w-sticky.is-guide-tap:focus-visible { outline: 2px solid var(--focus-ring, #1d4ed8); outline-offset: -2px; }
+  .wx2-guide-modal { max-width: 480px; width: calc(100vw - 24px); max-height: 86vh; display: flex; flex-direction: column; }
+  .wx2-guide-controls { display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; }
+  .wx2-guide-tone-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .wx2-guide-tone-lbl { font-size: 0.72rem; font-weight: 800; color: #475569; }
+  .wx2-guide-tone-seg { display: inline-flex; background: #eef2f6; border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px; gap: 2px; }
+  .wx2-guide-tone-btn { border: 0; background: transparent; color: #475569; font: inherit; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .wx2-guide-tone-btn.is-active { background: #1d4ed8; color: #ffffff; }
+  html.ui-simple .wx2-guide-tone-btn.is-active { background: #15803d; }
+  .wx2-guide-tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .wx2-guide-tabs::-webkit-scrollbar { display: none; }
+  .wx2-guide-tab { flex: 0 0 auto; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font: inherit; font-size: 0.74rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .wx2-guide-tab.is-active { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
+  html.ui-simple .wx2-guide-tab.is-active { background: #dcfce7; border-color: #16a34a; color: #166534; }
+  .wx2-guide-body { overflow-y: auto; flex: 1 1 auto; padding-right: 2px; font-variant-numeric: tabular-nums; }
+  .wx2-guide-now { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 10px; padding: 8px 10px; margin-bottom: 9px; font-size: 0.76rem; color: #1e3a8a; line-height: 1.45; }
+  html.ui-simple .wx2-guide-now { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  .wx2-guide-now-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 900; margin-bottom: 2px; flex-wrap: wrap; }
+  .wx2-guide-now-badge { background: rgba(255, 255, 255, 0.85); border: 1px solid currentColor; border-radius: 999px; padding: 1px 7px; font-size: 0.68rem; font-weight: 800; }
+  .wx2-guide-sec-title { font-size: 0.74rem; font-weight: 900; color: #0f172a; margin: 9px 0 5px; display: flex; align-items: center; gap: 5px; }
+  .wx2-guide-list { display: flex; flex-direction: column; gap: 4px; }
+  .wx2-guide-item { display: flex; align-items: flex-start; gap: 7px; border: 1px solid #e2e8f0; background: #ffffff; border-radius: 8px; padding: 6px 8px; font-size: 0.73rem; line-height: 1.42; color: #334155; }
+  .wx2-guide-item.is-cur { border-color: #2563eb; background: #eff6ff; box-shadow: inset 3px 0 0 #2563eb; }
+  html.ui-simple .wx2-guide-item.is-cur { border-color: #16a34a; background: #f0fdf4; box-shadow: inset 3px 0 0 #16a34a; }
+  .wx2-guide-swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(15, 23, 42, 0.14); flex-shrink: 0; margin-top: 3px; }
+  .wx2-guide-item-main { flex: 1 1 auto; min-width: 0; }
+  .wx2-guide-item-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 800; color: #0f172a; font-size: 0.74rem; }
+  .wx2-guide-cur-pill { font-size: 0.62rem; font-weight: 800; background: #1d4ed8; color: #ffffff; border-radius: 999px; padding: 0 6px; }
+  html.ui-simple .wx2-guide-cur-pill { background: #15803d; }
+  .wx2-guide-item-desc { color: #334155; margin-top: 2px; font-weight: 500; }
+  .wx2-guide-note { margin-top: 8px; padding: 7px 9px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 0.72rem; line-height: 1.48; color: #475569; }
+  .wx2-guide-table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 0.7rem; }
+  .wx2-guide-table th, .wx2-guide-table td { border: 1px solid #e2e8f0; padding: 4px 5px; text-align: left; vertical-align: top; }
+  .wx2-guide-table th { background: #f1f5f9; color: #0f172a; font-weight: 800; white-space: nowrap; }
+  .wx2-guide-table tr.is-cur td { background: #eff6ff; font-weight: 700; color: #1e3a8a; }
+  html.ui-simple .wx2-guide-table tr.is-cur td { background: #f0fdf4; color: #166534; }
+  .wx2-guide-arrow-demo { display: inline-flex; align-items: center; gap: 4px; background: #f0fdfa; border: 1px solid #99f6e4; color: #0f766e; border-radius: 6px; padding: 1px 6px; font-weight: 800; font-size: 0.72rem; }
   .wx2-cwa-link {
     color: var(--primary, #1d4ed8);
     font-weight: 700;
@@ -4493,7 +4545,7 @@
 <body>
 <div class="container">
   <div class="top-bar">
-    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v9.02</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
+    <h1><span id="appBrandIcon" aria-hidden="true">📍</span> <span id="appBrandTitle">位置工作台</span> <span id="appVersionBadge" class="ver-badge">v9.03</span> <span id="totalBadge" class="count-badge" tabindex="0" role="button" aria-label="查看全部已儲存紀錄" style="cursor:pointer;" title="點此查看全部已儲存紀錄">0 筆</span></h1>
     <div class="top-actions">
       <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="切換深淺色外觀" title="外觀模式：跟隨系統（點此切換）">🌓</button>
       <div id="versionSwitchGroup" class="version-switch-group" role="group" aria-label="介面版本切換">
@@ -6429,7 +6481,7 @@
   const ONBOARDING_DONE_KEY = 'ntice_onboarding_done_v1';
   // 版號常數：同步套用於畫面、標題與備份檔名（v7.16／v7.87／v8.05）
   // v8.23：同步更新版號常數
-  const APP_VERSION = 'v9.02'; // v9.02：全修氣象模組 6 項體檢缺點（清理殘留 CSS/DOM、鍵盤無障礙、3h 向量風向、跨午夜牆鐘對齊、精簡 v4 快取）
+  const APP_VERSION = 'v9.03'; // v9.03：新增氣象數值科普教學（點數值高亮當前等級＋蒲福風級 m/s 對照＋簡短實戰/深入科普雙語氣即時切換）
   const IDB_DIRTY_SYNC_KEY = 'ntice_idb_dirty_v1';
   const STORAGE_KEY = 'saved_locations_v2';
   const SETTINGS_KEY = 'ntice_settings_v1';
@@ -40167,6 +40219,35 @@ ${incomingApiUrl}
     </div>
   </div>
 </div>
+<div id="wx2GuideModal" class="wx2-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wx2GuideTitle">
+  <div class="wx2-modal wx2-guide-modal">
+    <div class="wx2-modal-head" style="margin-bottom:6px;">
+      <h2 id="wx2GuideTitle" class="wx2-modal-title">📘 天氣數值怎麼看</h2>
+      <button type="button" id="wx2GuideCloseBtn" class="wx2-btn" aria-label="關閉">✕</button>
+    </div>
+    <div class="wx2-guide-controls">
+      <div class="wx2-guide-tone-row">
+        <span class="wx2-guide-tone-lbl">說明風格（可即時比較）：</span>
+        <div class="wx2-guide-tone-seg" role="group" aria-label="切換科普說明風格">
+          <button type="button" class="wx2-guide-tone-btn is-active" data-wx2-guide-tone="brief" aria-pressed="true">簡短實戰</button>
+          <button type="button" class="wx2-guide-tone-btn" data-wx2-guide-tone="deep" aria-pressed="false">深入科普</button>
+        </div>
+      </div>
+      <div id="wx2GuideTabs" class="wx2-guide-tabs" role="tablist" aria-label="天氣指標分類">
+        <button type="button" class="wx2-guide-tab is-active" data-wx2-guide-tab="rain" role="tab" aria-selected="true">🌧️ 雨量</button>
+        <button type="button" class="wx2-guide-tab" data-wx2-guide-tab="wind" role="tab" aria-selected="false">💨 風力</button>
+        <button type="button" class="wx2-guide-tab" data-wx2-guide-tab="temp" role="tab" aria-selected="false">🌡️ 氣溫</button>
+        <button type="button" class="wx2-guide-tab" data-wx2-guide-tab="rh" role="tab" aria-selected="false">💧 濕度</button>
+        <button type="button" class="wx2-guide-tab" data-wx2-guide-tab="uv" role="tab" aria-selected="false">☀️ UV</button>
+      </div>
+    </div>
+    <div id="wx2GuideBody" class="wx2-guide-body"></div>
+    <div class="wx2-modal-foot" style="justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+      <span style="font-size:0.66rem;color:#64748b;font-weight:600;">💡 點主卡數據或表格左欄也能直接開啟</span>
+      <button type="button" id="wx2GuideDoneBtn" class="wx2-btn">關閉</button>
+    </div>
+  </div>
+</div>
 <div id="wx2Toast" class="wx2-toast" role="status" aria-live="polite">
   <span id="wx2ToastMsg"></span>
   <button type="button" id="wx2ToastAct" class="wx2-toast-act" style="display:none;">前往查看</button>
@@ -40252,6 +40333,11 @@ ${incomingApiUrl}
     const replaceList = document.getElementById('wx2ReplaceList');
     const replaceCloseBtn = document.getElementById('wx2ReplaceCloseBtn');
     const replaceCancelBtn = document.getElementById('wx2ReplaceCancelBtn');
+    const guideModal = document.getElementById('wx2GuideModal');
+    const guideCloseBtn = document.getElementById('wx2GuideCloseBtn');
+    const guideDoneBtn = document.getElementById('wx2GuideDoneBtn');
+    const guideTabsEl = document.getElementById('wx2GuideTabs');
+    const guideBodyEl = document.getElementById('wx2GuideBody');
     const toastEl = document.getElementById('wx2Toast');
     const toastMsgEl = document.getElementById('wx2ToastMsg');
     const toastActEl = document.getElementById('wx2ToastAct');
@@ -40280,6 +40366,16 @@ ${incomingApiUrl}
       try { localStorage.setItem(HERO_COLLAPSE_KEY, v ? '1' : '0'); } catch (e) {}
     }
     let wx2HeroCollapsed = loadHeroCollapsed(); // v9.01：記憶焦點主卡收合狀態
+    const GUIDE_TONE_KEY = 'ntice_wx2_guide_tone_v1';
+    function loadGuideTone() {
+      try { return localStorage.getItem(GUIDE_TONE_KEY) === 'deep' ? 'deep' : 'brief'; } catch (e) { return 'brief'; }
+    }
+    function saveGuideTone(v) {
+      try { localStorage.setItem(GUIDE_TONE_KEY, v === 'deep' ? 'deep' : 'brief'); } catch (e) {}
+    }
+    let wx2GuideTone = loadGuideTone(); // v9.03：簡短實戰(brief) / 深入科普(deep)
+    let wx2GuideTab = 'rain';
+    let wx2GuideFocus = '';
     let wx2WindyScrollRaf = 0;
     let wx2LastInViewDate = '';
     let activeDrawerSlot = -1;
@@ -41054,7 +41150,7 @@ ${incomingApiUrl}
       out += '</tr>';
 
       // 第 4 列：氣溫（Windy 風格溫度色階）
-      out += '<tr class="wx2-w-row-temp"><th class="wx2-w-sticky">氣溫<br>°C</th>';
+      out += '<tr class="wx2-w-row-temp"><th class="wx2-w-sticky is-guide-tap" tabindex="0" role="button" data-wx2-guide="temp" title="點看氣溫與體感說明">氣溫<br>°C</th>';
       for (let i = 0; i < cols.length; i++) {
         const c = cols[i];
         const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
@@ -41063,7 +41159,7 @@ ${incomingApiUrl}
       out += '</tr>';
 
       // 第 5 列：降雨量 mm（垂直雨量條＋5 級強度色階＋每格數值）
-      out += '<tr class="wx2-w-row-rain"><th class="wx2-w-sticky">降雨<br>mm</th>';
+      out += '<tr class="wx2-w-row-rain"><th class="wx2-w-sticky is-guide-tap" tabindex="0" role="button" data-wx2-guide="rain" data-wx2-guide-focus="mm" title="點看雨量色階說明">降雨<br>mm</th>';
       for (let i = 0; i < cols.length; i++) {
         const c = cols[i];
         const mm = Math.max(0, Number(c.precip) || 0);
@@ -41078,7 +41174,7 @@ ${incomingApiUrl}
       out += '</tr>';
 
       // 第 6 列：降雨機率 %
-      out += '<tr class="wx2-w-row-pop"><th class="wx2-w-sticky">機率<br>%</th>';
+      out += '<tr class="wx2-w-row-pop"><th class="wx2-w-sticky is-guide-tap" tabindex="0" role="button" data-wx2-guide="rain" data-wx2-guide-focus="pop" title="點看降雨機率說明">機率<br>%</th>';
       for (let i = 0; i < cols.length; i++) {
         const c = cols[i];
         const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
@@ -41088,7 +41184,7 @@ ${incomingApiUrl}
 
       // 第 7 列：風速 + 風向箭頭
       if (hasWindRow) {
-        out += '<tr class="wx2-w-row-wind"><th class="wx2-w-sticky">風速<br>km/h</th>';
+        out += '<tr class="wx2-w-row-wind"><th class="wx2-w-sticky is-guide-tap" tabindex="0" role="button" data-wx2-guide="wind" data-wx2-guide-focus="wind" title="點看風速、風級與箭頭說明">風速<br>km/h</th>';
         for (let i = 0; i < cols.length; i++) {
           const c = cols[i];
           const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
@@ -41102,7 +41198,7 @@ ${incomingApiUrl}
 
       // 第 8 列：陣風 km/h
       if (hasGustRow) {
-        out += '<tr class="wx2-w-row-gust"><th class="wx2-w-sticky">陣風<br>km/h</th>';
+        out += '<tr class="wx2-w-row-gust"><th class="wx2-w-sticky is-guide-tap" tabindex="0" role="button" data-wx2-guide="wind" data-wx2-guide-focus="gust" title="點看陣風與騎車安全說明">陣風<br>km/h</th>';
         for (let i = 0; i < cols.length; i++) {
           const c = cols[i];
           const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
@@ -41114,7 +41210,7 @@ ${incomingApiUrl}
 
       // 第 9 列：濕度 %
       if (hasRhRow) {
-        out += '<tr class="wx2-w-row-rh"><th class="wx2-w-sticky">濕度<br>%</th>';
+        out += '<tr class="wx2-w-row-rh"><th class="wx2-w-sticky is-guide-tap" tabindex="0" role="button" data-wx2-guide="rh" title="點看濕度與體感說明">濕度<br>%</th>';
         for (let i = 0; i < cols.length; i++) {
           const c = cols[i];
           const isDayStart = i > 0 && c.dKey !== cols[i - 1].dKey;
@@ -41126,6 +41222,7 @@ ${incomingApiUrl}
 
       out += '</tbody></table></div>';
       out +=
+        '<div class="wx2-legend-row">' +
         '<div class="wx2-rain-legend" aria-label="每小時雨量色階">' +
         '<span>雨勢(mm/時)：</span>' +
         '<span class="wx2-rain-legend-item"><span class="wx2-rain-swatch" style="background:#7dd3fc;"></span>&lt;1</span>' +
@@ -41133,6 +41230,8 @@ ${incomingApiUrl}
         '<span class="wx2-rain-legend-item"><span class="wx2-rain-swatch" style="background:#2563eb;"></span>3-7</span>' +
         '<span class="wx2-rain-legend-item"><span class="wx2-rain-swatch" style="background:#7c3aed;"></span>7-15</span>' +
         '<span class="wx2-rain-legend-item"><span class="wx2-rain-swatch" style="background:#db2777;"></span>≥15</span>' +
+        '</div>' +
+        '<button type="button" class="wx2-guide-btn" data-wx2-guide="rain" aria-label="開啟天氣數值科普說明">? 數值說明</button>' +
         '</div>' +
         '<div class="wx2-windy-card-foot">' +
         '<span>' + esc(footLeftTxt || 'Open-Meteo 即時預報') + '</span>' +
@@ -41838,13 +41937,13 @@ ${incomingApiUrl}
             '<div class="wx2-hero-temp is-range">' + focusDay.tMin + '° / ' + focusDay.tMax + '°C</div>' +
             '<div class="wx2-hero-desc">' + esc(fInfo.text) + '</div>' +
             '</div></div>' +
-            '<div class="' + fRainCls + '">☔ ' + focusDay.pop + '% · ' + fmtMm(focusDay.precipSum) + 'mm</div>' +
+            '<button type="button" class="' + fRainCls + ' is-guide-tap" data-wx2-guide="rain" data-wx2-guide-focus="pop" style="border:0;font-family:inherit;" title="點看降雨與機率說明">☔ ' + focusDay.pop + '% · ' + fmtMm(focusDay.precipSum) + 'mm</button>' +
             '</div>' +
             '<div class="wx2-tip">💡 ' + esc(buildDayTip(focusDay)) + '</div>' +
             '<div class="wx2-hero-stats-row is-cols-3">' +
-            '<div class="wx2-stat"><div class="wx2-stat-lbl">🌧️ 累積雨量</div><div class="wx2-stat-val">' + fmtMm(focusDay.precipSum) + ' mm</div></div>' +
-            '<div class="wx2-stat"><div class="wx2-stat-lbl">💨 最大陣風</div><div class="wx2-stat-val">' + (Number(focusDay.gustMax) || 0) + ' km/h</div></div>' +
-            '<div class="wx2-stat"><div class="wx2-stat-lbl">☀️ 最高UV</div><div class="wx2-stat-val">' + (Number(focusDay.uvMax) || 0) + ' (' + uvLevel(focusDay.uvMax) + ')</div></div>' +
+            '<div class="wx2-stat is-guide-tap" role="button" tabindex="0" data-wx2-guide="rain" data-wx2-guide-focus="mm" title="點看雨量強度說明"><div class="wx2-stat-lbl">🌧️ 累積雨量</div><div class="wx2-stat-val">' + fmtMm(focusDay.precipSum) + ' mm</div></div>' +
+            '<div class="wx2-stat is-guide-tap" role="button" tabindex="0" data-wx2-guide="wind" data-wx2-guide-focus="gust" title="點看陣風與蒲福風級說明"><div class="wx2-stat-lbl">💨 最大陣風</div><div class="wx2-stat-val">' + (Number(focusDay.gustMax) || 0) + ' km/h</div></div>' +
+            '<div class="wx2-stat is-guide-tap" role="button" tabindex="0" data-wx2-guide="uv" title="點看 UV 紫外線說明"><div class="wx2-stat-lbl">☀️ 最高UV</div><div class="wx2-stat-val">' + (Number(focusDay.uvMax) || 0) + ' (' + uvLevel(focusDay.uvMax) + ')</div></div>' +
             '</div></div>';
         } else {
           const curInfo = wmoInfo(d.code, d.isDay);
@@ -41864,14 +41963,14 @@ ${incomingApiUrl}
             '<div class="wx2-hero-temp">' + d.temp + '°C</div>' +
             '<div class="wx2-hero-desc">' + esc(curInfo.text) + '</div>' +
             '</div></div>' +
-            '<div class="' + curRainCls + '">' + rainPillTxt + '</div>' +
+            '<button type="button" class="' + curRainCls + ' is-guide-tap" data-wx2-guide="rain" data-wx2-guide-focus="mm" style="border:0;font-family:inherit;" title="點看降雨量與機率說明">' + rainPillTxt + '</button>' +
             '</div>' +
             '<div class="wx2-tip">💡 ' + esc(buildSmartTip(d)) + '</div>' +
             '<div class="wx2-hero-stats-row">' +
-            '<div class="wx2-stat"><div class="wx2-stat-lbl">🌡️ 體感</div><div class="wx2-stat-val">' + d.feelsLike + '°C</div></div>' +
-            '<div class="wx2-stat"><div class="wx2-stat-lbl">💧 濕度</div><div class="wx2-stat-val">' + d.humidity + '%</div></div>' +
-            '<div class="wx2-stat"><div class="wx2-stat-lbl">💨 風速</div><div class="wx2-stat-val">' + windText + '</div></div>' +
-            '<div class="wx2-stat"><div class="wx2-stat-lbl">☀️ UV</div><div class="wx2-stat-val">' + d.uv + ' ' + uvLevel(d.uv) + '</div></div>' +
+            '<div class="wx2-stat is-guide-tap" role="button" tabindex="0" data-wx2-guide="temp" title="點看氣溫與體感說明"><div class="wx2-stat-lbl">🌡️ 體感</div><div class="wx2-stat-val">' + d.feelsLike + '°C</div></div>' +
+            '<div class="wx2-stat is-guide-tap" role="button" tabindex="0" data-wx2-guide="rh" title="點看濕度與舒適度說明"><div class="wx2-stat-lbl">💧 濕度</div><div class="wx2-stat-val">' + d.humidity + '%</div></div>' +
+            '<div class="wx2-stat is-guide-tap" role="button" tabindex="0" data-wx2-guide="wind" data-wx2-guide-focus="wind" title="點看風速、陣風與風級說明"><div class="wx2-stat-lbl">💨 風速</div><div class="wx2-stat-val">' + windText + '</div></div>' +
+            '<div class="wx2-stat is-guide-tap" role="button" tabindex="0" data-wx2-guide="uv" title="點看 UV 紫外線說明"><div class="wx2-stat-lbl">☀️ UV</div><div class="wx2-stat-val">' + d.uv + ' ' + uvLevel(d.uv) + '</div></div>' +
             '<div class="wx2-stat"><div class="wx2-stat-lbl">🌅 日出落</div><div class="wx2-stat-val">' + esc(d.sunrise) + '/' + esc(d.sunset) + '</div></div>' +
             '</div></div>';
         }
@@ -42040,6 +42139,313 @@ ${incomingApiUrl}
       performClearSingleSlot(idx);
     }
 
+    // v9.03：氣象科普資料表（100% 對齊現有色階門檻，並內建「簡短實戰 / 深入科普」雙語氣＋蒲福風級 m/s 對照）
+    const WX2_BEAUFORT = [
+      { lvl: '0–1 級', name: '無風／軟風', kmh: '< 6', ms: '< 1.6', min: 0, max: 5.9, feel: '煙柱直上或微偏，幾乎無風感。' },
+      { lvl: '2 級', name: '輕風', kmh: '6–11', ms: '1.6–3.3', min: 6, max: 11.9, feel: '臉頰感覺微涼，樹葉輕響。' },
+      { lvl: '3 級', name: '微風', kmh: '12–19', ms: '3.4–5.4', min: 12, max: 19.9, feel: '樹葉與小枝不停晃動，旗幟飄展。' },
+      { lvl: '4 級', name: '和風', kmh: '20–28', ms: '5.5–7.9', min: 20, max: 28.9, feel: '頭髮飛散、紙張被吹起，騎車有輕風感。' },
+      { lvl: '5 級', name: '清風', kmh: '29–38', ms: '8.0–10.7', min: 29, max: 38.9, feel: '小樹搖晃、撐傘吃力，迎風騎車有阻力。' },
+      { lvl: '6 級', name: '強風', kmh: '39–49', ms: '10.8–13.8', min: 39, max: 49.9, feel: '大樹枝晃動、撐傘困難，側風會推偏機車。' },
+      { lvl: '7 級', name: '疾風', kmh: '50–61', ms: '13.9–17.1', min: 50, max: 61.9, feel: '步行略感吃力、雨傘易開花，海邊風浪明顯。' },
+      { lvl: '≥8 級', name: '大風以上', kmh: '≥ 62', ms: '≥ 17.2', min: 62, max: 999, feel: '小樹枝可能折斷，戶外騎行與高架路段危險度高。' }
+    ];
+
+    function beaufortOfKmh(kmh) {
+      const v = Math.max(0, Number(kmh) || 0);
+      for (let i = 0; i < WX2_BEAUFORT.length; i++) {
+        if (v <= WX2_BEAUFORT[i].max) return WX2_BEAUFORT[i];
+      }
+      return WX2_BEAUFORT[WX2_BEAUFORT.length - 1];
+    }
+
+    function kmhToMs(kmh) {
+      return ((Math.max(0, Number(kmh) || 0)) / 3.6).toFixed(1);
+    }
+
+    const WX2_GUIDE_DATA = {
+      rain: {
+        mm: [
+          { range: '< 1 mm/時', label: '毛毛雨／飄雨', color: '#7dd3fc', match: v => v >= 0 && v < 1,
+            brief: '地面微濕、飄細雨，短距離可撐傘或穿防水薄外套。',
+            deep: '單位時間降水量極少，通常來自層雲或零星水氣凝結；柏油路多半只有局部反光，但若連續下好幾小時仍可能累積濕滑。' },
+          { range: '1–3 mm/時', label: '小雨', color: '#38bdf8', match: v => v >= 1 && v < 3,
+            brief: '雨滴清楚、路面全濕，騎車建議穿雨衣並保持煞車距離。',
+            deep: '每平方公尺 1 小時積水深度約 1～3 毫米；能明顯聽到雨聲，地面標線與人孔蓋摩擦力開始下降，雙輪通勤需留意打滑。' },
+          { range: '3–7 mm/時', label: '中雨', color: '#2563eb', match: v => v >= 3 && v < 7,
+            brief: '雨勢穩定偏明顯，低窪路面易出現小水窪、褲腳容易濕。',
+            deep: '水氣供應充沛且有抬升對流，雨滴密集度高；行車雨刷需切換中速以上，安全帽鏡片容易起霧並影響夜間反光判斷。' },
+          { range: '7–15 mm/時', label: '大雨', color: '#7c3aed', match: v => v >= 7 && v < 15,
+            brief: '雨勢大、斜雨容易潑濕全身，建議減少騎車外出。',
+            deep: '若連續數小時維持此強度，即容易達到氣象署「大雨」標準（24 小時 ≥80 mm 或時雨量 ≥40 mm 之潛勢）；排水口落葉處可能開始冒水。' },
+          { range: '≥ 15 mm/時', label: '強降雨／豪雨級', color: '#db2777', match: v => v >= 15,
+            brief: '視線差、易瞬間積淹水，外出務必留意安全與雷擊。',
+            deep: '多為旺盛對流胞、鋒面或颱風外圍環流所致；短時間內排水系統來不及宣洩，地下道、河堤便道與山區邊坡需高度警覺。' }
+        ],
+        pop: [
+          { range: '0–24%', label: '不太會下', color: '#f1f5f9', match: v => v < 25,
+            brief: '大多數時段維持乾爽，通常不必帶傘。',
+            deep: '模式對該區域與時段模擬出降水訊號很低，僅偶有地形局部零星飄雨的可能。' },
+          { range: '25–49%', label: '局部短暫雨', color: '#bae6fd', match: v => v >= 25 && v < 50,
+            brief: '可能突然下一下又停，折傘放包包最保險。',
+            deep: '代表約有 3～4 成機率出現可測得降雨（通常 ≥0.1–0.2 mm）；常發生在午後對流或東北季風迎風面交界處，隔壁區下雨、你這區沒下也很正常。' },
+          { range: '50–79%', label: '很有可能下雨', color: '#60a5fa', match: v => v >= 50 && v < 80,
+            brief: '出門直接帶傘或雨衣，曬衣建議改室內。',
+            deep: '降水條件已經成熟，即使當下沒下雨，數小時內也可能出現波段性降雨；記得同時看「mm 數值」判斷會是細雨還是大雨。' },
+          { range: '≥ 80%', label: '幾乎確定有雨', color: '#2563eb', match: v => v >= 80,
+            brief: '下雨機率極高，行程預留防水裝備與交通時間。',
+            deep: '多數數值預報成員都給出降水訊號；但仍需搭配每小時降雨量判斷強弱，因為「機率 90% 但只有 0.3 mm」可能只是整天斷續飄細雨。' }
+        ],
+        noteBrief: '常見誤區：降雨機率 80% ≠ 雨很大！它只代表「有多容易下雨」，要看雨勢大小請看 mm 數值。切換「每 3 小時」時，mm 是 3 小時加總，顏色會先除以 3 換算成等值強度。',
+        noteDeep: '技術原理：台灣氣象預報的「降雨機率（PoP）」是指該預報時段與地區出現 ≥0.1～0.2 mm 可測得雨量的發生機率，並不包含雨量強度或持續時間。若本工具切為「每 3 小時」模式，例如顯示 9 mm/3時，系統會先除以 3（等值 3 mm/時）再套用藍紫色階，避免與 1 小時雨量視覺混淆。'
+      },
+      wind: {
+        sustained: [
+          { range: '< 12 km/h', label: '靜風／輕風（0–2 級）', color: '#ffffff', match: v => v < 12,
+            brief: '體感溫和舒服，樹葉偶爾輕輕搖動。',
+            deep: '換算約 <3.3 m/s；空氣對流較弱，夏天搭配高濕度時容易覺得悶，冬天則比較不會有刺骨風寒效應。' },
+          { range: '12–21 km/h', label: '微風／和風（3 級上下）', color: '#ecfeff', match: v => v >= 12 && v < 22,
+            brief: '吹起來涼爽有感，旗幟展開、頭髮略飄。',
+            deep: '換算約 3.4–6.0 m/s；能有效帶走體表多餘水氣與熱量，但秋冬氣溫低於 16°C 時會讓體感溫度再掉 1～2°C。' },
+          { range: '22–34 km/h', label: '偏強風（4–5 級）', color: '#fef3c7', match: v => v >= 22 && v < 35,
+            brief: '撐傘開始吃力，迎風騎車有明顯風阻。',
+            deep: '換算約 6.1–9.6 m/s；在空曠路口、河濱或高樓狹管效應處，實際感受到的風速往往會比氣象模型再強一級。' },
+          { range: '≥ 35 km/h', label: '強風以上（≥5–6 級）', color: '#fed7aa', match: v => v >= 35,
+            brief: '騎車務必放慢雙手握穩，陽台小物建議先收。',
+            deep: '換算約 ≥9.7 m/s；此級距已接近海上／陸上強風特報邊緣，台灣秋冬東北季風期常見於苗栗、新竹沿海與恆春半島。' }
+        ],
+        gust: [
+          { range: '< 25 km/h', label: '平穩', color: '#ffffff', match: v => v < 25,
+            brief: '偶有微風，騎車與撐傘不太受影響。',
+            deep: '陣風與平均風差值小，代表近地面亂流較弱，戶外活動與露營搭帳都相當穩定。' },
+          { range: '25–34 km/h', label: '間歇陣風', color: '#fef3c7', match: v => v >= 25 && v < 35,
+            brief: '偶爾突然一陣強風，高架或橋上略微晃動。',
+            deep: '換算約 6.9–9.6 m/s；通常只在數秒內瞬間衝高，雖然不會吹倒東西，但突然遇上會讓撐傘或載貨機車分心。' },
+          { range: '35–49 km/h', label: '明顯側風（約 6 級）', color: '#fed7aa', match: v => v >= 35 && v < 50,
+            brief: '騎車容易被「推一把」，過路口減速並抓緊龍頭。',
+            deep: '換算約 9.7–13.8 m/s；當車身從建築物遮蔽處衝進風口時會突然承受橫向側壓力，機車、高頂箱型車與空車貨卡都需特別注意。' },
+          { range: '≥ 50 km/h', label: '強陣風（≥7 級）', color: '#fecaca', match: v => v >= 50,
+            brief: '雨傘極易開花，避開路樹招牌，騎車風險高。',
+            deep: '換算約 ≥13.9 m/s；已達 7 級「疾風」門檻，若達 62 km/h（8 級）以上則屬強勁陣風，強風作用下移動物與臨時棚架風險顯著上升。' }
+        ],
+        noteBrief: '平均風速＝持續吹的風；陣風＝突然「轟」一下衝到最強的那幾秒（騎車突然歪掉通常是陣風）。箭頭方向與 Windy 相同，指向「風吹往哪裡」。',
+        noteDeep: '風向判讀常混淆：新聞說「吹東北風」，是指風從東北方來、往西南方吹；本表箭頭採用與 Windy 相同的「去向向量」，所以看到朝左下（↙）的箭頭就是東北風！單位換算公式：km/h ÷ 3.6 = m/s（例如 36 km/h = 10 m/s ≈ 5 級清風）。'
+      },
+      temp: {
+        items: [
+          { range: '≤ 10°C', label: '寒流／嚴寒', color: '#dbeafe', match: v => v <= 10,
+            brief: '非常冷，羽絨衣、發熱衣、圍巾手套建議全上。',
+            deep: '多出現在寒流或強烈大陸冷氣團夜晨；台灣平地常伴隨高濕度或風力，體感常比實測氣溫再低 2～4°C，心血管族群需特別保暖。' },
+          { range: '11–15°C', label: '濕冷／偏冷', color: '#e0f2fe', match: v => v >= 11 && v <= 15,
+            brief: '冷感明顯，外出需防風外套與長袖保暖層。',
+            deep: '典型的台灣冷氣團氣溫；若同時有毛毛雨或北風，皮膚蒸發散熱加快，常讓人覺得比同溫度的乾冷國家還冷。' },
+          { range: '16–20°C', label: '偏涼微寒', color: '#dcfce7', match: v => v >= 16 && v <= 20,
+            brief: '早晚涼、白天舒服，洋蔥式穿法（薄外套）最好搭。',
+            deep: '早晚輻射冷卻可能偏低，但正午太陽出來時升溫快；通勤族若騎車迎風，體感溫度會比停在陽光下明顯低一階。' },
+          { range: '21–25°C', label: '最舒適', color: '#fef9c3', match: v => v >= 21 && v <= 25,
+            brief: '人體最舒服的區間，短袖或薄長袖都很適合。',
+            deep: '只要濕度不超過 80%，熱平衡最容易維持，是戶外健行、跑步與旅遊最理想的氣溫帶。' },
+          { range: '26–30°C', label: '偏熱／悶熱', color: '#ffedd5', match: v => v >= 26 && v <= 30,
+            brief: '會流汗、室內易開電風扇或冷氣，記得補水。',
+            deep: '高於 26°C 後若遇台灣夏季常見的高濕度（>70%），汗水不易蒸發帶走熱量，體感溫度很容易悄悄飆破 32°C。' },
+          { range: '> 30°C', label: '炎熱／酷熱', color: '#fee2e2', match: v => v > 30,
+            brief: '外出防曬防中暑，定時補充水分與電解質。',
+            deep: '紫外線與高溫常同步出現，柏油路面與機車座墊吸熱後輻射熱更強，正午 11～15 時應盡量避開長時間曝曬與劇烈運動。' }
+        ],
+        noteBrief: '同一溫度下，夏天「濕度高＋沒風」最悶熱；冬天「濕度高＋風大」最濕冷。',
+        noteDeep: '「體感溫度」是綜合氣溫、相對濕度與風速（有時含太陽輻射）計算出來的感受指標：高溫時濕度會阻礙汗水蒸發使體感升高；低溫時強風會吹散體表暖空氣層造成「風寒效應」，讓體感顯著降低。'
+      },
+      rh: {
+        items: [
+          { range: '< 40%', label: '偏乾', color: '#ffffff', match: v => v < 40,
+            brief: '皮膚嘴唇容易乾，多喝水或擦護唇膏。',
+            deep: '台灣平地少見（多在背風面焚風或強乾冷氣團時出現），水分蒸發快、衣服乾得極快，但也較易產生靜電與喉嚨乾癢。' },
+          { range: '40–65%', label: '舒適乾爽', color: '#f0fdf4', match: v => v >= 40 && v <= 65,
+            brief: '體感最清爽，晾衣乾得快、不太會悶。',
+            deep: '這是人體皮膚與呼吸道最容易適應的相對濕度範圍，也不容易滋生塵蟎與黴菌。' },
+          { range: '66–84%', label: '微濕（台灣日常）', color: '#f8fafc', match: v => v >= 66 && v <= 84,
+            brief: '台灣最常見的濕度，夏天會開始覺得有點黏。',
+            deep: '四周被海洋包圍的副熱帶海島氣候常態；當氣溫升高時，這個濕度會明顯拉高體感溫度並讓汗水黏在皮膚上。' },
+          { range: '≥ 85%', label: '潮濕／接近飽和', color: '#ecfeff', match: v => v >= 85,
+            brief: '衣服難乾、容易起霧返潮，體感容易濕冷或悶。',
+            deep: '空氣中水氣快要飽和，常伴隨降雨、起霧或南風吹入後的地板反潮現象；家中除濕機與鏡片防霧此時最有感。' }
+        ],
+        noteBrief: '表格底色出現淡青色（≥85%），就代表非常潮濕，室內除濕與晾衣可以多留意。',
+        noteDeep: '相對濕度（RH）是指「空氣目前含有的水氣量 ÷ 該溫度最多能裝的水氣量」。冷空氣能裝的水氣比暖空氣少很多，所以冬天 14°C、濕度 80% 的絕對水氣量，其實比夏天 30°C、濕度 80% 少得多，但因為溫度低加上空氣潮濕，仍會令人感到「陰濕」。'
+      },
+      uv: {
+        items: [
+          { range: '0–2', label: '低量級', color: '#dcfce7', match: v => v <= 2,
+            brief: '一般不需特別防曬，清晨、傍晚與陰雨夜常見。',
+            deep: '到達地表的 UV-B 能量極低，正常戶外活動曬傷風險小；僅雪地、海面等高反射環境偶需保護眼睛。' },
+          { range: '3–5', label: '中量級', color: '#fef9c3', match: v => v >= 3 && v <= 5,
+            brief: '長時間在戶外建議戴帽或薄擦防曬。',
+            deep: '即使是多雲天，薄雲仍可能放行大部分紫外線（甚至雲邊散射短暫增強）；敏感膚質在中午曝曬超過 30 分鐘仍可能微紅。' },
+          { range: '6–7', label: '高量級', color: '#ffedd5', match: v => v >= 6 && v <= 7,
+            brief: '防曬＋太陽眼鏡必備，盡量走騎樓或樹蔭。',
+            deep: '台灣春秋與夏季常見區間；太陽仰角高時大氣吸收路徑變短，正午 10～14 時建議每 2 小時補擦防曬乳。' },
+          { range: '8–10', label: '過量級', color: '#fee2e2', match: v => v >= 8 && v <= 10,
+            brief: '約 20 分鐘就可能曬傷，盡量待陰涼處。',
+            deep: '高能量 UV-B 強烈照射，皮膚與眼睛水晶體皆易受累積傷害；外出建議採「物理遮蔽（防曬外套、帽、抗 UV 墨鏡）」搭配 SPF30+ 防曬。' },
+          { range: '≥ 11', label: '危險級', color: '#f3e8ff', match: v => v >= 11,
+            brief: '非常容易曬傷，正午應避免直接曝曬。',
+            deep: '台灣夏季晴朗正午或高海拔山區（海拔每上升 1000 公尺 UV 約增 10%～12%）容易出現，未防曬下十幾分鐘即可能曬紅脫皮。' }
+        ],
+        noteBrief: '看紫外線不只看熱不熱——涼爽但放晴的春秋季中午，UV 也常衝到 6～8 高量／過量級。',
+        noteDeep: '紫外線（UV）與氣溫不同步：氣溫受地表累積熱量與風影響，通常下午 2 點最熱；但 UV 主要取決於「太陽高度角、臭氧層與雲量」，因此往往在正午 11:30～13:00 最強。'
+      }
+    };
+
+    function getActiveGuideSnapshot() {
+      if (activeDrawerSlot < 0 || !slotStates[activeDrawerSlot] || !slotStates[activeDrawerSlot].data) return null;
+      const d = slotStates[activeDrawerSlot].data;
+      const isDay = selectedDay !== 'now';
+      const dIdx = isDay ? Math.max(0, Math.min(6, Number(selectedDay) || 0)) : -1;
+      const daysArr = Array.isArray(d.days) ? d.days : [];
+      const focusDay = (isDay && daysArr[dIdx]) ? daysArr[dIdx] : null;
+      return { data: d, focusDay, slotName: getSlotDisplayName(slots[activeDrawerSlot], activeDrawerSlot) };
+    }
+
+    function renderGuideItemsList(items, curVal, tone) {
+      let out = '<div class="wx2-guide-list">';
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const isCur = curVal != null && Number.isFinite(Number(curVal)) && it.match(Number(curVal));
+        const desc = tone === 'deep' ? it.deep : it.brief;
+        out +=
+          '<div class="wx2-guide-item' + (isCur ? ' is-cur' : '') + '">' +
+          '<span class="wx2-guide-swatch" style="background:' + it.color + ';" aria-hidden="true"></span>' +
+          '<div class="wx2-guide-item-main">' +
+          '<div class="wx2-guide-item-head"><span>' + esc(it.range) + '</span><span>· ' + esc(it.label) + '</span>' + (isCur ? '<span class="wx2-guide-cur-pill">目前</span>' : '') + '</div>' +
+          '<div class="wx2-guide-item-desc">' + esc(desc) + '</div>' +
+          '</div></div>';
+      }
+      out += '</div>';
+      return out;
+    }
+
+    function renderGuideModal() {
+      if (!guideModal || !guideBodyEl) return;
+      const tone = wx2GuideTone === 'deep' ? 'deep' : 'brief';
+      guideModal.querySelectorAll('[data-wx2-guide-tone]').forEach(btn => {
+        const act = btn.getAttribute('data-wx2-guide-tone') === tone;
+        btn.classList.toggle('is-active', act);
+        btn.setAttribute('aria-pressed', act ? 'true' : 'false');
+      });
+      if (guideTabsEl) {
+        guideTabsEl.querySelectorAll('[data-wx2-guide-tab]').forEach(btn => {
+          const act = btn.getAttribute('data-wx2-guide-tab') === wx2GuideTab;
+          btn.classList.toggle('is-active', act);
+          btn.setAttribute('aria-selected', act ? 'true' : 'false');
+        });
+      }
+
+      const snap = getActiveGuideSnapshot();
+      const d = snap ? snap.data : null;
+      const f = snap ? snap.focusDay : null;
+      const whenTxt = f ? f.label : '目前即時';
+      let html = '';
+
+      if (wx2GuideTab === 'rain') {
+        const g = WX2_GUIDE_DATA.rain;
+        const curMm = !f && d ? (Number(d.precip) || 0) : null;
+        const curPop = f ? (Number(f.pop) || 0) : (d ? (Number(d.pop) || 0) : null);
+        if (snap) {
+          const mmHit = curMm != null ? g.mm.find(it => it.match(curMm)) : null;
+          const popHit = curPop != null ? g.pop.find(it => it.match(curPop)) : null;
+          const badge = (wx2GuideFocus === 'pop' || curMm == null) ? (popHit ? popHit.label : '--') : (mmHit ? mmHit.label : '--');
+          const sumVal = f
+            ? (whenTxt + ' · 機率 ' + curPop + '% · 單日累積 ' + fmtMm(f.precipSum) + ' mm')
+            : (whenTxt + ' · 降雨 ' + fmtMm(curMm) + ' mm/時 · 機率 ' + curPop + '%');
+          const sumDesc = (wx2GuideFocus === 'pop' || curMm == null)
+            ? (popHit ? (tone === 'deep' ? popHit.deep : popHit.brief) : '')
+            : (mmHit ? (tone === 'deep' ? mmHit.deep : mmHit.brief) : '');
+          html += '<div class="wx2-guide-now"><div class="wx2-guide-now-top"><span>📍 ' + esc(snap.slotName) + '（' + esc(sumVal) + '）</span><span class="wx2-guide-now-badge">' + esc(badge) + '</span></div><div>' + esc(sumDesc) + '</div></div>';
+        }
+        html += '<div class="wx2-guide-sec-title">🌧️ 每小時降雨量色階（mm/時）</div>';
+        html += renderGuideItemsList(g.mm, curMm, tone);
+        html += '<div class="wx2-guide-sec-title">☔ 降雨機率（%）怎麼看</div>';
+        html += renderGuideItemsList(g.pop, curPop, tone);
+        html += '<div class="wx2-guide-note">' + esc(tone === 'deep' ? g.noteDeep : g.noteBrief) + '</div>';
+      } else if (wx2GuideTab === 'wind') {
+        const g = WX2_GUIDE_DATA.wind;
+        const curWind = !f && d ? (Number(d.wind) || 0) : null;
+        const curGust = f ? (Number(f.gustMax) || 0) : (d ? (Number(d.gusts) || 0) : null);
+        const focusIsGust = wx2GuideFocus === 'gust' || curWind == null;
+        const refVal = focusIsGust ? curGust : curWind;
+        if (snap && refVal != null) {
+          const bf = beaufortOfKmh(refVal);
+          const listRef = focusIsGust ? g.gust : g.sustained;
+          const hit = listRef.find(it => it.match(refVal));
+          const lblKind = focusIsGust ? (f ? '最大陣風' : '目前陣風') : '目前風速';
+          html += '<div class="wx2-guide-now"><div class="wx2-guide-now-top"><span>📍 ' + esc(snap.slotName) + ' · ' + lblKind + ' ' + Math.round(refVal) + ' km/h（' + kmhToMs(refVal) + ' m/s）</span><span class="wx2-guide-now-badge">約 ' + esc(bf.lvl) + ' ' + esc(bf.name) + '</span></div><div>' + esc(hit ? (tone === 'deep' ? hit.deep : hit.brief) : bf.feel) + '</div></div>';
+        }
+        html += '<div class="wx2-guide-sec-title">💨 持續風速（km/h）</div>';
+        html += renderGuideItemsList(g.sustained, curWind, tone);
+        html += '<div class="wx2-guide-sec-title">🌬️ 陣風（km/h）— 騎車安全關鍵</div>';
+        html += renderGuideItemsList(g.gust, curGust, tone);
+        html += '<div class="wx2-guide-sec-title">🧭 蒲福風級 ＆ m/s 換算對照</div>';
+        html += '<table class="wx2-guide-table"><thead><tr><th>風級</th><th>km/h</th><th>m/s</th><th>體感參考</th></tr></thead><tbody>';
+        const bfCur = refVal != null ? beaufortOfKmh(refVal).lvl : '';
+        for (let i = 0; i < WX2_BEAUFORT.length; i++) {
+          const b = WX2_BEAUFORT[i];
+          html += '<tr' + (b.lvl === bfCur ? ' class="is-cur"' : '') + '><td>' + esc(b.lvl) + ' ' + esc(b.name) + '</td><td>' + esc(b.kmh) + '</td><td>' + esc(b.ms) + '</td><td>' + esc(b.feel) + '</td></tr>';
+        }
+        html += '</tbody></table>';
+        html += '<div class="wx2-guide-note"><span class="wx2-guide-arrow-demo">↙ 東北風</span> ' + esc(tone === 'deep' ? g.noteDeep : g.noteBrief) + '</div>';
+      } else if (wx2GuideTab === 'temp') {
+        const g = WX2_GUIDE_DATA.temp;
+        const curT = f ? Math.round((Number(f.tMin) + Number(f.tMax)) / 2) : (d ? (Number(d.feelsLike) || Number(d.temp) || 0) : null);
+        if (snap && curT != null) {
+          const hit = g.items.find(it => it.match(curT));
+          const txt = f ? (whenTxt + ' · ' + f.tMin + '°/' + f.tMax + '°C（均溫約 ' + curT + '°C）') : (whenTxt + ' · 實測 ' + d.temp + '°C / 體感 ' + d.feelsLike + '°C');
+          html += '<div class="wx2-guide-now"><div class="wx2-guide-now-top"><span>📍 ' + esc(snap.slotName) + '（' + esc(txt) + '）</span><span class="wx2-guide-now-badge">' + esc(hit ? hit.label : '--') + '</span></div><div>' + esc(hit ? (tone === 'deep' ? hit.deep : hit.brief) : '') + '</div></div>';
+        }
+        html += '<div class="wx2-guide-sec-title">🌡️ 氣溫底色與穿著體感（°C）</div>';
+        html += renderGuideItemsList(g.items, curT, tone);
+        html += '<div class="wx2-guide-note">' + esc(tone === 'deep' ? g.noteDeep : g.noteBrief) + '</div>';
+      } else if (wx2GuideTab === 'rh') {
+        const g = WX2_GUIDE_DATA.rh;
+        const curRh = !f && d ? (Number(d.humidity) || 0) : null;
+        if (snap && curRh != null) {
+          const hit = g.items.find(it => it.match(curRh));
+          html += '<div class="wx2-guide-now"><div class="wx2-guide-now-top"><span>📍 ' + esc(snap.slotName) + '（目前濕度 ' + curRh + '%）</span><span class="wx2-guide-now-badge">' + esc(hit ? hit.label : '--') + '</span></div><div>' + esc(hit ? (tone === 'deep' ? hit.deep : hit.brief) : '') + '</div></div>';
+        }
+        html += '<div class="wx2-guide-sec-title">💧 相對濕度（%）與舒適度</div>';
+        html += renderGuideItemsList(g.items, curRh, tone);
+        html += '<div class="wx2-guide-note">' + esc(tone === 'deep' ? g.noteDeep : g.noteBrief) + '</div>';
+      } else if (wx2GuideTab === 'uv') {
+        const g = WX2_GUIDE_DATA.uv;
+        const curUv = f ? (Number(f.uvMax) || 0) : (d ? (Number(d.uv) || 0) : null);
+        if (snap && curUv != null) {
+          const hit = g.items.find(it => it.match(curUv));
+          const txt = f ? (whenTxt + ' 最高 UV ' + curUv) : (whenTxt + ' UV ' + curUv);
+          html += '<div class="wx2-guide-now"><div class="wx2-guide-now-top"><span>📍 ' + esc(snap.slotName) + '（' + esc(txt) + '）</span><span class="wx2-guide-now-badge">' + esc(hit ? hit.label : '--') + '</span></div><div>' + esc(hit ? (tone === 'deep' ? hit.deep : hit.brief) : '') + '</div></div>';
+        }
+        html += '<div class="wx2-guide-sec-title">☀️ UV 紫外線指數與防曬建議</div>';
+        html += renderGuideItemsList(g.items, curUv, tone);
+        html += '<div class="wx2-guide-note">' + esc(tone === 'deep' ? g.noteDeep : g.noteBrief) + '</div>';
+      }
+
+      guideBodyEl.innerHTML = html;
+      guideBodyEl.scrollTop = 0;
+    }
+
+    function openGuideModal(tab, focus) {
+      if (!guideModal) return;
+      const validTabs = ['rain', 'wind', 'temp', 'rh', 'uv'];
+      wx2GuideTab = validTabs.indexOf(tab) >= 0 ? tab : 'rain';
+      wx2GuideFocus = focus || '';
+      renderGuideModal();
+      guideModal.classList.add('is-open');
+      setTimeout(() => { try { if (guideCloseBtn) guideCloseBtn.focus(); } catch (e) {} }, 20);
+    }
+
+    function closeGuideModal() {
+      if (!guideModal) return;
+      guideModal.classList.remove('is-open');
+    }
+
     function openModal(idx) {
       resetClearSlotBtnArm();
       loadSlotIntoModal(idx);
@@ -42079,6 +42485,11 @@ ${incomingApiUrl}
     });
 
     drawerBody.addEventListener('click', e => {
+      const guideTrig = e.target.closest('[data-wx2-guide]');
+      if (guideTrig) {
+        openGuideModal(guideTrig.getAttribute('data-wx2-guide') || 'rain', guideTrig.getAttribute('data-wx2-guide-focus') || '');
+        return;
+      }
       const jumpBtn = e.target.closest('[data-wx2-jump-date]');
       if (jumpBtn) {
         const dk = jumpBtn.getAttribute('data-wx2-jump-date');
@@ -42477,6 +42888,44 @@ ${incomingApiUrl}
         savedCacheBridgeVer = -1;
         syncSavedCardButtons();
       });
+    }
+
+    drawerBody.addEventListener('keydown', e => {
+      if (!e || (e.key !== 'Enter' && e.key !== ' ')) return;
+      const guideTrig = e.target && e.target.closest ? e.target.closest('[data-wx2-guide]') : null;
+      if (!guideTrig) return;
+      e.preventDefault();
+      openGuideModal(guideTrig.getAttribute('data-wx2-guide') || 'rain', guideTrig.getAttribute('data-wx2-guide-focus') || '');
+    });
+
+    if (guideCloseBtn) guideCloseBtn.addEventListener('click', closeGuideModal);
+    if (guideDoneBtn) guideDoneBtn.addEventListener('click', closeGuideModal);
+    if (guideModal) {
+      guideModal.addEventListener('click', e => {
+        if (e.target === guideModal) { closeGuideModal(); return; }
+        const toneBtn = e.target.closest('[data-wx2-guide-tone]');
+        if (toneBtn) {
+          wx2GuideTone = toneBtn.getAttribute('data-wx2-guide-tone') === 'deep' ? 'deep' : 'brief';
+          saveGuideTone(wx2GuideTone);
+          renderGuideModal();
+          return;
+        }
+        const tabBtn = e.target.closest('[data-wx2-guide-tab]');
+        if (tabBtn) {
+          wx2GuideTab = tabBtn.getAttribute('data-wx2-guide-tab') || 'rain';
+          wx2GuideFocus = '';
+          renderGuideModal();
+        }
+      });
+      if (window.__nticeBridge && typeof window.__nticeBridge.registerExternalModalCleanup === 'function') {
+        window.__nticeBridge.registerExternalModalCleanup(guideModal, closeGuideModal);
+      } else {
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && guideModal.classList.contains('is-open')) {
+            closeGuideModal();
+          }
+        });
+      }
     }
 
     if (replaceModal) {
